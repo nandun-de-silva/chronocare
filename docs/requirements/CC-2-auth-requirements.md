@@ -139,18 +139,18 @@ Y = allowed, Own = own records only, Clinic = assigned clinic only, - = not allo
 
 | Function | Patient | Doctor | Receptionist | Administrator |
 | --- | --- | --- | --- | --- |
-| Register through the public page | Y | --- | --- | --- |
+| Register through the public page | Y | - | - | - |
 | Log in and log out | Y | Y | Y | Y |
 | View and edit profile | Own | Own | Own | Y (all users) |
-| Book, reschedule or cancel appointments | Own | --- | Clinic | Y |
+| Book, reschedule or cancel appointments | Own | - | Clinic | Y |
 | View appointments | Own | Own | Clinic | Y |
 | View patient details | Own | Own patients | Clinic | Y |
-| Manage availability | --- | Own | Clinic | Y |
-| Submit support requests | Own | --- | --- | --- |
-| Respond to support requests | --- | --- | Clinic | Y |
-| Manage user accounts and roles | --- | --- | --- | Y |
-| Manage doctors, services, clinics and schedules | --- | --- | --- | Y |
-| Generate reports | --- | --- | --- | Y |
+| Manage availability | - | Own | Clinic | Y |
+| Submit support requests | Own | - | - | - |
+| Respond to support requests | - | - | Clinic | Y |
+| Manage user accounts and roles | - | - | - | Y |
+| Manage doctors, services, clinics and schedules | - | - | - | Y |
+| Generate reports | - | - | - | Y |
 
 The rows for booking, availability and support depend on CC-3 (Chavinda) and CC-4 (Chamathka)
 and must be checked against their analysis at the review on Fri 6 Nov.
