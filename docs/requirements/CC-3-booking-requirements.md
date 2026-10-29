@@ -4,7 +4,7 @@
 - **Jira ticket:** CC-3 (Sprint 1)
 - **Owner:** Chavinda Wijethilake (Back-end and database developer)
 - **Builds on:** CC-2 Brief Analysis and CC-9 handover of implicit requirements O1–O3
-- **Status:** Draft for requirements review; assumptions require confirmation before approval
+- **Status:** Draft for requirements review on or before Wed 4 Nov
 - **Output:** `docs/requirements/CC-3-booking-requirements.md`
 - **Suggested branch:** `docs/CC-3-booking-requirements`
 - **Done when:** Pull request approved and merged into `develop`
