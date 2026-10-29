@@ -30,8 +30,8 @@ Each requirement traces back to one or more of these statements.
 
 | Ref | Brief statement | Section of the brief |
 | --- | --- | --- |
-| S1 | "Provide a centralized directory where patients can search for doctors and healthcare services by specialization, clinic, availability, and consultation type." | High-level objectives |
-| S2 | "Patients should be able to search for doctors and services and view doctor profiles, specialization, clinic location, consultation type, and available time slots." | Expected features |
+| S1 | "Provide a centralised directory where patients can search for doctors and healthcare services by specialization, clinic, availability, and consultation type." | High-level objectives |
+| S2 | "Patients should be able to search for doctors and services and view doctor profiles, specialisation, clinic location, consultation type, and available time slots." | Expected features |
 | S3 | "Patients should be able to select an available time slot and make an appointment through the system." | Expected features |
 | S4 | "Enable patients to maintain their profiles and view their upcoming and previous appointments." | High-level objectives |
 | S5 | "Patients must register using a valid email address and create a profile containing their name, contact details, and relevant appointment preferences." | Expected features |
