@@ -1,7 +1,7 @@
 
 # CC-10 Non-functional requirements
 
-- **Jira ticket:** CC-10
+- **Jira ticket:** CC-10 (Sprint 1)
 - **Owner:** Chavinda Wijethilake (Back-end and database developer)
 - **Builds on:** CC-2 brief analysis; CC-9 hidden, implicit and security requirements
 - **Reviewer:** Nandun dde Silva
