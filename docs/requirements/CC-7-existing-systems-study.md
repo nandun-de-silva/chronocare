@@ -14,8 +14,7 @@ better. The findings support the requirements in CC-2 to CC-6 and the assumption
 
 Method: the public descriptions of each system (app store pages and news releases from the companies)
 were read and compared feature by feature. These are the companies' own descriptions, so a feature
-listed may not be available at every hospital. **Screenshots of each system's search and booking
-screens should be added in section 6 as evidence before the review.**
+listed may not be available at every hospital. 
 
 ## 2. The systems studied
 
@@ -27,25 +26,27 @@ screens should be added in section 6 as evidence before the review.**
 
 ## 3. Feature comparison
 
-Yes = described in the system's public listing. Not stated = not found in the sources read.
+**Method:** Yes = the feature is described in a public app listing or official website/FAQ. Not stated = the public sources reviewed did not clearly confirm the feature. Features may differ between the website and mobile app.
 
 | Feature | eChannelling | Doc990 | oDoc | ChronoCare |
 | --- | --- | --- | --- | --- |
-| Search by doctor name | Yes | Yes | Not stated | Yes (CC-5 FR-SRCH-08) |
+| Search by doctor name | Yes | Yes | Yes (after registration) | Yes (CC-5 FR-SRCH-08) |
 | Search by specialisation | Yes | Yes | Yes (60+ specialisations) | Yes (CC-5 FR-SRCH-02) |
-| Search by hospital or clinic | Yes | Yes | Not applicable (online only) | Yes (CC-5 FR-SRCH-04) |
-| Filter by date or availability | Shows available slots | Search by date | Not stated | Yes (CC-5 FR-SRCH-05) |
+| Search by hospital or clinic | Yes | Yes | Not applicable (online consultations only) | Yes (CC-5 FR-SRCH-04) |
+| Filter by date or availability | Yes (available dates and sessions) | Yes (search by date) | Not stated | Yes (CC-5 FR-SRCH-05) |
 | Filter by consultation type | Not stated | Not stated | Not stated | Yes (CC-5 FR-SRCH-06) |
 | Book a time slot | Yes | Yes | Yes (online consultation) | Yes (CC-3 FR-BOOK) |
-| Booking history and rebooking | Yes | Yes | Not stated | History yes (CC-5 FR-PDASH-03) |
-| Live appointment status | Doctor's expected arrival time | Ongoing appointment number | Not stated | Status tracking (CC-3 FR-STAT) |
-| Refund for unused booking | Yes | Not stated | Not stated | Not in scope (no payment by default) |
-| Video or audio consultation | Not stated | Yes | Yes (main service) | Consultation type only (CC-3 A6) |
-| Online payment | Cards and mobile wallets | Cards, mobile wallets, add to phone bill | Cards, phone bill | Optional (CC-3 FR-BOOK-11) |
-| Prescriptions, medicine delivery, lab tests | Lab tests, health packages | Yes | Yes | Out of scope |
-| Support, complaints and feedback | Not stated | Not stated | Not stated | Yes (CC-4 FR-SUP) |
-| Clinic admin tools and reports | Not stated (hospital side not public) | Not stated | Not stated | Yes (CC-6) |
-| Doctor dashboard and availability | Not stated | Not stated | Not stated | Yes (CC-3 FR-AVL, FR-DOC) |
+| Booking history and rebooking | Yes (channel history and rebooking) | Yes (My Bookings and rebooking) | Not stated | History yes (CC-5 FR-PDASH-03) |
+| Live appointment status | Yes (doctor's expected arrival time) | Yes (ongoing appointment number) | Not stated | Status tracking (CC-3 FR-STAT) |
+| Refund for unused booking | Conditional; app listing advertises refunds, but FAQ states that refunds and cancellations are restricted | Conditional no-show refund service | Refunds may be available in specific cases, such as doctor cancellation | Not in scope (no payment by default) |
+| Video or audio consultation | Tele-channelling is listed; specific audio/video functionality not confirmed | Yes (audio/video consultation) | Yes (main service) | Consultation type only (CC-3 A6) |
+| Online payment | Cards and supported mobile payment options | Cards, mobile payments and phone-bill payment | Cards and phone-bill payment | Optional (CC-3 FR-BOOK-11) |
+| Prescriptions, medicine delivery and lab tests | Medicine delivery, laboratory tests and health packages | Prescriptions, medicine delivery and laboratory services | Prescriptions, medicine delivery and laboratory services | Out of scope |
+| Support, complaints and feedback | Customer-care contact available; dedicated complaint tracking not stated | Phone and email support; dedicated complaint tracking not stated | 24/7 customer-care contact, email and Facebook; dedicated complaint tracking not stated | Yes (CC-4 FR-SUP) |
+| Clinic admin tools and reports | Not stated (hospital-side tools not publicly documented) | Not stated | Not stated | Yes (CC-6) |
+| Doctor dashboard and availability management | Not stated | Not stated | Not stated | Yes (CC-3 FR-AVL, FR-DOC) |
+
+**Sources reviewed:** [eChannelling official FAQ](https://blogs.echannelling.com/general-faqs/), [eChannelling App Store listing](https://apps.apple.com/lk/app/echannelling/id1087304077), [Doc990 official FAQ](https://www.doc.lk/faq), [Doc990 App Store listing](https://apps.apple.com/lk/app/doc990/id1066242520), and [oDoc official FAQ](https://www.odoc.life/faq/).
 
 ## 4. Strengths and weaknesses
 
@@ -63,7 +64,7 @@ Yes = described in the system's public listing. Not stated = not found in the so
 | L2 | eChannelling and Doc990 let patients view past bookings and rebook. | Show previous appointments; a "book again" button can be considered in CC-12. | CC-5 FR-PDASH-03 |
 | L3 | Both channelling apps show live status (arrival time or current number). | Clear appointment statuses; live queue number is a possible later feature. | CC-3 FR-STAT |
 | L4 | Booking is confirmed instantly. | Bookings are confirmed immediately. | CC-3 A1, FR-BOOK-04 |
-| L5 | To check with the screenshots: whether each system lets visitors search before logging in. | If they do, this supports public search with login to book. | CC-2 A4, CC-5 A3 |
+| L5 | eChannelling: public doctor-search form available. Doc990: public doctor-search form available. oDoc: public doctor list, doctor-name search and speciality selector available on the website; login requirement before booking not verified. | Allow visitors to search without logging in, but require login before booking. | CC-2 A4, CC-5 A3 |
 | L6 | oDoc stresses that its doctors are SLMC-registered. | Record SLMC number for every doctor. | CC-6 FR-ADM-01, A2 |
 | L7 | Payment is central in all three, using cards and mobile wallets. | Online payment is optional for us; pay at clinic by default. | CC-3 FR-BOOK-11, A4 |
 | L8 | No public support or complaint facility was found in the sources read. | A dedicated support facility with statuses and replies is a way ChronoCare can do better. | CC-4 FR-SUP |
@@ -91,13 +92,13 @@ The following screenshots were captured on 29 October 2026 from the publicly acc
 
 Apple App Store (2026a) *eChannelling*. Available at: https://apps.apple.com/lk/app/echannelling/id1087304077 (Accessed: 29 October 2026).
 
-Apple App Store (2026b) *Doc990*. Available at: https://apps.apple.com/app/id1066242520 (Accessed: 29 October 2026).
+Apple App Store (2026b) *Doc990*. Available at: https://apps.apple.com/lk/app/doc990/id1066242520 (Accessed: 29 October 2026).
 
-Apple App Store (2026c) *oDoc - Video Consultations*. Available at: https://apps.apple.com/app/id1263423673 (Accessed: 29 October 2026).
+Apple App Store (2026c) *oDoc • Video Consultations*. Available at: https://apps.apple.com/lk/app/odoc-video-consultations/id1263423673 (Accessed: 29 October 2026).
 
 Dialog Axiata (2019) *Doc990 introduces Ongoing Appointment Number feature for Asiri Hospitals*. Available at: https://www.dialog.lk/news/Doc990-introduces-Ongoing-Appointment-Number-feature-for-Asiri-Hospitals (Accessed: 29 October 2026).
 
-Daily FT (2020) *Free unlimited medical consultations now on oDoc*. Available at: https://www.ft.lk/healthcare/Subscribe-and-rest-easy-Free-unlimited-medical-consultations-now-on-oDoc/45-663345 (Accessed: 29 October 2026).
+Daily FT (2018) *Subscribe and rest easy: Free unlimited medical consultations now on oDoc*. Available at: https://www.ft.lk/healthcare/Subscribe-and-rest-easy-Free-unlimited-medical-consultations-now-on-oDoc/45-663345 (Accessed: 29 October 2026).
 
 ## 8. Questions for the review meeting (Fri 6 Nov)
 
