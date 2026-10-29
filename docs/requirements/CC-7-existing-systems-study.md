@@ -26,27 +26,43 @@ listed may not be available at every hospital.
 
 ## 3. Feature comparison
 
-**Method:** Yes = the feature is described in a public app listing or official website/FAQ. Not stated = the public sources reviewed did not clearly confirm the feature. Features may differ between the website and mobile app.
+**Method:** The comparison uses official websites, FAQs, app-store listings and terms and conditions. “Confirmed” means the feature is explicitly described or visible in the source cited. “Not confirmed” means the sources reviewed did not establish the feature; it does not mean the system definitely lacks it. “Not applicable” means the feature does not fit the service's core purpose. Features may differ between websites and mobile apps.
 
 | Feature | eChannelling | Doc990 | oDoc | ChronoCare |
-| --- | --- | --- | --- | --- |
-| Search by doctor name | Yes | Yes | Yes (after registration) | Yes (CC-5 FR-SRCH-08) |
-| Search by specialisation | Yes | Yes | Yes (60+ specialisations) | Yes (CC-5 FR-SRCH-02) |
-| Search by hospital or clinic | Yes | Yes | Not applicable (online consultations only) | Yes (CC-5 FR-SRCH-04) |
-| Filter by date or availability | Yes (available dates and sessions) | Yes (search by date) | Not stated | Yes (CC-5 FR-SRCH-05) |
-| Filter by consultation type | Not stated | Not stated | Not stated | Yes (CC-5 FR-SRCH-06) |
-| Book a time slot | Yes | Yes | Yes (online consultation) | Yes (CC-3 FR-BOOK) |
-| Booking history and rebooking | Yes (channel history and rebooking) | Yes (My Bookings and rebooking) | Not stated | History yes (CC-5 FR-PDASH-03) |
-| Live appointment status | Yes (doctor's expected arrival time) | Yes (ongoing appointment number) | Not stated | Status tracking (CC-3 FR-STAT) |
-| Refund for unused booking | Conditional; app listing advertises refunds, but FAQ states that refunds and cancellations are restricted | Conditional no-show refund service | Refunds may be available in specific cases, such as doctor cancellation | Not in scope (no payment by default) |
-| Video or audio consultation | Tele-channelling is listed; specific audio/video functionality not confirmed | Yes (audio/video consultation) | Yes (main service) | Consultation type only (CC-3 A6) |
-| Online payment | Cards and supported mobile payment options | Cards, mobile payments and phone-bill payment | Cards and phone-bill payment | Optional (CC-3 FR-BOOK-11) |
-| Prescriptions, medicine delivery and lab tests | Medicine delivery, laboratory tests and health packages | Prescriptions, medicine delivery and laboratory services | Prescriptions, medicine delivery and laboratory services | Out of scope |
-| Support, complaints and feedback | Customer-care contact available; dedicated complaint tracking not stated | Phone and email support; dedicated complaint tracking not stated | 24/7 customer-care contact, email and Facebook; dedicated complaint tracking not stated | Yes (CC-4 FR-SUP) |
-| Clinic admin tools and reports | Not stated (hospital-side tools not publicly documented) | Not stated | Not stated | Yes (CC-6) |
-| Doctor dashboard and availability management | Not stated | Not stated | Not stated | Yes (CC-3 FR-AVL, FR-DOC) |
+|---|---|---|---|---|
+| Search by doctor name | Confirmed: doctor-name field (S1, S2) | Confirmed: doctor-name field (S3, S4) | Confirmed: doctor-name search on the public website (S5) | Yes (CC-5 FR-SRCH-08) |
+| Search by specialisation | Confirmed: specialisation selector (S1, S2) | Confirmed: specialisation selector (S3, S4) | Confirmed: speciality selector on the public website (S5) | Yes (CC-5 FR-SRCH-02) |
+| Search by hospital or clinic | Confirmed: hospital selector (S1, S2) | Confirmed: hospital selector (S3, S4) | Doctor profiles list hospital affiliations, but a hospital-search control was not confirmed (S5) | Yes (CC-5 FR-SRCH-04) |
+| Search or filter by date | Confirmed: date field and selection of available sessions (S1, S2) | Confirmed: date field on the booking search page (S3, S4) | Not confirmed in the sources reviewed (S5, S6) | Yes (CC-5 FR-SRCH-05) |
+| Filter by consultation type | Not confirmed in the sources reviewed | Audio/video consultations are offered, but a consultation-type filter was not confirmed (S4) | Video and audio consultations are offered, but a consultation-type filter was not confirmed (S6) | Yes (CC-5 FR-SRCH-06) |
+| Book an appointment or consultation | Confirmed: doctor channelling (S1, S2) | Confirmed: doctor channelling and audio/video consultations (S3, S4) | Confirmed: online consultations with doctors (S6) | Yes (CC-3 FR-BOOK) |
+| Booking history and rebooking | Confirmed: channel history and rebooking (S2) | Booking history is available; rebooking should be verified separately before claiming it (S3, S4) | Not confirmed in the sources reviewed | History (CC-5 FR-PDASH-03) |
+| Live appointment status or queue | App listing describes appointment-status tracking and expected doctor arrival time (S2) | Ongoing appointment number is available for selected sessions at selected hospitals (S3, S4) | Not confirmed in the sources reviewed | Status tracking (CC-3 FR-STAT) |
+| Refunds and cancellations | Conditional: the FAQ says cancellation and refund are subject to the No Show Refund service and its conditions (S1) | Conditional: No Show Refund is subject to eligibility and must be selected when booking (S3, S4) | Conditional: the FAQ describes a refund or alternative doctor if the doctor cancels; cancellation fees may apply to customer cancellations (S6) | Not in the current default scope; online payment is optional (CC-3 FR-BOOK-11) |
+| Video or audio consultation | Not confirmed by the sources cited here | Confirmed: audio/video consultations (S4) | Confirmed: video and audio consultations (S6) | Consultation type (CC-3 A6) |
+| Online payment | Confirmed: Visa, Mastercard, American Express and mCash are listed (S2) | Payment is supported for bookings; specific methods should be confirmed against the current payment page before listing them (S3, S4) | Payment is supported for consultations; specific methods were not confirmed by the sources cited here (S6) | Optional online payment (CC-3 FR-BOOK-11) |
+| Prescriptions, medicine delivery and laboratory services | Medicine delivery and laboratory services are listed (S2) | Medicine delivery and laboratory services are listed (S4) | Prescriptions, medicine delivery and laboratory services are described (S6) | Out of scope for the current version |
+| Customer support and complaints | Official contact details are published; a dedicated complaint-tracking workflow was not confirmed (S1, S7) | Official phone/email support is published; a dedicated complaint-tracking workflow was not confirmed (S3) | Official support contact details are published; a dedicated complaint-tracking workflow was not confirmed (S5) | Yes (CC-4 FR-SUP) |
+| Clinic administration tools and reports | Not confirmed in the public sources reviewed | Not confirmed in the public sources reviewed | Not confirmed in the public sources reviewed | Yes (CC-6) |
+| Doctor dashboard and availability management | Public booking pages show available sessions; a clinic-side doctor dashboard was not confirmed | Public booking pages show doctor sessions; a clinic-side doctor dashboard was not confirmed | Public doctor profiles and consultation options are available; a clinic-side doctor dashboard was not confirmed | Yes (CC-3 FR-AVL, FR-DOC) |
 
-**Sources reviewed:** [eChannelling official FAQ](https://blogs.echannelling.com/general-faqs/), [eChannelling App Store listing](https://apps.apple.com/lk/app/echannelling/id1087304077), [Doc990 official FAQ](https://www.doc.lk/faq), [Doc990 App Store listing](https://apps.apple.com/lk/app/doc990/id1066242520), and [oDoc official FAQ](https://www.odoc.life/faq/).
+**Sources used in the comparison**
+
+S1. eChannelling, *General FAQs* — https://blogs.echannelling.com/general-faqs/
+
+S2. Apple App Store, *eChannelling* — https://apps.apple.com/lk/app/echannelling/id1087304077
+
+S3. Doc990, *Doctor booking and search page* — https://www.doc.lk/search-bookings
+
+S4. Apple App Store, *Doc990* — https://apps.apple.com/lk/app/doc990/id1066242520
+
+S5. oDoc, *Doctors* — https://www.odoc.life/ (public doctor directory and search controls reviewed on 29 October 2026)
+
+S6. oDoc, *Frequently Asked Questions* — https://www.odoc.life/faq/
+
+S7. eChannelling, *Contact Us* — https://blogs.echannelling.com/contact-us/
+
+Accessed: 29 October 2026.
 
 ## 4. Strengths and weaknesses
 
@@ -90,15 +106,27 @@ The following screenshots were captured on 29 October 2026 from the publicly acc
 
 ## 7. References
 
-Apple App Store (2026a) *eChannelling*. Available at: https://apps.apple.com/lk/app/echannelling/id1087304077 (Accessed: 29 October 2026).
+Apple App Store (2026a) eChannelling. Available at: https://apps.apple.com/lk/app/echannelling/id1087304077 (Accessed: 29 October 2026).
 
-Apple App Store (2026b) *Doc990*. Available at: https://apps.apple.com/lk/app/doc990/id1066242520 (Accessed: 29 October 2026).
+Apple App Store (2026b) Doc990. Available at: https://apps.apple.com/lk/app/doc990/id1066242520 (Accessed: 29 October 2026).
 
-Apple App Store (2026c) *oDoc • Video Consultations*. Available at: https://apps.apple.com/lk/app/odoc-video-consultations/id1263423673 (Accessed: 29 October 2026).
+Apple App Store (2026c) oDoc • Video Consultations. Available at: https://apps.apple.com/lk/app/odoc-video-consultations/id1263423673 (Accessed: 29 October 2026).
 
-Dialog Axiata (2019) *Doc990 introduces Ongoing Appointment Number feature for Asiri Hospitals*. Available at: https://www.dialog.lk/news/Doc990-introduces-Ongoing-Appointment-Number-feature-for-Asiri-Hospitals (Accessed: 29 October 2026).
+Daily FT (2018) Subscribe and rest easy: Free unlimited medical consultations now on oDoc. Available at: https://www.ft.lk/healthcare/Subscribe-and-rest-easy-Free-unlimited-medical-consultations-now-on-oDoc/45-663345 (Accessed: 29 October 2026).
 
-Daily FT (2018) *Subscribe and rest easy: Free unlimited medical consultations now on oDoc*. Available at: https://www.ft.lk/healthcare/Subscribe-and-rest-easy-Free-unlimited-medical-consultations-now-on-oDoc/45-663345 (Accessed: 29 October 2026).
+Dialog Axiata (2019) Doc990 introduces Ongoing Appointment Number feature for Asiri Hospitals. Available at: https://www.dialog.lk/news/Doc990-introduces-Ongoing-Appointment-Number-feature-for-Asiri-Hospitals (Accessed: 29 October 2026).
+
+eChannelling (n.d.) General FAQs. Available at: https://blogs.echannelling.com/general-faqs/ (Accessed: 29 October 2026).
+
+eChannelling (n.d.) Contact Us. Available at: https://blogs.echannelling.com/contact-us/ (Accessed: 29 October 2026).
+
+Doc990 (n.d.) Search and Bookings. Available at: https://www.doc.lk/search-bookings (Accessed: 29 October 2026).
+
+Doc990 (n.d.) Frequently Asked Questions. Available at: https://www.doc.lk/faq (Accessed: 29 October 2026).
+
+oDoc (n.d.) Official Website. Available at: https://www.odoc.life/ (Accessed: 29 October 2026).
+
+oDoc (n.d.) Frequently Asked Questions. Available at: https://www.odoc.life/faq/ (Accessed: 29 October 2026).
 
 ## 8. Questions for the review meeting (Fri 6 Nov)
 
