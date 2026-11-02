@@ -1,163 +1,172 @@
-
 # CC-3 Brief analysis: booking, rescheduling, cancellation and doctor availability
 
 - **Jira ticket:** CC-3 (Sprint 1)
 - **Owner:** Chavinda Wijethilake (Back-end and database developer)
-- **Builds on:** CC-2 Brief Analysis and CC-9 handover of implicit requirements O1–O3
 - **Reviewer:** Nandun de Silva
-- **Status:** Draft for requirements review on or before Wed 4 Nov
+- **Source:** CI6125 Software Development Practice coursework brief 2026-27
+- **Builds on:** CC-2 Brief Analysis and CC-9 handover of implicit requirements O1–O3
+- **Status:** Draft for the requirements review on Fri 6 Nov (freeze Sun 8 Nov)
 
 ## 1. Purpose and scope
 
-This document converts the coursework brief’s statements about appointment management and doctor schedules into uniquely identified, testable functional requirements. It also records cross-cutting business rules, assumptions that require agreement, and questions for the team or stakeholder.
+This document analyses the coursework brief and turns every statement about booking, rescheduling, cancelling and tracking appointments, doctors' availability and the doctor dashboard into numbered, testable functional requirements.
 
-The focus is booking, rescheduling, cancellation, appointment status, doctor availability and the doctor dashboard. Related requirements such as authentication, role-based access control and notifications are included where they affect these workflows.
+In scope: booking an appointment from a free time slot, the appointment statuses, rescheduling and cancelling by the patient, doctors managing their own availability, the doctor dashboard and consultation information.
 
-Requirement wording uses **“shall”** for a proposed mandatory system behaviour. Requirements derived from an implicit rule or an unresolved assumption must be reviewed and approved by the team before the specification is baselined.
+Out of scope here (covered by other tickets):
 
-## 2. Brief statements and interpretation
+- Finding doctors and choosing a slot (search and profiles): **CC-5** (Hiruni).
+- Sending confirmations, reminders and other notifications, and reception staff booking for patients: **CC-4** (Chamathka).
+- Administrators managing schedules and handling appointments when a doctor, service or clinic is deactivated: **CC-6** (Ruksha).
+- Response times and Sri Lanka time zone: **CC-10**.
+- Access rules such as "a doctor sees only their own patients": **CC-2** and **CC-9** (Nandun).
 
-| Ref | Relevant brief statement | Requirement interpretation |
-|---|---|---|
-| B-01 | “Support appointment management, including booking, rescheduling, cancellation, confirmation, and appointment-status tracking.” | The system needs end-to-end appointment lifecycle functions, not booking alone. Each function needs defined validation and status behaviour. |
-| B-02 | “Patients should be able to select an available time slot and make an appointment through the system.” | Patients must be able to see valid availability, select a slot and submit a booking. The server must re-check availability when saving. |
-| B-03 | “The system should provide appointment confirmations and notifications when an appointment is booked, changed, cancelled, or approaching.” | Booking changes must trigger an appropriate confirmation/notification event. The notification channel and delivery guarantees need agreement. |
-| B-04 | “Doctors should have a dashboard showing their daily and upcoming appointments, and should be able to update their availability and manage their appointment schedules.” | Doctors need a protected dashboard and permitted actions for reviewing appointments and maintaining their availability/schedules. |
-| B-05 | “A personalised patient dashboard should display upcoming appointments, previous appointments, notifications, and available services.” | Patients need access to their own upcoming and historical appointments, with current status and relevant appointment details. |
-| B-06 | “The back-end server application” is responsible for “user authentication and authorisation, patient and doctor records, appointment and schedule management, notifications, support requests, reporting, and persistent data storage.” | Appointment and schedule rules must be enforced on the back end and persisted consistently; front-end validation alone is insufficient. |
-| B-07 | “Role-based access control must be enforced.” | Only authorised users may view or change appointments, schedules and consultation information according to their role. |
-| B-08 | “The system must ensure data security and privacy protection.” | Appointment and consultation information must be protected from unauthorised access and changes. |
-| B-09 | “Clinic administrators should be able to add, update, deactivate, and manage doctors, healthcare services, schedules, and clinic information.” | Administrator schedule changes need validation and must not silently invalidate existing appointments. |
+## 2. Source statements from the brief
 
-## 3. Functional requirements
+| Ref | Brief statement | Section of the brief |
+| --- | --- | --- |
+| S1 | "Support appointment management, including booking, rescheduling, cancellation, confirmation, and appointment-status tracking." | High-level objectives |
+| S2 | "Allow doctors to manage their availability, appointment schedules, and consultation information." | High-level objectives |
+| S3 | "Patients should be able to select an available time slot and make an appointment through the system." | Expected features |
+| S4 | "The system should provide appointment confirmations and notifications when an appointment is booked, changed, cancelled, or approaching." | Expected features |
+| S5 | "Doctors should have a dashboard showing their daily and upcoming appointments, and should be able to update their availability and manage their appointment schedules." | Expected features |
+| S6 | "... the platform should enable doctors, reception staff, and administrators to manage appointments, patient information, clinic schedules, and operational activities efficiently." | Scenario |
+| S7 | "The system may optionally integrate with email/SMS notification services, online payment gateways, and external calendar services." | Expected features |
 
-Priority is a proposed planning aid, not a priority explicitly assigned by the coursework brief: **Must** means required for a safe, coherent core workflow; **Should** means important supporting behaviour. The team should confirm priorities during requirements review.
+## 3. Analysis of the statements
 
-### 3.1 Booking and appointment management (FR-BOOK)
+- **S1** lists five appointment functions: booking, rescheduling, cancellation, confirmation and status tracking. *Status tracking* means every appointment has a status that changes as it moves through its life, and the patient and staff can see it. The team uses one status list across CC-3, CC-5 and CC-6: Pending, Confirmed, Rescheduled, Cancelled and Completed (section 4.2).
+- **S3** says only *available* slots can be booked. A slot stops being available as soon as it is booked, so two patients must never get the same slot, even if they press "Book" at the same moment (CC-9 O1). It also implies no booking in the past and no two appointments at the same time for one patient (CC-9 O2).
+- **S1** and **S4** say rescheduling and cancelling are normal actions. When they happen, the old slot must be freed for others (CC-9 O3), and the patient and doctor must be told (CC-4).
+- Clinics need time to fill a freed slot, so rescheduling and cancelling online should stop shortly before the appointment. The brief does not give a limit; this document proposes 2 hours (assumption A2).
+- **S2** and **S5** give doctors control over their own availability and schedule. Administrators can also manage schedules (CC-6 FR-ADM-16). Both use the same rules. A doctor cannot remove a slot that a patient has already booked; that is handled by the clinic using CC-6 FR-ADM-08 (assumption A3).
+- **S2** also mentions *consultation information*. This is read as two things: the doctor's own consultation details (types offered, fee, short description) and notes about each consultation. The notes are private health data (CC-9 SEC-DATA-03).
+- **S5** asks for a doctor dashboard with *daily* and *upcoming* appointments.
+- **S7** makes payment and calendar integration optional. They are written as requirements here so the team can prioritise them in MoSCoW (CC-12).
+- The brief puts appointment and schedule management in the back-end server application. All booking rules must therefore be checked on the server when the change is saved, not only on the screen, because two requests can arrive at the same moment or a screen can show an old slot.
 
-| ID | Priority | Functional requirement | Acceptance check |
-|---|---|---|---|
-| FR-BOOK-001 | Must | The system shall allow a patient to view available appointment slots for a selected doctor or healthcare service, with the relevant clinic, consultation type, date and time displayed. | Given a doctor/service and date range, when the patient opens availability, only slots that satisfy the approved availability and booking rules are offered. |
-| FR-BOOK-002 | Must | The system shall allow an authenticated patient to select an available slot and submit an appointment booking with the required appointment details. | When a valid slot is submitted and remains available, the system creates one appointment linked to the correct patient, doctor/service and slot. |
-| FR-BOOK-003 | Must | The system shall revalidate slot availability on the server when a booking is committed and shall reject a booking if the slot has already been taken. | When two booking requests attempt to claim the same doctor and time concurrently, no more than one booking is committed. |
-| FR-BOOK-004 | Must | The system shall prevent patients from booking appointments whose start time is in the past, using the system’s configured time zone. | A booking request for a past time is rejected and no appointment is created. |
-| FR-BOOK-005 | Must | The system shall prevent a patient from holding overlapping appointments, unless an explicitly approved business rule permits the overlap. | When a patient attempts to book a time that overlaps an existing active appointment, the system rejects the request and explains the conflict. |
-| FR-BOOK-006 | Must | The system shall record and display an appointment status from the approved status set, including at least booked, confirmed, completed, cancelled and no-show where those states are applicable. | For each appointment, the status is stored and displayed consistently; only approved status transitions are accepted. |
-| FR-BOOK-007 | Must | The system shall provide a booking confirmation to the patient after a booking has been successfully recorded. | A successful booking produces a confirmation containing the appointment reference and essential appointment details; a failed booking is not presented as successful. |
-| FR-BOOK-008 | Must | The system shall notify the patient when an appointment is booked, changed, cancelled or approaching, using the notification method(s) approved for the project. | Each relevant event creates the agreed notification or notification record, with the correct appointment details. |
-| FR-BOOK-009 | Must | The system shall allow a patient to view their own upcoming and previous appointments, including appointment date/time and current status. | A patient can view their own records; attempts to access another patient’s records are denied. |
-| FR-BOOK-010 | Must | The system shall allow a patient to request rescheduling of an eligible appointment to another available slot. | When the target slot is valid and available, the appointment is moved according to the approved rescheduling policy; otherwise the change is rejected without corrupting the original booking. |
-| FR-BOOK-011 | Must | When a rescheduling request succeeds, the system shall release the original slot and reserve the new slot as one consistent operation. | After successful rescheduling, the original slot is available to eligible users and the new slot is no longer available to other bookings. |
-| FR-BOOK-012 | Must | The system shall allow a patient to cancel an eligible appointment in accordance with the approved cancellation policy. | A valid cancellation changes the appointment to the approved cancelled state and displays the result to the patient. |
-| FR-BOOK-013 | Must | When a cancellation succeeds, the system shall release the appointment slot for future eligible bookings. | After cancellation is committed, the slot is available again unless a schedule or availability rule independently makes it unavailable. |
-| FR-BOOK-014 | Must | The system shall validate booking, rescheduling and cancellation requests and shall return a clear outcome when a request is invalid, no longer available or not permitted. | Invalid requests do not create partial or inconsistent changes; the user receives a suitable message. |
-| FR-BOOK-015 | Should | The system should retain an appointment reference and relevant change history for each appointment, including status changes and rescheduling/cancellation events. | An authorised reviewer can identify the current appointment state and review the recorded status changes without relying on overwritten display data. |
-| FR-BOOK-016 | Must | The system shall require authentication before a patient can create, reschedule or cancel an appointment, and shall authorise access to the patient’s own appointment records. | Unauthenticated requests are rejected; authenticated patients cannot modify another patient’s appointment. |
+## 4. Functional requirements
 
-### 3.2 Doctor availability and schedules (FR-AVL)
+Type: **E** = explicit in the brief, **D** = derived directly from a brief statement.
 
-| ID | Priority | Functional requirement | Acceptance check |
-|---|---|---|---|
-| FR-AVL-001 | Must | The system shall calculate and display bookable slots from the doctor’s approved availability, existing appointments, applicable clinic/service rules and any configured unavailability. | A slot is displayed as bookable only when it satisfies all applicable rules. |
-| FR-AVL-002 | Must | The system shall allow an authorised doctor to create, view and update their availability, subject to validation. | A doctor can save valid availability changes; invalid time ranges or conflicting entries are rejected with an explanation. |
-| FR-AVL-003 | Must | The system shall allow an authorised doctor to manage their appointment schedule within the permissions defined for the doctor role. | The doctor can view their schedule and perform only the schedule actions permitted by the agreed role policy. |
-| FR-AVL-004 | Must | The system shall prevent new bookings outside a doctor’s available working periods or during blocked/unavailable periods. | A booking request for a time outside approved availability is rejected even if a client displays the slot incorrectly. |
-| FR-AVL-005 | Must | Before an availability or schedule change is saved, the system shall check whether the change conflicts with existing appointments. | The system identifies affected appointments and follows an approved resolution process; it does not silently delete or move appointments. |
-| FR-AVL-006 | Should | The system should present doctors with a clear view of their current availability and any schedule conflicts that require action. | The doctor can identify the relevant date/time and affected appointment(s) before confirming a permitted change. |
-| FR-AVL-007 | Must | The system shall prevent unauthorised users from creating or changing doctor availability and schedules. | A patient or other unauthorised role cannot save changes to a doctor’s schedule. |
+### 4.1 Booking (FR-BOOK)
 
-### 3.3 Doctor dashboard (FR-DOC)
+| ID | Requirement | Source | Type |
+| --- | --- | --- | --- |
+| FR-BOOK-01 | The system shall allow a logged-in patient with a verified email address (CC-9 SEC-ID-01) to book a free time slot chosen from a doctor's profile (CC-5 FR-DPROF-07). | S1, S3 | E |
+| FR-BOOK-02 | Before booking, the system shall show a summary of the doctor, specialisation, clinic, date, time, consultation type and fee, and ask the patient to confirm. | S1, S3 | D |
+| FR-BOOK-03 | The patient may add a short reason for the visit (optional, up to 500 characters). | S1 | D |
+| FR-BOOK-04 | When the patient confirms, the system shall create the appointment with status Confirmed, give it a unique reference number, and show a confirmation screen. | S1, S4 | E |
+| FR-BOOK-05 | The system shall allow only one appointment per time slot. If two patients try to book the same slot at the same moment, only one booking shall succeed and the other patient shall be told the slot is no longer free (CC-9 O1). The check shall be made on the server when the booking is saved. | S3 | D |
+| FR-BOOK-06 | The system shall reject a booking for a slot that has already started or is in the past (CC-9 O2). | S3 | D |
+| FR-BOOK-07 | The system shall reject a booking that overlaps another active appointment of the same patient (CC-9 O2). | S3 | D |
+| FR-BOOK-08 | The system shall reject a booking with a deactivated doctor, service or clinic (CC-6 FR-ADM-07, 12, 15). | S3 | D |
+| FR-BOOK-09 | After booking, the system shall trigger the booking confirmation notification (CC-4 FR-NOT-01). | S4 | E |
+| FR-BOOK-10 | The system shall allow the patient to add a confirmed appointment to their own calendar by downloading a calendar file (.ics). (Optional, to be prioritised in CC-12.) | S7 | D |
+| FR-BOOK-11 | The system shall allow the patient to pay the consultation fee online through a payment gateway. (Optional, to be prioritised in CC-12. Without it, the fee is paid at the clinic, assumption A4.) | S7 | D |
+| FR-BOOK-12 | The system shall reject a booking outside the doctor's sessions or inside a blocked period (FR-AVL-03), even if the screen showed the slot as free. | S2, S3 | D |
+| FR-BOOK-13 | If a booking, reschedule or cancellation fails, the system shall show a clear message saying why, and shall leave no half-finished change (for example, no appointment without a slot). A change is shown as successful only after it has been saved. | S1, S3 | D |
 
-| ID | Priority | Functional requirement | Acceptance check |
-|---|---|---|---|
-| FR-DOC-001 | Must | The system shall provide an authenticated doctor with a dashboard listing that doctor’s appointments for the current day. | The dashboard shows the doctor’s appointments for the configured local day, ordered by start time. |
-| FR-DOC-002 | Must | The system shall allow a doctor to view their upcoming appointments for a defined future period. | The dashboard lists upcoming appointments with sufficient information to identify the appointment and its time. |
-| FR-DOC-003 | Must | The system shall display appointment status on the doctor dashboard and keep it consistent with the appointment record. | A status change is reflected wherever the appointment is displayed after the system confirms the change. |
-| FR-DOC-004 | Must | The system shall allow an authorised doctor to view the consultation information required for their appointments, subject to the agreed data-access policy. | The assigned doctor can access permitted consultation information for their own appointments; unrelated users are denied. |
-| FR-DOC-005 | Must | The system shall enforce role-based access control for doctor dashboards, appointment information and schedule-management actions. | A user can access only the screens and actions permitted for their assigned role. |
-| FR-DOC-006 | Should | The system should let the doctor identify appointments that have been cancelled or otherwise changed, where this information is relevant to managing the schedule. | Relevant changes are visible without presenting cancelled appointments as active bookings. |
+### 4.2 Appointment status (FR-STAT)
 
-## 4. Cross-cutting business rules and implicit requirements
+| ID | Requirement | Source | Type |
+| --- | --- | --- | --- |
+| FR-STAT-01 | Every appointment shall have exactly one status: Pending, Confirmed, Rescheduled, Cancelled or Completed. | S1 | E |
+| FR-STAT-02 | **Pending** shall be used only while a patient is completing a booking. The slot is held for up to 10 minutes; if the booking is not confirmed in that time, the hold ends and the slot is free again. | S1, S3 | D |
+| FR-STAT-03 | **Confirmed** shall mean the booking is complete. **Rescheduled** shall mean the appointment was moved to a new time and is still going ahead. | S1 | D |
+| FR-STAT-04 | **Cancelled** shall record who cancelled (patient, doctor, clinic) and, if given, the reason. A cancelled appointment cannot be changed again. | S1 | D |
+| FR-STAT-05 | The doctor (or reception staff) shall mark an appointment **Completed** after the consultation. Only an appointment whose time has started can be marked Completed. | S1, S5 | D |
+| FR-STAT-06 | The system shall record every status change with the date, time and the user who made it, and show this history on the appointment details. | S1 | D |
+| FR-STAT-07 | The patient shall see the current status of each of their appointments on the dashboard (CC-5 FR-PDASH-05). | S1 | E |
 
-| Rule ID | Rule | Required interpretation |
-|---|---|---|
-| BR-01 / O1 | No double booking | The same doctor/time slot must not be allocated to more than one active appointment, including when booking requests arrive at the same time. Enforce this on the server and at the data/persistence layer, not only in the user interface. |
-| BR-02 / O2 | No past bookings | A new appointment must not start in the past, assessed using the configured clinic/system time zone. |
-| BR-03 / O2 | No overlapping patient appointments | A patient must not have two active appointments whose time intervals overlap, subject to any exception explicitly approved by the team. |
-| BR-04 / O3 | Rescheduling releases the old slot | A successful reschedule must reserve the new slot and release the old slot consistently. If the new booking fails, the original appointment must remain intact. |
-| BR-05 / O3 | Cancellation releases the slot | A successful cancellation must release the slot, unless a separate schedule rule means it is no longer bookable. |
-| BR-06 | Authorisation | Only permitted roles may view or change appointment, consultation and schedule information. |
-| BR-07 | Consistent state | The system must not report success if the database change fails. Related changes must not leave duplicate, missing or contradictory appointment records. |
-| BR-08 | Schedule-change safety | Changes to doctor availability must identify affected existing appointments and follow an agreed resolution process. |
-| BR-09 | Auditability | Appointment changes should be traceable to the event and authorised actor where appropriate, while protecting sensitive information. |
+### 4.3 Rescheduling and cancelling (FR-RSC)
 
-## 5. Assumptions requiring confirmation
+| ID | Requirement | Source | Type |
+| --- | --- | --- | --- |
+| FR-RSC-01 | The system shall allow a patient to reschedule their own Confirmed or Rescheduled appointment to another free slot of the same doctor, up to 2 hours before the appointment starts (assumption A2). | S1 | E |
+| FR-RSC-02 | Rescheduling shall use the same checks as booking (FR-BOOK-05 to 08 and 12). The new slot shall be secured before the old slot is released. If the new slot is no longer free, the original appointment shall stay unchanged. | S1, S3 | D |
+| FR-RSC-03 | When an appointment is rescheduled, the old slot shall become free for other patients straight away (CC-9 O3) and the appointment shall keep its reference number. | S1 | D |
+| FR-RSC-04 | The system shall allow a patient to cancel their own upcoming appointment, up to 2 hours before it starts, after asking for confirmation. The patient may choose a reason from a short list. | S1 | E |
+| FR-RSC-05 | When an appointment is cancelled, its slot shall become free for other patients straight away (CC-9 O3). | S1 | D |
+| FR-RSC-06 | Inside the 2-hour limit, the system shall not allow online changes and shall show the clinic's phone number so the patient can call. | S1 | D |
+| FR-RSC-07 | Every reschedule and cancellation shall trigger a notification to the patient and the doctor (CC-4 FR-NOT-02 and FR-NOT-03). | S4 | E |
 
-The brief does not define every policy detail below. These are proposed assumptions for discussion, not confirmed facts. Record the team’s decision before implementing the related behaviour.
+### 4.4 Doctor availability (FR-AVL)
 
-| ID | Topic | Proposed assumption / decision needed |
-|---|---|---|
-| A-01 | Initial status | A successful booking begins as “booked” and may later become “confirmed”. Confirm whether confirmation is automatic or requires clinic/reception action. |
-| A-02 | Status transitions | Define permitted transitions between booked, confirmed, completed, cancelled and no-show, including who may perform each transition. |
-| A-03 | Cancellation/rescheduling cut-off | No cut-off period is specified. Agree whether patients can change an appointment at any time or only before a configured deadline. |
-| A-04 | Appointment duration | Confirm whether duration is fixed by service/doctor or selected from configured values, and how buffer time is handled. |
-| A-05 | Time zone | Use the clinic’s configured local time zone for display, validation and daily dashboards; confirm the project’s exact time-zone policy. |
-| A-06 | Overlap definition | Treat appointments as intervals, not just matching start times. Confirm whether back-to-back appointments are allowed and whether buffer periods apply. |
-| A-07 | Doctor leave and blocked periods | Confirm how leave, breaks, clinic closures and other unavailable periods are represented. |
-| A-08 | Existing appointments affected by schedule edits | Proposed approach: warn the doctor/administrator and require an explicit resolution rather than silently cancelling or moving patient appointments. |
-| A-09 | Concurrent rescheduling | Confirm that the new slot must be secured before the original slot is released; if the target slot cannot be secured, preserve the original booking. |
-| A-10 | Notifications | The brief requires notifications but does not mandate a delivery channel. Agree whether in-app notifications alone are sufficient for the prototype or whether email/SMS is in scope. |
-| A-11 | No-show status | Confirm who can mark an appointment as no-show and when this status becomes available. |
-| A-12 | Consultation information | Define the minimum information the doctor needs to see and which roles may access it. Do not expose more patient information than necessary. |
-| A-13 | Reception/admin permissions | Confirm whether reception staff may book, reschedule or cancel appointments on a patient’s behalf, and how that action is recorded. |
-| A-14 | Appointment history | Confirm which historical details and audit events must be retained for the coursework implementation. |
-| A-15 | Slot hold/expiry | Confirm whether selecting a slot temporarily reserves it while a patient completes the booking, or whether the slot is only reserved when booking is committed. |
+| ID | Requirement | Source | Type |
+| --- | --- | --- | --- |
+| FR-AVL-01 | The system shall allow a doctor to create and update their own consultation sessions (clinic, day or date, start and end time, slot length), using the same rules as CC-6 FR-ADM-16 and FR-ADM-17. | S2, S5 | E |
+| FR-AVL-02 | The system shall allow a doctor to set a repeating weekly pattern of sessions, for example every Monday 4–7 pm at one clinic, for a chosen date range. | S2, S5 | D |
+| FR-AVL-03 | The system shall allow a doctor to block a date or time range as unavailable, for example leave, which removes the free slots in that range. | S2, S5 | D |
+| FR-AVL-04 | Before a change is saved, the system shall check it against booked appointments. A doctor shall not be able to remove or block a slot that already has a booked appointment; the system shall list the affected appointments and tell the doctor to contact the clinic, which handles them using CC-6 FR-ADM-08. Booked appointments are never moved or cancelled silently. | S2, S6 | D |
+| FR-AVL-05 | Changes to availability shall update the free slots shown in search and profiles straight away (CC-5 FR-SRCH-13). | S2, S3 | D |
+| FR-AVL-06 | The system shall show a doctor their sessions in a calendar view, with booked, free and blocked slots marked differently. | S2, S5 | D |
+| FR-AVL-07 | Only the doctor themselves and administrators shall be able to change a doctor's sessions (CC-2 FR-RBAC). Patients and reception staff cannot. | S2, S6 | D |
 
-## 6. Review questions for the team or stakeholder
+### 4.5 Doctor dashboard and consultation information (FR-DOC)
 
-| Question ID | Question |
-|---|---|
-| RQ-01 | Is a booking confirmed automatically, or does a clinic/reception user need to confirm it? |
-| RQ-02 | What are the allowed appointment status transitions, and which roles may perform each transition? |
-| RQ-03 | Is there a deadline for patient cancellation or rescheduling? What should happen when it has passed? |
-| RQ-04 | How are appointment duration, buffer time and back-to-back appointments determined? |
-| RQ-05 | Can a patient have appointments with different doctors at overlapping times, or must all patient overlaps be prevented? |
-| RQ-06 | What should happen when a doctor changes availability after appointments have already been booked? |
-| RQ-07 | Which notification channels will be implemented, and what does the system do if delivery fails? |
-| RQ-08 | Can reception staff create or change appointments on behalf of patients? How is the actor recorded? |
-| RQ-09 | Who can mark an appointment as completed or no-show, and under what conditions? |
-| RQ-10 | Which consultation details are required on the doctor dashboard, and which roles are allowed to see them? |
-| RQ-11 | Should appointment slots be temporarily held during booking, and if so, for how long? |
-| RQ-12 | Which clinic time zone and date/time format should the system use? |
+| ID | Requirement | Source | Type |
+| --- | --- | --- | --- |
+| FR-DOC-01 | The system shall show a doctor, after login, a dashboard with today's appointments in time order, each with time, patient name, consultation type, clinic and status. | S5 | E |
+| FR-DOC-02 | The dashboard shall also list upcoming appointments, filtered by date range and clinic. | S5 | E |
+| FR-DOC-03 | The system shall allow a doctor to open an appointment and see the patient's name, contact number, reason for visit and their previous appointments with that doctor only (CC-2 FR-RBAC-07). No other patient information is shown. | S5, S6 | D |
+| FR-DOC-04 | The system shall allow a doctor to mark an appointment Completed (FR-STAT-05). | S1, S5 | D |
+| FR-DOC-05 | The system shall allow a doctor to add consultation notes to a Completed appointment. The notes are visible only to that doctor, the patient and administrators where needed (CC-9 SEC-DATA-03). | S2 | D |
+| FR-DOC-06 | The system shall allow a doctor to update their consultation information: a short description, the consultation types they offer and their consultation fee. Changes appear on their profile in CC-5. | S2 | E |
+| FR-DOC-07 | The doctor dashboard shall show the number of appointments today and this week. | S5 | D |
+| FR-DOC-08 | Cancelled and rescheduled appointments shall be clearly marked on the dashboard and shall not be shown as active bookings. | S1, S5 | D |
 
-## 7. Traceability and testing guide
+## 5. Links to other tickets
 
-| Test area | Related requirements | Example acceptance evidence |
-|---|---|---|
-| Booking a slot | FR-BOOK-001, FR-BOOK-002, FR-BOOK-003, FR-AVL-001, FR-AVL-004 | Valid booking succeeds; unavailable slot is rejected; concurrent requests cannot claim the same slot. |
-| Past-time validation | FR-BOOK-004 | Booking in the past is rejected; a valid future slot is accepted. |
-| Patient overlap | FR-BOOK-005 | Overlapping active appointment is rejected; non-overlapping appointment follows normal validation. |
-| Status and confirmation | FR-BOOK-006, FR-BOOK-007, FR-BOOK-008 | Status follows approved transitions; confirmation/notification event is created only for a committed change. |
-| Patient appointment history | FR-BOOK-009, FR-BOOK-016 | Patient sees own records; unauthorised access to another patient’s records is denied. |
-| Rescheduling | FR-BOOK-010, FR-BOOK-011 | Successful change reserves the new slot and releases the old one; failed change preserves the original booking. |
-| Cancellation | FR-BOOK-012, FR-BOOK-013 | Successful cancellation updates status and releases the slot; invalid cancellation is rejected. |
-| Doctor availability update | FR-AVL-002, FR-AVL-003, FR-AVL-005, FR-AVL-007 | Valid change saves; invalid/conflicting change is handled explicitly; unauthorised change is denied. |
-| Doctor dashboard | FR-DOC-001, FR-DOC-002, FR-DOC-003, FR-DOC-004, FR-DOC-005 | Dashboard shows correct daily/upcoming appointments, statuses and permitted consultation information. |
-| Consistency/security | FR-BOOK-003, FR-BOOK-014, FR-AVL-005, FR-DOC-005; BR-06–BR-09 | Failed operations do not leave partial updates; access checks are enforced on the server. |
+| CC-3 item | Depends on |
+| --- | --- |
+| Choosing a slot before booking (FR-BOOK-01) | CC-5 FR-DPROF-07 |
+| Verified email before booking (FR-BOOK-01) | CC-9 SEC-ID-01 |
+| Confirmation, change and cancellation notifications (FR-BOOK-09, FR-RSC-07) | CC-4 FR-NOT |
+| Reception staff booking, rescheduling and cancelling for patients | CC-4 FR-REC |
+| Admin schedules and deactivation handling (FR-AVL-01, FR-AVL-04) | CC-6 FR-ADM-08, 16 to 19 |
+| Status list used in dashboard and reports (FR-STAT-01) | CC-5 FR-PDASH-05, CC-6 FR-RPT-04 |
+| Times shown in Sri Lanka time | CC-10 (CC-9 O4) |
+| Booking response time | CC-10 |
 
-## 8. Completion checklist
+## 6. How each area will be tested
 
-- [ ] All requirements have unique IDs and use testable “shall” statements.
-- [ ] Every relevant brief statement has been mapped to one or more requirements.
-- [ ] Booking, rescheduling, cancellation, status tracking, confirmations/notifications, doctor availability and doctor dashboard behaviour are covered.
-- [ ] Double-booking, past bookings, overlapping patient appointments and slot release are explicitly addressed.
-- [ ] Assumptions and unresolved policy decisions have been reviewed with the team.
-- [ ] Requirements have been checked against the wider SRS for duplicated or conflicting rules.
-- [ ] Acceptance checks have been converted into planned tests or test cases.
-- [ ] Changes are committed on the agreed branch, reviewed in a pull request and merged into `develop` after approval.
+| Area | Requirements | Test evidence |
+| --- | --- | --- |
+| Booking a free slot | FR-BOOK-01 to 04, FR-BOOK-12 | Valid booking succeeds with status Confirmed and a reference number; a slot outside the doctor's sessions is rejected. |
+| Double booking | FR-BOOK-05 | Two users book the same slot at the same moment; only one booking is saved. |
+| Past and overlapping bookings | FR-BOOK-06, FR-BOOK-07 | A past slot and an overlapping slot are both rejected. |
+| Failed changes | FR-BOOK-13, FR-RSC-02 | Stop the server or take the new slot during a reschedule; the original appointment stays as it was. |
+| Statuses | FR-STAT-01 to 07 | Each status change is shown to the patient and recorded with date, time and user. |
+| Rescheduling and cancelling | FR-RSC-01 to 07 | Old slot becomes free; changes inside the 2-hour limit are blocked; notifications are sent. |
+| Doctor availability | FR-AVL-01 to 07 | New sessions appear in search; a booked slot cannot be blocked; a patient cannot change a schedule. |
+| Doctor dashboard | FR-DOC-01 to 08 | Today's and upcoming lists are correct; cancelled appointments are marked; another doctor's patient cannot be opened. |
 
-## 9. Version and implementation note
+## 7. Security and privacy (referenced, not repeated)
 
-**Version 1.0** – structured requirements draft prepared for team review. This document is not evidence that the requirements have been approved, implemented or tested. The team should resolve the review questions, update the requirements and acceptance checks, and record approval through the project’s normal review process.
+- A patient can see and change only their own appointments: **CC-2 FR-RBAC-06**, **CC-9 SEC-AC-02**.
+- A doctor sees patient details only for their own appointments: **CC-2 FR-RBAC-07**.
+- Consultation notes are restricted: **CC-9 SEC-DATA-03**.
+- Viewing or changing a patient's record is logged: **CC-9 SEC-LOG-02**.
+- Online payment, if built, must not store card details in ChronoCare; the payment gateway handles them (to be written in Sprint 2 security design).
 
-**Implementation note:** Prevent double booking and inconsistent rescheduling/cancellation with server-side validation and an atomic/transaction-safe persistence strategy. Client-side checks improve usability but cannot guarantee correctness when requests are concurrent.
+## 8. Assumptions (for the CC-11 list)
+
+| ID | Assumption | Reason |
+| --- | --- | --- |
+| A1 | Appointments are confirmed immediately when booked; clinics do not approve each booking by hand. | The brief lists "confirmation" with booking. Instant confirmation is how eChannelling and Doc990 work (CC-7). |
+| A2 | Patients can reschedule or cancel online up to 2 hours before the appointment. | Gives the clinic time to fill the slot. The brief gives no limit. To be confirmed at the review. |
+| A3 | Both doctors (this document) and administrators (CC-6) can edit schedules, but only the clinic handles slots that are already booked. | S2 and S5 give availability to doctors; CC-6 gives schedules to admins. |
+| A4 | Without online payment, the consultation fee is paid at the clinic. | Online payment is optional in S7. |
+| A5 | A patient can reschedule only to another slot with the same doctor. Changing doctor means cancelling and booking again. | Keeps rescheduling simple and the reference number meaningful. |
+| A6 | Video consultations use a meeting link that the clinic adds to the appointment; ChronoCare does not include its own video system. | The brief mentions consultation type but no video feature. |
+| A7 | Slot length is set per session by the doctor or administrator. Back-to-back slots are allowed, with no gap between them. | The brief does not say. Doctors can leave a gap by choosing a longer slot length. |
+
+## 9. Questions for the review meeting (Fri 6 Nov)
+
+1. Is the 2-hour limit for online rescheduling and cancelling right (A2)?
+2. Should "No-show" be added as a status for patients who do not arrive? It would change CC-5 and CC-6.
+3. How many times can one appointment be rescheduled? (No limit is proposed.)
+4. Do we include online payment and calendar files (FR-BOOK-10, FR-BOOK-11), or leave them as Could?
+5. Can doctors and administrators both edit schedules (A3, CC-6 A3)?
+6. Is a 10-minute hold on a slot while the patient completes the booking right (FR-STAT-02)?
