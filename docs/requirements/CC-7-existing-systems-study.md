@@ -56,9 +56,9 @@ Features may differ between the website and the mobile app.
 
 | System | Strengths | Weaknesses or gaps found |
 | --- | --- | --- |
-| eChannelling | Very large network; search by doctor name, specialisation, hospital and date (Figure 1); booking again from history and the doctor's expected arrival time (S2); No Show Refund (S1); video consultations through the app (Figure 1). | A marketplace for many hospitals, not a tool for running one clinic network. Contact details are published (S7), but a complaint facility with tracked statuses was not confirmed. |
-| Doc990 | Search by doctor, specialisation, hospital and date (Figure 2); booking history, booking the same doctor again and the ongoing appointment number (S4, S9); audio and video consultations, medicine delivery and lab tests in one app (S4); Sinhala content on the website (Figure 2). | Many services in one app can make it harder to use. The ongoing appointment number is only at selected hospitals (S9). The public sources say little about how clinics manage schedules or reports. |
-| oDoc | Doctors described as registered with the Sri Lanka Medical Council (S8); consult from home by video or audio (S6); prescriptions, medicine delivery and lab tests (S8); app in English, Sinhala and Tamil (S8). | Focused on online consultations, so it does not cover booking at a physical clinic, clinic schedules or reception work. |
+| eChannelling | Very large network; search by doctor name, specialisation, hospital and date (Figure 1); booking again from history and the doctor's expected arrival time (S2); No Show Refund (S1); video consultations through the app (Figure 1). | A marketplace for many hospitals, rather than a system specifically designed to manage one clinic network. Contact details are published (S7), but a complaint facility with tracked statuses was not confirmed in the sources reviewed. |
+| Doc990 | Search by doctor, specialisation, hospital and date (Figure 2); booking history, booking the same doctor again and the ongoing appointment number (S4, S9); audio and video consultations, medicine delivery and lab tests in one app (S4); Sinhala content on the website (Figure 2). | The ongoing appointment number is available only at selected hospitals (S9). The public sources reviewed provide limited information about clinic-side schedule management and reporting tools. |
+| oDoc | Doctors described as registered with the Sri Lanka Medical Council (S8); consult from home by video or audio (S6); prescriptions, medicine delivery and lab tests (S8); app in English, Sinhala and Tamil (S8). | The sources reviewed focus mainly on online consultations and related services. Physical clinic booking, reception functions and clinic-side schedule management were not confirmed in the sources reviewed. |
 
 ## 5. What ChronoCare will adopt or do better
 
@@ -67,13 +67,13 @@ Features may differ between the website and the mobile app.
 | L1 | All three let patients search by doctor name and speciality; eChannelling and Doc990 also by hospital and date. | Search by specialisation, clinic, availability, consultation type and doctor name, with filters combined. | CC-5 FR-SRCH-02 to 08 |
 | L2 | eChannelling and Doc990 let patients view past bookings and book the same doctor again (S2, S4). | Show previous appointments; a "book again" button can be considered in CC-12. | CC-5 FR-PDASH-03 |
 | L3 | Both channelling systems show live progress: eChannelling the doctor's expected arrival time, Doc990 the ongoing appointment number at selected hospitals (S2, S4, S9). | Clear appointment statuses; a live queue number is a possible later feature. | CC-3 FR-STAT |
-| L4 | None of the sources describes a clinic approving each booking by hand; patients book directly from the free sessions shown (Figures 1 and 2). | Bookings are confirmed immediately. | CC-3 A1, FR-BOOK-04 |
+| L4 | Booking from available sessions | eChannelling and Doc990 allow patients to book from the available sessions shown (S3, S10). However, the sources reviewed do not establish whether every booking is automatically confirmed or requires additional approval. | Provide timely booking status updates. Automatically confirm bookings only when doctor availability is verified and booking rules are satisfied. Where approval is required, keep the appointment pending until approval is completed. | CC-3 A1, FR-BOOK-04 |
 | L5 | eChannelling and Doc990 have a public doctor-search form (Figures 1 and 2). oDoc has a public doctor list, doctor-name search and speciality selector on its website (S5). Whether login is needed before booking was not checked. | Allow visitors to search without logging in, but require login before booking. | CC-2 A4, CC-5 A3 |
-| L6 | oDoc describes its doctors as registered with the Sri Lanka Medical Council (S8). | Record the SLMC number for every doctor. | CC-6 FR-ADM-01, A2 |
+| L6 | Doctor registration verification | oDoc describes its doctors as registered with the Sri Lanka Medical Council (S8). | Introduce a doctor registration verification process. Administrators should verify doctors' SLMC registration details against relevant official records before activating their profiles. The system should record the verification status. | CC-6 FR-ADM-01, A2 |
 | L7 | All three take payment online. eChannelling lists cards and mCash (S2) and oDoc lists MintPay and KOKO (S8); Doc990's methods were not confirmed. | Online payment is optional for us; pay at the clinic by default. | CC-3 FR-BOOK-11, A4 |
 | L8 | All three publish contact details, but none was confirmed to have a complaint facility with tracked statuses and replies (S3, S5, S7). | A support facility with statuses and replies is a way ChronoCare can do better. | CC-4 FR-SUP |
 | L9 | These are marketplaces; clinic-side tools are not public. | ChronoCare also gives clinics a doctor dashboard, reception functions, admin management and reports. | CC-3, CC-4, CC-6 |
-| L10 | oDoc's app is offered in English, Sinhala and Tamil (S8), and Doc990's website shows Sinhala content (Figure 2). | English only in this version; Sinhala and Tamil are a question for the review. | CC-10 NFR-USE-05 |
+| L10 | Multilingual support | oDoc provides its app in English, Sinhala and Tamil (S8), while Doc990 also provides Sinhala content on its website (Figure 2). | Provide English support in the initial version, with Sinhala and Tamil considered as future enhancements to improve accessibility for local patients. | CC-10 NFR-USE-05 |
 
 ## 6. Screenshots
 
@@ -100,18 +100,17 @@ search or doctor list screen of each system.
 
 ## 7. References
 
-The S number is the label used in sections 2 to 6.
-
-- **S8** Apple App Store (2026a) *oDoc - Video Consultations*. Available at: https://apps.apple.com/lk/app/odoc-video-consultations/id1263423673 (Accessed: 29 October 2026).
-- **S2** Apple App Store (2026b) *eChannelling*. Available at: https://apps.apple.com/lk/app/echannelling/id1087304077 (Accessed: 29 October 2026).
-- **S4** Apple App Store (2026c) *Doc990*. Available at: https://apps.apple.com/lk/app/doc990/id1066242520 (Accessed: 29 October 2026).
-- **S9** Dialog Axiata (2019) *Doc990 introduces Ongoing Appointment Number feature for Asiri Hospitals*. Available at: https://www.dialog.lk/news/Doc990-introduces-Ongoing-Appointment-Number-feature-for-Asiri-Hospitals (Accessed: 29 October 2026).
-- **S3** Doc990 (n.d.) *Search and bookings*. Available at: https://www.doc.lk/search-bookings (Accessed: 29 October 2026).
-- **S10** eChannelling (n.d.a) *eChannelling*. Available at: https://www.echannelling.com/ (Accessed: 29 October 2026).
-- **S7** eChannelling (n.d.b) *Contact us*. Available at: https://blogs.echannelling.com/contact-us/ (Accessed: 29 October 2026).
 - **S1** eChannelling (n.d.c) *General FAQs*. Available at: https://blogs.echannelling.com/general-faqs/ (Accessed: 29 October 2026).
+- **S2** Apple App Store (2026b) *eChannelling*. Available at: https://apps.apple.com/lk/app/echannelling/id1087304077 (Accessed: 29 October 2026).
+- **S3** Doc990 (n.d.) *Search and bookings*. Available at: https://www.doc.lk/search-bookings (Accessed: 29 October 2026).
+- **S4** Apple App Store (2026c) *Doc990*. Available at: https://apps.apple.com/lk/app/doc990/id1066242520 (Accessed: 29 October 2026).
 - **S5** oDoc (n.d.a) *oDoc*. Available at: https://www.odoc.life/ (Accessed: 29 October 2026).
 - **S6** oDoc (n.d.b) *Frequently asked questions*. Available at: https://www.odoc.life/faq/ (Accessed: 29 October 2026).
+- **S7** eChannelling (n.d.b) *Contact us*. Available at: https://blogs.echannelling.com/contact-us/ (Accessed: 29 October 2026).
+- **S8** Apple App Store (2026a) *oDoc - Video Consultations*. Available at: https://apps.apple.com/lk/app/odoc-video-consultations/id1263423673 (Accessed: 29 October 2026).
+- **S9** Dialog Axiata (2019) *Doc990 introduces Ongoing Appointment Number feature for Asiri Hospitals*. Available at: https://www.dialog.lk/news/Doc990-introduces-Ongoing-Appointment-Number-feature-for-Asiri-Hospitals (Accessed: 29 October 2026).
+- **S10** eChannelling (n.d.a) *eChannelling*. Available at: https://www.echannelling.com/ (Accessed: 29 October 2026).
+
 
 ## 8. Questions for the review meeting (Fri 6 Nov)
 
