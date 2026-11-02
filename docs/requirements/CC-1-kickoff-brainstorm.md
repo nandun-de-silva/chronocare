@@ -26,7 +26,7 @@ All five team members attended. The screenshot below was taken at 7:15 pm.
 - Start Sprint 1 (Wed 28 Oct to Wed 4 Nov): requirements analysis.
 - Make sure every member knows their Sprint 1 tickets, files, reviewers and due dates.
 - Show the team how to use GitHub and Jira for every task.
-- Brainstorm the requirements by role-playing the four user roles of ChronoCare.
+- Brainstorm the requirements by role-playing the four user roles of ChronoCare (security and privacy is covered separately as a cross-cutting concern).
 
 ## 3. Agenda
 
@@ -68,16 +68,25 @@ All five team members attended. The screenshot below was taken at 7:15 pm.
 
 ## 6. Role-play brainstorm
 
-Each member took the view of one ChronoCare user and listed what that user needs and what could
-go wrong. These points feed into the analysis tickets shown in the last column.
+The team role-played the four ChronoCare user roles: patient, doctor, receptionist and administrator.
+Each role was covered by a small group, so some members covered more than one role. The group for each
+role listed what that user needs and what could go wrong. These points feed into the analysis tickets
+shown in the last column.
 
 | Role | Played by | Needs and concerns raised | Feeds into |
 | --- | --- | --- | --- |
-| Patient | Nandhun,Chavinda,Hiruni | *(2–3 points)* | CC-2, CC-3, CC-5 |
-| Doctor | Chavinda,Ruksha | *(2–3 points)* | CC-3, CC-6 |
-| Receptionist | Chavinda,Chamathka | *(2–3 points)* | CC-3, CC-4 |
-| Administrator | Nandhun,Ruksha | *(2–3 points)* | CC-2, CC-6 |
-| Security and privacy | Nandun | *(2–3 points)* | CC-9 |
+| Patient | Nandun, Chavinda, Hiruni | *(Pending: 2–3 points, due Thu 29 Oct, action I4)* | CC-2, CC-3, CC-5 |
+| Doctor | Chavinda, Ruksha | *(Pending: 2–3 points, due Thu 29 Oct, action I4)* | CC-3, CC-6 |
+| Receptionist | Chavinda, Chamathka | *(Pending: 2–3 points, due Thu 29 Oct, action I4)* | CC-3, CC-4 |
+| Administrator | Nandun, Ruksha | *(Pending: 2–3 points, due Thu 29 Oct, action I4)* | CC-2, CC-6 |
+
+### Cross-cutting concern: security and privacy
+
+Security and privacy is not a user role. It applies to all four roles above, so it is listed separately.
+
+| Concern | Raised by | Needs and concerns raised | Feeds into |
+| --- | --- | --- | --- |
+| Security and privacy | Nandun | *(Pending: 2–3 points, due Thu 29 Oct, action I4)* | CC-9 |
 
 ## 7. Open questions raised
 
