@@ -45,74 +45,81 @@ written in full in **CC-9** (Nandun). Section 5 links to them.
 Each target is checked in the test environment with test data of at least 50 doctors, 5 clinics,
 1,000 patients and 10,000 appointments (assumption A1).
 
+Type (same as CC-2):
+
+- **E** = the whole requirement is stated in the brief.
+- **E/D** = the core is stated in the brief, but the target or details are the team's decision. The
+  derived part is shown in *italics*.
+- **D** = derived from a brief statement (the reasoning is in section 3).
+
 ### 4.1 Performance (NFR-PERF)
 
-| ID | Requirement | How it will be tested | Source |
-| --- | --- | --- | --- |
-| NFR-PERF-01 | Search results shall be shown within 2 seconds for 95% of searches. | Load test with 100 simultaneous users (for example with JMeter or k6). | S1, S4 |
-| NFR-PERF-02 | Booking, rescheduling and cancelling shall complete within 3 seconds for 95% of requests. | Same load test. | S1, S4 |
-| NFR-PERF-03 | Any page shall load and become usable within 3 seconds on a 4G mobile connection. | Browser developer tools with network set to "Fast 4G" on a mid-range phone profile. | S1 |
-| NFR-PERF-04 | Reports for a 12-month period shall be generated within 5 seconds. | Generate each report in CC-6 with the full test data. | S4 |
+| ID | Requirement | How it will be tested | Source | Type |
+| --- | --- | --- | --- | --- |
+| NFR-PERF-01 | Search results shall be shown within 2 seconds for 95% of searches. | Load test with 100 simultaneous users (for example with JMeter or k6). | S1, S4 | D |
+| NFR-PERF-02 | Booking, rescheduling and cancelling shall complete within 3 seconds for 95% of requests. | Same load test. | S1, S4 | D |
+| NFR-PERF-03 | Any page shall load and become usable within 3 seconds on a 4G mobile connection. | Browser developer tools with network set to "Fast 4G" on a mid-range phone profile. | S1 | D |
+| NFR-PERF-04 | Reports for a 12-month period shall be generated within 5 seconds. | Generate each report in CC-6 with the full test data. | S4 | D |
 
 ### 4.2 Scalability (NFR-SCAL)
 
-| ID | Requirement | How it will be tested | Source |
-| --- | --- | --- | --- |
-| NFR-SCAL-01 | The system shall support 500 users at the same time without breaking the performance targets in 4.1. | Load test increasing to 500 virtual users. | S2 |
-| NFR-SCAL-02 | The back end shall keep no user session data in server memory, so more server copies can be added when traffic grows. | Design review; run two back-end copies behind a load balancer and check that login still works. | S2 |
-| NFR-SCAL-03 | Adding a new clinic, doctor or service shall need no change to the code, only data entered by an administrator. | Add a clinic in the admin screens (CC-6) and book with it. | S2 |
+| ID | Requirement | How it will be tested | Source | Type |
+| --- | --- | --- | --- | --- |
+| NFR-SCAL-01 | The system shall support *500* users at the same time without breaking the performance targets in 4.1. | Load test increasing to 500 virtual users. | S2 | E/D |
+| NFR-SCAL-02 | The back end shall keep no user session data in the memory of one server. Session records (CC-9 SEC-SES-03) shall be kept in the database, so more server copies can be added when traffic grows. | Design review; run two back-end copies behind a load balancer and check that login still works. | S2 | D |
+| NFR-SCAL-03 | Adding a new clinic, doctor or service shall need no change to the code, only data entered by an administrator. | Add a clinic in the admin screens (CC-6) and book with it. | S2 | D |
 
 ### 4.3 Availability and reliability (NFR-AVL)
 
-| ID | Requirement | How it will be tested | Source |
-| --- | --- | --- | --- |
-| NFR-AVL-01 | The system shall be available 99.5% of the time each month, not counting planned maintenance announced 24 hours ahead. | Uptime monitoring after deployment. | S2, S4 |
-| NFR-AVL-02 | A confirmed booking shall never be lost. A booking, reschedule or cancellation is reported as successful only after it has been saved, and a failed one leaves no duplicate, missing or half-changed appointment (CC-3 FR-BOOK-13). | Stop the server during a booking, a reschedule and a cancellation; check each is either fully saved or not saved at all. | S5 |
-| NFR-AVL-03 | The database shall be backed up daily (CC-9 SEC-DATA-04). After a failure, the system shall be restored from the latest backup within 4 hours, losing at most one day's data. | Restore a backup into a test environment before release, time it, and check that the restored appointments are complete and correct. | S5 |
-| NFR-AVL-04 | If email or SMS is down, the rest of the system shall keep working (CC-4 FR-NOT-10). | Disable the email service in testing and book an appointment. | S5 |
+| ID | Requirement | How it will be tested | Source | Type |
+| --- | --- | --- | --- | --- |
+| NFR-AVL-01 | The system shall be available 99.5% of the time each month, not counting planned maintenance announced 24 hours ahead. | Uptime monitoring after deployment. If the system is not deployed online, measure it on the test server over the testing sprints. | S2, S4 | D |
+| NFR-AVL-02 | A confirmed booking shall never be lost. A booking, reschedule or cancellation is reported as successful only after it has been saved, and a failed one leaves no duplicate, missing or half-changed appointment (CC-3 FR-BOOK-13). | Stop the server during a booking, a reschedule and a cancellation; check each is either fully saved or not saved at all. | S5 | D |
+| NFR-AVL-03 | The database shall be backed up daily (CC-9 SEC-DATA-04). After a failure, the system shall be restored from the latest backup within 4 hours, losing at most one day's data. | Restore a backup into a test environment before release, time it, and check that the restored appointments are complete and correct. | S5 | D |
+| NFR-AVL-04 | If email or SMS is down, the rest of the system shall keep working (CC-4 FR-NOT-10). | Disable the email service in testing and book an appointment. | S5 | D |
 
 ### 4.4 Usability (NFR-USE)
 
-| ID | Requirement | How it will be tested | Source |
-| --- | --- | --- | --- |
-| NFR-USE-01 | A first-time patient shall be able to find a doctor and book an appointment in 5 steps or fewer, and within 3 minutes. | Timed task with at least 3 people who have not used the system. | S1, S4 |
-| NFR-USE-02 | Every form error shall be shown next to the field, in plain language, saying how to fix it. When a slot is no longer free or a change is not allowed, the message shall say why and what the user can do next. | Review all forms; submit each with wrong data; try to book a taken slot and to cancel inside the 2-hour limit. | S1 |
-| NFR-USE-03 | Every action that changes data (book, cancel, deactivate) shall show a clear success or failure message. | Check each action in acceptance testing. | S1 |
-| NFR-USE-04 | All screens shall use the same layout, colours, buttons and wording for the same actions. | Design review against the UI style guide (Sprint 2). | S1 |
-| NFR-USE-05 | The user interface shall be in English. Dates shall be shown as DD/MM/YYYY, times in 12-hour format, and fees in Sri Lankan rupees (LKR). | Review screens. | S1 |
+| ID | Requirement | How it will be tested | Source | Type |
+| --- | --- | --- | --- | --- |
+| NFR-USE-01 | A first-time patient shall be able to find a doctor and book an appointment in 5 steps or fewer, and within 3 minutes. | Timed task with at least 3 people who have not used the system. | S1, S4 | D |
+| NFR-USE-02 | Every form error shall be shown next to the field, in plain language, saying how to fix it. When a slot is no longer free or a change is not allowed, the message shall say why and what the user can do next. | Review all forms; submit each with wrong data; try to book a taken slot and to cancel inside the 2-hour limit. | S1 | D |
+| NFR-USE-03 | Every action that changes data (book, cancel, deactivate) shall show a clear success or failure message. | Check each action in acceptance testing. | S1 | D |
+| NFR-USE-04 | All screens shall use the same layout, colours, buttons and wording for the same actions. | Design review against the UI style guide (Sprint 2). | S1 | D |
+| NFR-USE-05 | The user interface shall be in English. Dates shall be shown as DD/MM/YYYY, times in 12-hour format, and fees in Sri Lankan rupees (LKR). | Review screens. | S1 | D |
 
 ### 4.5 Mobile and browser support (NFR-RESP)
 
-| ID | Requirement | How it will be tested | Source |
-| --- | --- | --- | --- |
-| NFR-RESP-01 | Every screen shall work on screen widths from 360 px (small phone) to 1920 px (desktop) with no sideways scrolling and no cut-off content. | Check each screen at 360, 768, 1280 and 1920 px. | S1, S2 |
-| NFR-RESP-02 | Buttons and links on mobile shall be at least 44 × 44 px so they are easy to tap. | Measure in browser developer tools. | S1, S2 |
-| NFR-RESP-03 | The system shall work correctly in the latest two versions of Chrome, Edge, Firefox and Safari, on Windows, Android and iOS. | Run the Selenium test suite in each browser. | S2, S6 |
+| ID | Requirement | How it will be tested | Source | Type |
+| --- | --- | --- | --- | --- |
+| NFR-RESP-01 | Every screen shall work on screen widths *from 360 px (small phone) to 1920 px (desktop)* with no sideways scrolling and no cut-off content. | Check each screen at 360, 768, 1280 and 1920 px. | S1, S2 | E/D |
+| NFR-RESP-02 | Buttons and links on mobile shall be at least 44 × 44 px so they are easy to tap. | Measure in browser developer tools. | S1, S2 | D |
+| NFR-RESP-03 | The system shall work correctly in *the latest two versions of Chrome, Edge and Firefox on Windows, Chrome on Android, and Safari on iOS*. | Run the Selenium test suite in Chrome, Edge and Firefox on Windows. Check Android and iOS by hand on real phones (or in browser device mode if no iPhone is available), using the same test cases. | S2, S6 | E/D |
 
 ### 4.6 Accessibility (NFR-ACC)
 
-| ID | Requirement | How it will be tested | Source |
-| --- | --- | --- | --- |
-| NFR-ACC-01 | The front end shall meet WCAG 2.1 level AA. | Automated check (for example Lighthouse or axe) on every screen, with no serious errors, plus a manual check. | S1 |
-| NFR-ACC-02 | Every function shall be usable with the keyboard only. | Complete a booking using only the keyboard. | S1 |
-| NFR-ACC-03 | Text shall have a contrast ratio of at least 4.5:1 with its background, and all images and icons shall have text alternatives. | Contrast checker and automated check. | S1 |
+| ID | Requirement | How it will be tested | Source | Type |
+| --- | --- | --- | --- | --- |
+| NFR-ACC-01 | The front end shall be accessible and *meet WCAG 2.1 level AA*. | Automated check (for example Lighthouse or axe) on every screen, with no serious errors, plus a manual check. | S1 | E/D |
+| NFR-ACC-02 | Every function shall be usable with the keyboard only. | Complete a booking using only the keyboard. | S1 | D |
+| NFR-ACC-03 | Text shall have a contrast ratio of at least 4.5:1 with its background, and all images and icons shall have text alternatives. | Contrast checker and automated check. | S1 | D |
 
 ### 4.7 Maintainability (NFR-MNT)
 
-| ID | Requirement | How it will be tested | Source |
-| --- | --- | --- | --- |
-| NFR-MNT-01 | All code shall be kept in the team's Git repository, and every change shall go through a pull request reviewed by another team member. | Repository settings and pull request history. | S6 |
-| NFR-MNT-02 | Automated tests shall cover at least 70% of the back-end code. | Coverage report in Sprint 5. | S6 |
-| NFR-MNT-03 | The front end and back end shall be separate applications that talk only through a documented API. Inside the back end, request handling, business rules and database access shall be kept in separate layers. | Design review; API documentation and code structure review (Sprint 2). | S1, S5 |
-| NFR-MNT-04 | Code shall follow one agreed style for each language, checked automatically by a linter. | Linter runs with no errors before merge. | S6 |
-| NFR-MNT-05 | The core booking rules (double booking, past and overlapping bookings, rescheduling and cancelling, CC-3 FR-BOOK-05 to 07 and FR-RSC) shall have automated tests that must pass before any merge to develop. | Test results attached to each pull request. | S6 |
+| ID | Requirement | How it will be tested | Source | Type |
+| --- | --- | --- | --- | --- |
+| NFR-MNT-01 | All code shall be kept in the team's Git repository, *and every change shall go through a pull request reviewed by another team member*. | Repository settings and pull request history. | S6 | E/D |
+| NFR-MNT-02 | Automated tests shall cover at least 70% of the back-end code. | Coverage report in Sprint 5. | S6 | D |
+| NFR-MNT-03 | The front end and back end shall be separate applications that talk only through a documented API. Inside the back end, request handling, business rules and database access shall be kept in separate layers. | Design review; API documentation and code structure review (Sprint 2). | S1, S5 | D |
+| NFR-MNT-04 | Code shall follow one agreed style for each language, checked automatically by a linter. | Linter runs with no errors before merge. | S6 | D |
+| NFR-MNT-05 | The core booking rules (double booking, past and overlapping bookings, rescheduling and cancelling, CC-3 FR-BOOK-05 to 07 and FR-RSC) shall have automated tests that must pass before any merge to develop. | Test results attached to each pull request. | S6 | D |
 
 ### 4.8 Time and data (NFR-DATA)
 
-| ID | Requirement | How it will be tested | Source |
-| --- | --- | --- | --- |
-| NFR-DATA-01 | All dates and times shall be stored and shown in Sri Lanka time (Asia/Colombo, UTC+5:30) (CC-9 O4). | Book from a computer set to another time zone; check the time stays correct. Also test bookings just before and after midnight so they appear on the right day on the doctor dashboard. | S5 |
-| NFR-DATA-02 | Appointment and audit records shall be kept for at least 7 years, except where a patient's data must be removed or anonymised (CC-9 PRV-04). | Design review; check retention settings. | S3, S5 |
+| ID | Requirement | How it will be tested | Source | Type |
+| --- | --- | --- | --- | --- |
+| NFR-DATA-01 | All dates and times shall be shown and entered in Sri Lanka time (Asia/Colombo, UTC+5:30) (CC-9 O4). They shall be stored in one fixed standard (UTC) and converted to Sri Lanka time only for display and input, so the times never depend on the server's or the user's computer settings. | Book from a computer set to another time zone; check the time stays correct. Also test bookings just before and after midnight so they appear on the right day on the doctor dashboard. | S5 | D |
+| NFR-DATA-02 | Appointment and audit records shall be kept for at least 7 years, except where a patient's data must be removed or anonymised (CC-9 PRV-04). | Design review; check retention settings. | S3, S5 | D |
 
 ## 5. Security and privacy (in CC-9)
 
