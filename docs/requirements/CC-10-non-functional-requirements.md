@@ -1,171 +1,139 @@
-
 # CC-10 Non-functional requirements
 
 - **Jira ticket:** CC-10 (Sprint 1)
-- **Owner:** Chavinda Wijethilake (Back-end and database developer)
-- **Builds on:** CC-2 brief analysis; CC-9 hidden, implicit and security requirements
-- **Reviewer:** Nandun dde Silva
-- **Status:** Draft for team review review on Wed 4 Nov
+- **Owner:** Chavinda
+- **Reviewer:** Nandun
+- **Source:** CI6125 Software Development Practice coursework brief 2026-27
+- **Status:** Draft for the requirements review on Fri 6 Nov (freeze Sun 8 Nov)
 
+## 1. Purpose and scope
 
-## 1. Purpose
+Functional requirements (CC-2 to CC-6) say *what* ChronoCare does. Non-functional requirements say
+*how well* it must do it: speed, growth, availability, ease of use, mobile and browser support,
+accessibility, reliability and maintainability. Each requirement has a measurable target and a way
+to test it, so it can be checked in the testing sprints.
 
-This document defines measurable non-functional requirements (NFRs) for ChronoCare. These requirements specify the expected quality, performance, compatibility, accessibility, maintainability and operational characteristics of the system.
+Security and privacy are non-functional too, but they are the top priority in the brief and are
+written in full in **CC-9** (Nandun). Section 5 links to them.
 
-Each requirement has a unique identifier, a source or justification, and a method for measuring whether it has been met.
+## 2. Source statements from the brief
 
-The numerical targets below are proposed acceptance criteria for team review. They must not be treated as formally approved targets until agreed by the team or stakeholder.
+| Ref | Brief statement | Section of the brief |
+| --- | --- | --- |
+| S1 | "Front-end client application: responsive, accessible on web and mobile devices, and offering a smooth user experience." | System components |
+| S2 | "The platform must support mobile responsiveness, cross-browser compatibility, and scalability for growing traffic." | Mandatory requirements |
+| S3 | "The system must ensure data security and privacy protection." | Mandatory requirements |
+| S4 | "... with the aim of improving service efficiency and the overall patient experience." | Scenario |
+| S5 | "Back-end server application: responsible for ... persistent data storage." | System components |
+| S6 | "Cloud tools such as Git, Bitbucket, JIRA and Selenium are to be used, as appropriate to their purposes." | Deliverables (Task 6) |
 
-Security NFRs are addressed in CC-9 and are referenced here rather than duplicated.
+## 3. Analysis of the statements
 
-## 2. Requirement drivers
+- **S2** names three things that *must* be met: mobile responsiveness, cross-browser compatibility and
+  scalability. These are mandatory, so they get firm targets.
+- **S1** adds *accessible* and *smooth user experience*. "Accessible" is read in two ways: usable on
+  web and mobile, and usable by people with disabilities. The second is measured against WCAG 2.1
+  level AA, the usual standard for web accessibility.
+- *Smooth* and *efficiency* (S4) are measured as response times and the number of steps to book.
+- **S5** requires stored data to last, so confirmed bookings must never be lost.
+- **S6** names Selenium, which suggests automated browser tests. These are used to check the browser
+  and usability targets.
+- All clinics are in Sri Lanka, so all times use Sri Lanka time (CC-9 O4).
 
-| Driver | Relevance to ChronoCare |
-|---|---|
-| Performance | Patients and clinic staff need timely access to pages, appointment searches and schedule information. |
-| Scalability | The application should continue to function as the number of patients, appointments and concurrent users grows. |
-| Availability | Users need dependable access to appointment-management functions during agreed operating periods. |
-| Usability | Patients, doctors and clinic staff need to understand the interface, complete tasks and recover from input errors. |
-| Mobile responsiveness | Patients may access appointment services from phones and tablets as well as desktop computers. |
-| Browser compatibility | The application should behave consistently in the browsers specified for the project. |
-| Accessibility | Users with disabilities should be able to access and operate the system. WCAG 2.1 AA is the proposed target. |
-| Maintainability | Developers should be able to understand, test and modify the system without unnecessary regression risk. |
-| Data backup and recovery | Appointment and related records should be recoverable following an appropriate data-loss or system-failure event. |
-| Date and time consistency | Appointment dates and times must follow the Sri Lanka time-zone rule identified as O4 in CC-9. |
+## 4. Non-functional requirements
 
-## 3. Non-functional requirements
+Each target is checked in the test environment with test data of at least 50 doctors, 5 clinics,
+1,000 patients and 10,000 appointments (assumption A1).
 
-### 3.1 Performance
+### 4.1 Performance (NFR-PERF)
 
-| ID | Priority | Requirement | Source / justification | Measurement / acceptance criteria |
-|---|---|---|---|---|
-| NFR-01 | Must | ChronoCare shall load key user-facing pages within 2 seconds under the agreed normal test conditions. | Task brief: performance target; timely access is important for patients and clinic staff. | Measure page-load time in a repeatable test environment. The agreed key pages shall meet the 2-second target under the defined test conditions. |
-| NFR-02 | Must | ChronoCare shall return appointment-search results within 2 seconds under the agreed normal test conditions. | Task brief: performance example; appointment searches are central to booking and schedule management. | Execute a defined set of appointment searches and measure response times. Results shall be returned within 2 seconds under the agreed test conditions. |
-| NFR-03 | Should | ChronoCare should remain responsive when multiple users access appointment and schedule functions concurrently. | Scalability requirement: traffic and concurrent use may grow. | Run a concurrent-user test with a user load agreed by the team. Record response times, errors and failed requests against the agreed baseline. |
+| ID | Requirement | How it will be tested | Source |
+| --- | --- | --- | --- |
+| NFR-PERF-01 | Search results shall be shown within 2 seconds for 95% of searches. | Load test with 100 simultaneous users (for example with JMeter or k6). | S1, S4 |
+| NFR-PERF-02 | Booking, rescheduling and cancelling shall complete within 3 seconds for 95% of requests. | Same load test. | S1, S4 |
+| NFR-PERF-03 | Any page shall load and become usable within 3 seconds on a 4G mobile connection. | Browser developer tools with network set to "Fast 4G" on a mid-range phone profile. | S1 |
+| NFR-PERF-04 | Reports for a 12-month period shall be generated within 5 seconds. | Generate each report in CC-6 with the full test data. | S4 |
 
-### 3.2 Availability and reliability
+### 4.2 Scalability (NFR-SCAL)
 
-| ID | Priority | Requirement | Source / justification | Measurement / acceptance criteria |
-|---|---|---|---|---|
-| NFR-04 | Should | ChronoCare should achieve at least 99% availability during the agreed service period, excluding approved planned maintenance. | Availability is required for users to access appointment services reliably. The percentage is a proposed target, not a brief-specified value. | Calculate availability over an agreed monitoring period: available service time divided by total agreed service time, excluding approved maintenance. Confirm the monitoring period and definition of availability with the team. |
-| NFR-05 | Must | ChronoCare shall preserve consistent appointment data when a booking, rescheduling or cancellation operation fails. | CC-3 booking requirements and the associated consistency business rules. | Test failed and interrupted operations. Verify that no partial update leaves an appointment duplicated, missing or in a contradictory state. |
+| ID | Requirement | How it will be tested | Source |
+| --- | --- | --- | --- |
+| NFR-SCAL-01 | The system shall support 500 users at the same time without breaking the performance targets in 4.1. | Load test increasing to 500 virtual users. | S2 |
+| NFR-SCAL-02 | The back end shall keep no user session data in server memory, so more server copies can be added when traffic grows. | Design review; run two back-end copies behind a load balancer and check that login still works. | S2 |
+| NFR-SCAL-03 | Adding a new clinic, doctor or service shall need no change to the code, only data entered by an administrator. | Add a clinic in the admin screens (CC-6) and book with it. | S2 |
 
-### 3.3 Usability and mobile responsiveness
+### 4.3 Availability and reliability (NFR-AVL)
 
-| ID | Priority | Requirement | Source / justification | Measurement / acceptance criteria |
-|---|---|---|---|---|
-| NFR-06 | Must | ChronoCare shall provide clear validation and error messages for invalid booking, rescheduling and cancellation requests. | Usability and the CC-3 requirement for clear outcomes when requests are invalid or not permitted. | Execute representative invalid-input and unavailable-slot scenarios. Each shall display an understandable message identifying the problem or next action. |
-| NFR-07 | Should | ChronoCare should allow users to complete the core appointment tasks using a responsive layout on mobile, tablet and desktop viewport sizes. | Task brief: mobile responsiveness. | Test the agreed viewport sizes. Booking, appointment viewing and relevant schedule functions shall remain usable without unintended horizontal overflow or inaccessible controls. |
-| NFR-08 | Should | ChronoCare should present consistent navigation, labels and status information across patient and doctor interfaces. | Usability: users need to understand the system and identify appointment information accurately. | Conduct a defined task-based review. Confirm that navigation, labels and appointment statuses are consistent across the relevant screens. |
+| ID | Requirement | How it will be tested | Source |
+| --- | --- | --- | --- |
+| NFR-AVL-01 | The system shall be available 99.5% of the time each month, not counting planned maintenance announced 24 hours ahead. | Uptime monitoring after deployment. | S2, S4 |
+| NFR-AVL-02 | A confirmed booking shall never be lost. A booking, reschedule or cancellation is reported as successful only after it has been saved, and a failed one leaves no duplicate, missing or half-changed appointment (CC-3 FR-BOOK-13). | Stop the server during a booking, a reschedule and a cancellation; check each is either fully saved or not saved at all. | S5 |
+| NFR-AVL-03 | The database shall be backed up daily (CC-9 SEC-DATA-04). After a failure, the system shall be restored from the latest backup within 4 hours, losing at most one day's data. | Restore a backup into a test environment before release, time it, and check that the restored appointments are complete and correct. | S5 |
+| NFR-AVL-04 | If email or SMS is down, the rest of the system shall keep working (CC-4 FR-NOT-10). | Disable the email service in testing and book an appointment. | S5 |
 
-### 3.4 Browser compatibility
+### 4.4 Usability (NFR-USE)
 
-| ID | Priority | Requirement | Source / justification | Measurement / acceptance criteria |
-|---|---|---|---|---|
-| NFR-09 | Must | ChronoCare shall support the agreed current stable versions of Google Chrome, Microsoft Edge, Mozilla Firefox and Apple Safari. | Task brief: cross-browser compatibility. | Run the agreed core workflow test suite in each target browser. Booking, appointment viewing, cancellation and relevant schedule functions shall work without browser-specific blocking defects. |
+| ID | Requirement | How it will be tested | Source |
+| --- | --- | --- | --- |
+| NFR-USE-01 | A first-time patient shall be able to find a doctor and book an appointment in 5 steps or fewer, and within 3 minutes. | Timed task with at least 3 people who have not used the system. | S1, S4 |
+| NFR-USE-02 | Every form error shall be shown next to the field, in plain language, saying how to fix it. When a slot is no longer free or a change is not allowed, the message shall say why and what the user can do next. | Review all forms; submit each with wrong data; try to book a taken slot and to cancel inside the 2-hour limit. | S1 |
+| NFR-USE-03 | Every action that changes data (book, cancel, deactivate) shall show a clear success or failure message. | Check each action in acceptance testing. | S1 |
+| NFR-USE-04 | All screens shall use the same layout, colours, buttons and wording for the same actions. | Design review against the UI style guide (Sprint 2). | S1 |
+| NFR-USE-05 | The user interface shall be in English. Dates shall be shown as DD/MM/YYYY, times in 12-hour format, and fees in Sri Lankan rupees (LKR). | Review screens. | S1 |
 
-### 3.5 Accessibility
+### 4.5 Mobile and browser support (NFR-RESP)
 
-| ID | Priority | Requirement | Source / justification | Measurement / acceptance criteria |
-|---|---|---|---|---|
-| NFR-10 | Should | ChronoCare should target WCAG 2.1 Level AA accessibility conformance for its user-facing interfaces. | Task brief: accessibility target. | Review applicable WCAG 2.1 AA success criteria using automated checks and manual keyboard, focus, form-label and contrast checks. Record and resolve identified failures or document agreed exceptions. |
+| ID | Requirement | How it will be tested | Source |
+| --- | --- | --- | --- |
+| NFR-RESP-01 | Every screen shall work on screen widths from 360 px (small phone) to 1920 px (desktop) with no sideways scrolling and no cut-off content. | Check each screen at 360, 768, 1280 and 1920 px. | S1, S2 |
+| NFR-RESP-02 | Buttons and links on mobile shall be at least 44 × 44 px so they are easy to tap. | Measure in browser developer tools. | S1, S2 |
+| NFR-RESP-03 | The system shall work correctly in the latest two versions of Chrome, Edge, Firefox and Safari, on Windows, Android and iOS. | Run the Selenium test suite in each browser. | S2, S6 |
 
-### 3.6 Maintainability
+### 4.6 Accessibility (NFR-ACC)
 
-| ID | Priority | Requirement | Source / justification | Measurement / acceptance criteria |
-|---|---|---|---|---|
-| NFR-11 | Should | ChronoCare should organise application code into clear, appropriately separated modules for user-interface, application logic and data access responsibilities. | Maintainability: separation of responsibilities makes the application easier to understand, test and modify. | Review the project structure and representative code changes. Confirm that responsibilities are separated and unrelated modules are not unnecessarily coupled. |
-| NFR-12 | Should | ChronoCare should include repeatable tests for the core booking, rescheduling, cancellation and availability rules. | Maintainability and regression prevention; supports the CC-3 acceptance checks. | Run the agreed automated test suite and record results. The required core scenarios shall pass before an approved release or merge. |
+| ID | Requirement | How it will be tested | Source |
+| --- | --- | --- | --- |
+| NFR-ACC-01 | The front end shall meet WCAG 2.1 level AA. | Automated check (for example Lighthouse or axe) on every screen, with no serious errors, plus a manual check. | S1 |
+| NFR-ACC-02 | Every function shall be usable with the keyboard only. | Complete a booking using only the keyboard. | S1 |
+| NFR-ACC-03 | Text shall have a contrast ratio of at least 4.5:1 with its background, and all images and icons shall have text alternatives. | Contrast checker and automated check. | S1 |
 
-### 3.7 Data backup and recovery
+### 4.7 Maintainability (NFR-MNT)
 
-| ID | Priority | Requirement | Source / justification | Measurement / acceptance criteria |
-|---|---|---|---|---|
-| NFR-13 | Should | ChronoCare should have a documented method for backing up persistent application data and restoring it after data loss. | Task brief: data backup; appointment and related records need a recovery plan. | Review the backup procedure and perform a test restoration in a safe test environment. Verify that the restored data can be accessed and checked for consistency. |
-| NFR-14 | Should | ChronoCare should define a backup frequency and acceptable recovery-point and recovery-time targets appropriate to the project scope. | Data protection and service recovery; specific targets are not provided in the task brief. | Document the agreed backup interval, maximum acceptable data loss and recovery-time target. Test or review the recovery procedure against the agreed targets. |
+| ID | Requirement | How it will be tested | Source |
+| --- | --- | --- | --- |
+| NFR-MNT-01 | All code shall be kept in the team's Git repository, and every change shall go through a pull request reviewed by another team member. | Repository settings and pull request history. | S6 |
+| NFR-MNT-02 | Automated tests shall cover at least 70% of the back-end code. | Coverage report in Sprint 5. | S6 |
+| NFR-MNT-03 | The front end and back end shall be separate applications that talk only through a documented API. Inside the back end, request handling, business rules and database access shall be kept in separate layers. | Design review; API documentation and code structure review (Sprint 2). | S1, S5 |
+| NFR-MNT-04 | Code shall follow one agreed style for each language, checked automatically by a linter. | Linter runs with no errors before merge. | S6 |
+| NFR-MNT-05 | The core booking rules (double booking, past and overlapping bookings, rescheduling and cancelling, CC-3 FR-BOOK-05 to 07 and FR-RSC) shall have automated tests that must pass before any merge to develop. | Test results attached to each pull request. | S6 |
 
-### 3.8 Date and time consistency
+### 4.8 Time and data (NFR-DATA)
 
-| ID | Priority | Requirement | Source / justification | Measurement / acceptance criteria |
-|---|---|---|---|---|
-| NFR-15 | Must | ChronoCare shall use Sri Lanka time (`Asia/Colombo`) consistently when displaying, validating and interpreting appointment dates and times. | CC-9 implicit requirement O4: all dates and times use Sri Lanka time (`Asia/Colombo`). | Test appointment creation, viewing, rescheduling, cancellation and daily doctor dashboards. Confirm that displayed dates and times follow `Asia/Colombo` consistently, including around date boundaries. |
+| ID | Requirement | How it will be tested | Source |
+| --- | --- | --- | --- |
+| NFR-DATA-01 | All dates and times shall be stored and shown in Sri Lanka time (Asia/Colombo, UTC+5:30) (CC-9 O4). | Book from a computer set to another time zone; check the time stays correct. Also test bookings just before and after midnight so they appear on the right day on the doctor dashboard. | S5 |
+| NFR-DATA-02 | Appointment and audit records shall be kept for at least 7 years, except where a patient's data must be removed or anonymised (CC-9 PRV-04). | Design review; check retention settings. | S3, S5 |
 
-## 4. Security requirements and relationship to CC-9
+## 5. Security and privacy (in CC-9)
 
-Security requirements are defined in `docs/requirements/CC-9-hidden-security-requirements.md` and are not duplicated in this document.
+The security and privacy quality requirements are in **CC-9**: identity and passwords (SEC-ID,
+SEC-PW), sessions (SEC-SES), access control (SEC-AC), data protection (SEC-DATA), input handling
+(SEC-IN), audit logging (SEC-LOG) and privacy (PRV).
 
-The CC-10 review should verify that the relevant CC-9 requirements are considered when implementing and testing these quality requirements, particularly:
+## 6. Assumptions (for the CC-11 list)
 
-- Authentication and authorisation for patient and doctor functions.
-- Protection of sensitive patient and appointment data.
-- Secure handling of sessions and input.
-- Appropriate logging and auditability.
-- Privacy requirements derived from the Sri Lankan Personal Data Protection Act, No. 9 of 2022, as documented in CC-9.
+| ID | Assumption | Reason |
+| --- | --- | --- |
+| A1 | Targets are tested in the team's test environment with the test data size in section 4, not a real clinic network. | We have no real traffic data. The figures are realistic for a small private clinic network. |
+| A2 | 500 users at the same time is enough for the first release. | A network of a few clinics with about 50 doctors. To be reviewed if more clinics join. |
+| A3 | English only in this version. | Keeps the scope manageable. Sinhala and Tamil are a review question (CC-7 L10). |
+| A4 | The system is used with an internet connection; no offline mode. | Booking needs live slot data. |
 
-The team should confirm the exact CC-9 requirement IDs that apply to ChronoCare before adding detailed traceability links.
+## 7. Questions for the review meeting (Fri 6 Nov)
 
-## 5. Assumptions requiring confirmation
-
-| ID | Topic | Decision required |
-|---|---|---|
-| A-01 | Performance conditions | Define the test environment, network assumptions, page list and data volume for the 2-second targets. |
-| A-02 | Concurrent-user load | Agree the expected number of simultaneous users and the test data volume for scalability testing. |
-| A-03 | Availability | Agree the service period, measurement window, planned-maintenance treatment and whether a percentage target is appropriate for the coursework deployment. |
-| A-04 | Browser versions | Define what counts as a supported current stable browser version and how compatibility will be retested. |
-| A-05 | Accessibility scope | Confirm whether WCAG 2.1 AA is an intended target for all user-facing pages or a selected set of core workflows. |
-| A-06 | Backup environment | Confirm where backups are stored, who can access them and whether backup automation is in scope. |
-| A-07 | Recovery targets | Agree backup frequency, acceptable data loss and recovery-time targets appropriate to the application. |
-| A-08 | Maintainability | Confirm any coding standards, required test coverage or code-review expectations for the coursework. |
-| A-09 | Time handling | Confirm that `Asia/Colombo` is the required time zone for all appointment-related dates and times, as stated by CC-9 O4. |
-
-## 6. Questions for the review meeting
-
-| Question ID | Question |
-|---|---|
-| RQ-01 | Which pages and appointment searches must meet the 2-second performance target, and under what test conditions? |
-| RQ-02 | What concurrent-user load should be used to assess scalability? |
-| RQ-03 | What availability target and monitoring period are appropriate for the project? |
-| RQ-04 | Which stable versions of Chrome, Edge, Firefox and Safari should be included in compatibility testing? |
-| RQ-05 | Is WCAG 2.1 AA an intended target for all pages or only the core patient and doctor workflows? |
-| RQ-06 | How frequently should persistent data be backed up, and who is responsible for checking the backups? |
-| RQ-07 | What data-loss and recovery-time limits are acceptable? |
-| RQ-08 | Which code structure, testing and review practices are required for maintainability? |
-| RQ-09 | Should all appointment dates and times be displayed and validated using `Asia/Colombo`, including on devices configured for another time zone? |
-
-## 7. Traceability and verification guide
-
-| Requirement area | Related IDs | Verification evidence |
-|---|---|---|
-| Page performance | NFR-01 | Recorded page-load timings under agreed conditions. |
-| Appointment search performance | NFR-02 | Search response-time results for representative queries. |
-| Scalability | NFR-03 | Concurrent-user test results, response times and error counts. |
-| Availability | NFR-04 | Availability calculation and monitoring evidence for the agreed period. |
-| Data consistency | NFR-05 | Tests demonstrating that failed operations do not leave partial or contradictory appointment updates. |
-| Usability | NFR-06, NFR-08 | Validation-message checks and a task-based interface review. |
-| Mobile responsiveness | NFR-07 | Results from the agreed mobile, tablet and desktop viewport checks. |
-| Browser compatibility | NFR-09 | Core workflow test results for each supported browser. |
-| Accessibility | NFR-10 | Automated and manual accessibility review results. |
-| Maintainability | NFR-11, NFR-12 | Code-structure review and repeatable test results. |
-| Backup and recovery | NFR-13, NFR-14 | Documented backup procedure and test-restoration evidence. |
-| Sri Lanka time | NFR-15 | Date/time tests confirming consistent `Asia/Colombo` handling. |
-| Security and privacy | CC-9 requirements | Verification against the applicable security and privacy requirements documented in CC-9. |
-
-## 8. Completion checklist
-
-- [ ] All non-functional requirements have unique IDs using the `NFR-01` onwards convention.
-- [ ] Each requirement includes a source/justification and a measurable verification method.
-- [ ] Performance, scalability, availability, usability, mobile responsiveness, browser compatibility, accessibility, maintainability and data backup are covered.
-- [ ] CC-9 implicit requirement O4 is included for `Asia/Colombo`.
-- [ ] Security requirements are referenced from CC-9 rather than duplicated.
-- [ ] Proposed targets and unresolved assumptions have been reviewed with the team.
-- [ ] Verification methods have been checked for practicality and testability.
-- [ ] The document has been reviewed locally and committed on the agreed branch.
-- [ ] The pull request has been reviewed and approved before merging into `develop`.
-
-## 9. Version and implementation note
-
-**Version 1.0** – draft non-functional requirements for team review. Numerical targets, priorities and assumptions are proposals unless confirmed by the team. This document does not claim that the targets have already been achieved.
-
-Performance and availability should be measured under documented conditions. Accessibility should be assessed with both automated and manual checks. Backup requirements should be verified through restoration testing rather than by confirming that a backup file merely exists.
-
-Security and privacy requirements remain defined in CC-9. Any change to those requirements should be made in the relevant source document and reflected here through traceability.
+1. Are the performance targets (2 seconds for search, 3 seconds for booking) right?
+2. Is 500 users at the same time a sensible scalability target (A2)?
+3. Do we need Sinhala and Tamil (A3)?
+4. Is 70% back-end test coverage achievable in our time (NFR-MNT-02)?
+5. How long should records be kept: 7 years, or another period (NFR-DATA-02)?
+6. Is 99.5% availability and a 4-hour restore right for our deployment (NFR-AVL-01, NFR-AVL-03)?
