@@ -6,7 +6,7 @@
 - **Due:** Tue 3 Nov 2026
 - **Source:** CI6125 Software Development Practice coursework brief 2026-27
 - **Method:** Analysis of the coursework brief and study of existing systems (CC-1 D8). No interviews or questionnaires.
-- **Status:** Draft v2 for the requirements review on Fri 6 Nov (freeze Sun 8 Nov)
+- **Status:** Draft v3, review comments from Hiruni addressed, for the requirements review on Fri 6 Nov (freeze Sun 8 Nov)
 
 ## 1. Purpose and scope
 
@@ -86,7 +86,7 @@ Type:
 
 | ID | Requirement | Source | Type | Priority |
 | --- | --- | --- | --- | --- |
-| FR-SUP-01 | A logged-in patient shall be able to submit a support request with a type (Inquiry, Complaint, Feedback or Appointment request)*, a subject and a description*. | S1, S2 | E/D | Must |
+| FR-SUP-01 | A logged-in patient shall be able to submit a support request with a type (Inquiry, Complaint, Feedback or Appointment request)*, a subject and a description*. *An Appointment request is a message to the clinic about an appointment, for example a question about preparing for the visit, a special need, or a request for a time that is not shown as free. It is not used to book, reschedule or cancel; the patient does that directly through the booking functions in CC-3 (FR-BOOK, FR-RSC).* | S1, S2 | E/D | Must |
 | FR-SUP-02 | The system shall give every support request a unique reference number and set its status to Open when it is created. | S2, S7 | D | Must |
 | FR-SUP-03 | The system shall validate a request before saving: the subject and description cannot be empty, and each has a maximum length (CC-9 SEC-IN-01). | S2 | D | Must |
 | FR-SUP-04 | Support requests shall use these statuses: Open, In Progress, Resolved, Closed. The patient shall always see the current status (CC-9 O6). | S1, S2 | D | Must |
@@ -116,9 +116,9 @@ Type:
 | FR-NOT-08 | The system shall notify patients whose appointments are affected when a doctor, service or clinic is deactivated (CC-6 FR-ADM-08, CC-9 O5). | S3, S8 | D | Should |
 | FR-NOT-09 | The system shall provide an in-app notification list for every logged-in user, with an unread count. Users shall be able to mark notifications as read (CC-5 FR-PDASH-06). | S3, S7 | D | Must |
 | FR-NOT-10 | If a notification cannot be sent, the system shall record the failure and carry on. A failed notification shall not stop a booking or change from being saved (CC-10 NFR-AVL-04). | S3 | D | Must |
-| FR-NOT-11 | The system shall also send the notifications in FR-NOT-01 to FR-NOT-03 and FR-NOT-05 by email to the verified address in the user's profile (A3). | S3, S4 | D | Should |
+| FR-NOT-11 | The system shall also send the notifications in FR-NOT-01 to FR-NOT-03 and FR-NOT-05 by email to the verified address in the user's profile (A3). Email is on by default. A patient can turn these emails off (FR-NOT-13); the in-app notification is still sent. | S3, S4 | D | Should |
 | FR-NOT-12 | Email and SMS notifications shall not contain medical details; only the date, time, clinic, doctor and reference number (CC-9 PRV-06). | S9 | D | Must |
-| FR-NOT-13 | A user shall be able to choose which optional notifications they receive, for example reminders and email (CC-5 FR-PPROF-04, preferred contact method). | S4 | D | Could |
+| FR-NOT-13 | A user shall be able to choose which optional notifications they receive: the appointment reminder (FR-NOT-05) and the email copies (FR-NOT-11) (CC-5 FR-PPROF-04, preferred contact method). In-app notifications for bookings, changes, cancellations and support replies (FR-NOT-01 to FR-NOT-06) are always sent and cannot be turned off, so the patient always knows the current state of their appointments. | S4 | D | Could |
 
 ### 5.3 Reception (FR-REC)
 
@@ -147,7 +147,7 @@ Type:
 - **Arrival indicator** (not a status): a patient is marked as arrived or not arrived, with time and
   user (FR-REC-09, A11). It is shown on the appointment but is not counted as a status in
   dashboards or reports.
-- **Support request types:** Inquiry, Complaint, Feedback, Appointment request.
+- **Support request types:** Inquiry, Complaint, Feedback, Appointment request (a message about an appointment, not a booking or change; see FR-SUP-01).
 - **Support request statuses:** Open, In Progress, Resolved, Closed.
 
 ## 7. Assumptions (for the CC-11 list)
@@ -155,11 +155,11 @@ Type:
 | ID | Assumption | Reason |
 | --- | --- | --- |
 | A1 | Reception staff of the related clinic answer support requests; administrators can see and answer all of them. | The brief does not say who answers. Most requests concern one clinic. |
-| A2 | Patients cannot attach files to support requests in this version. | Files add security risks (malicious uploads) and storage. To be confirmed at the review. |
+| A2 | Patients cannot attach files to support requests in this version. | Files add security risks (malicious uploads) and storage. Provisional until Q8 is confirmed at the review. |
 | A3 | The first version sends in-app notifications and email. SMS is optional and not in this version. | S4 makes email and SMS optional. Every patient has a verified email (CC-9 SEC-ID-01). |
 | A4 | The appointment reminder is sent 24 hours before the appointment. | Common practice; gives time to cancel. To be confirmed. |
 | A5 | Reception staff book only for registered patients; a new patient is registered at the desk first (FR-REC-06). | Keeps the duplicate-account checks in CC-2 working. |
-| A6 | Only logged-in patients can submit support requests. The help page is public. | Requests are linked to the patient's account and appointments. |
+| A6 | Only logged-in patients can submit support requests. The help page is public. | Requests are linked to the patient's account and appointments. Provisional until Q6 (and Q1 for the help page) is confirmed at the review. |
 | A7 | A patient may reopen a Resolved support request within 7 days. | Gives the patient time to reply without leaving requests open forever. |
 | A8 | Support requests are about the system and bookings, not medical questions, and the help page shall say so. | ChronoCare is not a medical advice service. |
 | A9 | A receptionist works for one or more clinics and can see all doctors of those clinics. | Matches CC-2 FR-USR-06 and FR-RBAC-08. |
@@ -173,12 +173,14 @@ the review on Fri 6 Nov.
 
 | No. | Question | Affects |
 | --- | --- | --- |
-| Q1 | Can visitors view the help page and search for doctors without logging in (CC-2 A4)? | FR-SUP-12, A6 |
+| Q1 | Can visitors view the help page without logging in? | FR-SUP-12, A6 |
 | Q2 | Should receptionists update doctors' schedules at their clinic, as CC-2 FR-RBAC-08 allows, or only view them? **Proposed answer: view only (A10).** CC-2 FR-RBAC-08 and CC-6 FR-ADM-16 to 19 need to match. Confirm at the review. | FR-REC-11, FR-REC-14, A10 |
 | Q3 | Is one reminder 24 hours before enough, or do we add a second one, for example 2 hours before? | FR-NOT-05, A4 |
 | Q4 | Email only, or email and SMS? | FR-NOT-11, A3 |
 | Q5 | Is the doctor's login account created when the administrator adds the doctor? | FR-NOT-04 |
 | Q6 | Should visitors who are not logged in be able to send an inquiry? | A6 |
+| Q7 | Can visitors search for doctors and services without logging in (CC-2 A4)? This is a separate decision from Q1. | CC-5 search, CC-2 A4 |
+| Q8 | Should patients be able to attach files (for example a photo or a document) to a support request? | FR-SUP-01, A2 |
 
 Questions from CC-1 that are now answered elsewhere:
 
@@ -205,4 +207,5 @@ Questions from CC-1 that are now answered elsewhere:
 
 | Reviewer | Comments | Date | Result |
 | --- | --- | --- | --- |
+| Hiruni | Add file attachments (A2) to the open questions; clarify whether patients can opt out of the emails in FR-NOT-11 given FR-NOT-13; split Q1 into two questions; mark A6 as provisional until Q6 is confirmed; clarify the Appointment request type in FR-SUP-01 so it does not overlap with CC-3. All addressed in v3. | 3 Nov 2026 | Changes made |
 | Ruksha |  |  |  |
