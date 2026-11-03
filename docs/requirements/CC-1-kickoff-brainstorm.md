@@ -15,9 +15,9 @@ All five team members attended. The screenshot below was taken at 7:15 pm.
 | --- | --- | --- |
 | Chamathka Ramawickrama | Team leader, Scrum Master, Jira administrator | Yes |
 | Nandun De Silva | Back-end and Security lead, meeting host | Yes |
-| Chavinda Wijethilake | Team member | Yes |
-| Hirunie Gunawardena | Team member | Yes |
-| Ruksha | Team member | Yes |
+| Chavinda Wijethilake | Back-end and database developer | Yes |
+| Hirunie Gunawardena | Front-end and UI/UX lead | Yes |
+| Ruksha Mohideen | Requirements and QA lead | Yes |
 
 ![Google Meet attendance at 7:15 pm](images/CC-1-kickoff-meet.png)
 
@@ -26,7 +26,7 @@ All five team members attended. The screenshot below was taken at 7:15 pm.
 - Start Sprint 1 (Wed 28 Oct to Wed 4 Nov): requirements analysis.
 - Make sure every member knows their Sprint 1 tickets, files, reviewers and due dates.
 - Show the team how to use GitHub and Jira for every task.
-- Brainstorm the requirements by role-playing the four user roles of ChronoCare.
+- Brainstorm the requirements by role-playing the four user roles of ChronoCare (security and privacy is covered separately as a cross-cutting concern).
 
 ## 3. Agenda
 
@@ -68,16 +68,27 @@ All five team members attended. The screenshot below was taken at 7:15 pm.
 
 ## 6. Role-play brainstorm
 
-Each member took the view of one ChronoCare user and listed what that user needs and what could
-go wrong. These points feed into the analysis tickets shown in the last column.
+The team role-played the four ChronoCare user roles: patient, doctor, receptionist and administrator.
+Each role was covered by a small group, so some members covered more than one role. The group for each
+role listed what that user needs and what could go wrong. The points were sent to Chamathka after the
+meeting (action I4) and feed into the analysis tickets shown in the last column.
+
+### 6.1 User roles
 
 | Role | Played by | Needs and concerns raised | Feeds into |
 | --- | --- | --- | --- |
-| Patient | *(name)* | *(2–3 points)* | CC-2, CC-3, CC-5 |
-| Doctor | *(name)* | *(2–3 points)* | CC-3, CC-6 |
-| Receptionist | *(name)* | *(2–3 points)* | CC-3, CC-4 |
-| Administrator | *(name)* | *(2–3 points)* | CC-2, CC-6 |
-| Security and privacy | Nandun | *(2–3 points)* | CC-9 |
+| Patient | Nandun, Chavinda, Hiruni | • Wants to search for doctors by specialisation, clinic and date and see free time slots, ideally before creating an account.<br>• Worried about two people getting the same slot, or booking a slot that has already passed.<br>• Wants to reschedule or cancel online, get a confirmation and a reminder, and know that only they can see their appointments. | CC-2, CC-3, CC-5 |
+| Doctor | Chavinda, Ruksha | • Needs a dashboard showing today's and upcoming appointments.<br>• Wants to set their own sessions and block leave days without losing patients who have already booked.<br>• Should see the details of their own patients only, not every patient in the system. | CC-3, CC-6 |
+| Receptionist | Chavinda, Chamathka | • Many patients still phone or walk in, so reception must be able to book, reschedule and cancel for them.<br>• Needs a daily list of the clinic's appointments and a way to mark patients as arrived.<br>• Needs one place to answer patients' inquiries and complaints and show that each one was handled. | CC-3, CC-4 |
+| Administrator | Nandun, Ruksha | • Must add, update and deactivate doctors, services and clinics without deleting their history.<br>• Creates staff accounts; doctors and reception staff must not be able to sign up publicly.<br>• Needs reports on appointments, cancellations and service demand over a chosen period. | CC-2, CC-6 |
+
+### 6.2 Cross-cutting concern: security and privacy
+
+Security and privacy is not a user role. It applies to all four roles above, so it is listed separately.
+
+| Concern | Raised by | Needs and concerns raised | Feeds into |
+| --- | --- | --- | --- |
+| Security and privacy | Nandun | • Passwords must be stored securely, and accounts locked for a while after repeated failed logins.<br>• Each role may see only its own data, and this must be checked on the server, not only hidden on screen.<br>• Logins and admin actions must be logged, and patients must see a privacy notice in line with the PDPA. | CC-9 |
 
 ## 7. Open questions raised
 
@@ -90,11 +101,24 @@ These were noted for the requirements review on Fri 6 Nov:
 4. What happens to booked appointments when a doctor, service or clinic is deactivated? (CC-6, CC-9)
 5. Is the doctor's login account created when the administrator adds the doctor? (CC-2, CC-6)
 
+### 7.1 Where each question has been answered (added 3 Nov)
+
+The questions above are kept as they were raised in the meeting. Since then, the requirement files
+have answered most of them. The final answers are agreed at the review on Fri 6 Nov.
+
+| No. | Answer so far | Where | Status |
+| --- | --- | --- | --- |
+| 1 | Yes. The directory, search and doctor profiles are public; booking needs login. | CC-2 A4, FR-LOG-06; CC-5 A3, FR-DPROF-07; CC-11 AS-04 | Proposed, confirm at review |
+| 2 | Five statuses: Pending, Confirmed, Rescheduled, Cancelled, Completed. Pending is only a short hold while a patient finishes booking. "Arrived" is a separate indicator, not a status. | CC-3 FR-STAT-01, FR-STAT-02; CC-4 FR-REC-09; CC-5 FR-PDASH-05; CC-6 FR-RPT-04; CC-11 AS-33 | Answered |
+| 3 | Both. The doctor changes their own sessions and administrators can change any schedule, with the same rules. Still open: whether reception staff can also change their clinic's schedules (CC-3 FR-AVL-07 and CC-6 A3 allow it; CC-4 A10 proposes view only). | CC-3 FR-AVL-01, FR-AVL-07; CC-6 FR-ADM-16 to 19; CC-4 Q2; CC-11 AS-13 | Partly answered, decide at review |
+| 4 | The administrator sees the future appointments first and reassigns or cancels each one; patients are notified; nothing is deleted, and the deactivated item disappears from search. | CC-6 FR-ADM-08; CC-4 FR-NOT-08; CC-5 FR-SRCH-12; CC-11 AS-14 | Answered |
+| 5 | Yes. The Doctor login account is created in the same step as the doctor record. | CC-6 FR-ADM-04; CC-2 FR-USR-01; CC-11 AS-01 | Answered |
+
 ## 8. Issues and actions
 
 | No. | Issue | Action | Owner | By |
 | --- | --- | --- | --- | --- |
-| I1 | Some members were unsure how to start their tasks. | Walked through the Sprint 1 Team Guide and used CC-2 as the example to copy. | Nandun | Done in meeting |
+| I1 | Some members were unsure how to start their tasks. | Walked through the Sprint 1 Team Guide and used CC-2 as the example to copy. | Chamathka | Done in meeting |
 | I2 | Git was not yet set up on every laptop. | Set up Git and cloned the repository with each member after the meeting; use the HTTPS link, not SSH. | Nandun | Thu 29 Oct |
 | I3 | All Sprint 1 pull requests need a review. | Reviewers approve or comment within one day of a PR being opened. | All | Ongoing |
 | I4 | Brainstorm points need to be recorded. | Each member sends 2–3 points from their role to Chamathka for section 6. | All | Thu 29 Oct |
