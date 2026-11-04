@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+/* Brand colours. Ruksha's style guide (CC-77) replaces these values. */
+@theme {
+  --color-brand-600: #0f6e8c;
+  --color-brand-700: #0b5770;
+}

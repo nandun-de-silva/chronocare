@@ -1,0 +1,13 @@
+// ChronoCare database schema (MySQL 8).
+// The tables (models) are added by CC-26 Database design (Chavinda).
+// After changing this file, run from the project root:
+//   npm run prisma:migrate -w server
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}

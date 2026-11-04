@@ -1,0 +1,19 @@
+// The list of pages. Every page sits inside Layout (header + footer).
+// Each feature adds its own pages here, for example:
+//   <Route path="doctors" element={<DoctorListPage />} />   (CC-79, Hiruni)
+import { Route, Routes } from 'react-router-dom';
+
+import Layout from './components/Layout.jsx';
+import HomePage from './pages/HomePage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
