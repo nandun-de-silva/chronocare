@@ -32,7 +32,9 @@ ChronoCare will let patients find doctors and book appointments across a network
 
 ## Running the project
 
-You need **Node.js 20 or later**, **MySQL 8** and **Git**. The full laptop setup guide is CC-73.
+You need **Node.js 20 or later**, **MySQL 8** and **Git**.
+
+**First time on this laptop?** Follow the full [laptop setup guide](docs/setup-guide.md) (CC-73). It covers installing the tools, the settings file, the database, the checks to run before a pull request, and troubleshooting. The short version:
 
 ```
 git clone https://github.com/nandun-de-silva/chronocare.git
@@ -51,6 +53,7 @@ npm run dev                                (starts the API and the website)
 | `npm run dev` | Start the API (port 4000) and the website (port 5173) together |
 | `npm test` | Run the API tests |
 | `npm run lint` | Check both apps for code problems |
+| `npm run format:check` | Check that all files follow the Prettier style (CI runs this) |
 | `npm run format` | Format all code with Prettier |
 | `npm run build` | Build the website for release |
 
@@ -77,17 +80,21 @@ chronocare/
 ├── docs/
 │   ├── requirements/       Sprint 1 requirement files (CC-1 to CC-11)
 │   ├── design/             Diagrams: use cases, UML, ERD, architecture, wireframes
-│   └── documentation/      Project report and plan
-└── .github/                Pull request template
+│   ├── documentation/      Project report and plan
+│   └── setup-guide.md      Laptop setup guide (CC-73)
+└── .github/
+    ├── workflows/ci.yml    GitHub Actions CI: format, lint, tests, build on every PR
+    └── pull_request_template.md
 ```
 
 ## Git workflow
 
 1. Pick a ticket in Jira and move it to **In Progress**
-2. Create a branch from `develop`: `feature/<JIRA-KEY>-<number>-short-name`
-3. Commit small and often, starting each message with the ticket key
-4. Push and open a pull request into `develop`
-5. One teammate reviews and approves, then merge
-6. At the end of each sprint, `develop` is merged into `main` and tagged (`v0.1-sprint1`, …)
+2. Create a branch from `develop`: `feature/CC-xx-short-name` for code, `docs/CC-xx-short-name` for documents
+3. Commit small and often, starting each message with the ticket key (`CC-xx Add ...`)
+4. Run `npm run format:check`, `npm run lint`, `npm test` and `npm run build`
+5. Push and open a pull request into `develop`; the CI check must be green
+6. One teammate reviews and approves, then merge (GitHub blocks the merge without both)
+7. At the end of each sprint, `develop` is merged into `main` and tagged (`v0.1-sprint1`, …)
 
 Never commit `.env` files, passwords or API keys.
