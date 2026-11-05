@@ -1,0 +1,22 @@
+// Loads server/.env and checks every setting once at start-up, so a missing or
+// wrong value stops the server with a clear message instead of failing later.
+// The rest of the code imports this file and never reads process.env directly.
+require('dotenv').config();
+const { z } = require('zod');
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(4000),
+  CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
+  DATABASE_URL: z.string().min(1, 'is missing - copy server/.env.example to server/.env'),
+});
+
+const parsed = schema.safeParse(process.env);
+
+if (!parsed.success) {
+  const problems = parsed.error.issues.map((i) => `  - ${i.path.join('.')} ${i.message}`);
+  console.error(`Invalid settings in server/.env:\n${problems.join('\n')}`);
+  process.exit(1);
+}
+
+module.exports = parsed.data;
