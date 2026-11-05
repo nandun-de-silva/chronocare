@@ -14,7 +14,7 @@ describe('GET /api/health', () => {
   it('returns 200 with status ok and the database up', async () => {
     const res = await request(app).get('/api/health');
 
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ status: 'ok', service: 'chronocare-api', database: 'up' });
   });
 
@@ -23,7 +23,7 @@ describe('GET /api/health', () => {
 
     const res = await request(app).get('/api/health');
 
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(200);
     expect(res.body.database).toBe('down');
   });
 
