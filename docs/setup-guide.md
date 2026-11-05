@@ -173,7 +173,20 @@ This connects to MySQL with the details in `server/.env`, creates the `chronocar
 
 **Check:** the output ends with a line like `Your database is now in sync with your Prisma schema` (or `already in sync`) and `Generated Prisma Client`. In MySQL Workbench, click refresh in the **Schemas** panel: a `chronocare` schema is listed.
 
-> When a teammate changes `server/prisma/schema.prisma` (for example CC-26 adds the tables), run this command again after you pull their changes.
+### 4.1 After CC-26 (database design) is merged
+
+At the moment `schema.prisma` has no tables yet, so `prisma:push` is enough. **CC-26 (Chavinda) adds the tables as Prisma migrations and a seed script with fictional test data.** From then on, use these commands instead, and run them again every time you pull a change to `server/prisma/`:
+
+```powershell
+npm run prisma:migrate -w server
+npx prisma db seed --schema server/prisma/schema.prisma
+```
+
+- `prisma:migrate` applies the migration files in `server/prisma/migrations/`, so every laptop has exactly the same tables.
+- `prisma db seed` fills the tables with fictional test data (doctors, clinics and patients; never real patient data, CC-9 PRV-07).
+- If Prisma says it needs to **reset** the database (because you used `prisma:push` before), answer **y**. Your local database only holds test data.
+
+The CC-26 pull request confirms these exact commands and updates this section.
 
 ---
 
@@ -308,12 +321,20 @@ Make the fixes on the **same branch** and push again. The open PR updates by its
 
 This means someone merged into `develop` after you created your branch. GitHub requires the branch to be up to date before merging.
 
-1. On the PR page, click **Update branch**.
-2. On your laptop, before you change anything else:
+1. On your laptop, **commit or finish** any changes you are working on first, so `git status` shows nothing to commit.
+2. On the PR page, click **Update branch**. GitHub merges the latest `develop` into your branch **on GitHub**, and CI runs again.
+3. Your laptop does not have that new commit yet. Make sure you are on your own branch, then pull it:
 
 ```powershell
+git checkout docs/CC-xx-short-name
 git pull
 ```
+
+4. Carry on working and `git push` as normal.
+
+If you skip step 3, your next `git push` is **rejected** ("fetch first"). Run `git pull`, then `git push` again.
+
+If `git pull` reports a **merge conflict** (you and someone else changed the same lines), VS Code highlights the conflicting lines. Choose **Accept Current**, **Accept Incoming** or **Accept Both**, save, then run `git add <file>`, `git commit` and `git push`. If you are unsure, ask in WhatsApp before you choose.
 
 ### 8.6 After the merge
 
