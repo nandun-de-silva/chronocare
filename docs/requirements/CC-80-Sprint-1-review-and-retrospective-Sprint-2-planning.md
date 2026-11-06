@@ -17,7 +17,7 @@ Names and roles are from the CC-1 kickoff notes. Mark attendance at the meeting.
 | Chamathka Ramawickrama | Team leader, Scrum Master, Jira administrator | |
 | Nandun De Silva | Back-end and Security lead | |
 | Chavinda Wijethilake | Back-end and database developer | |
-| Hirunie Gunawardena | Front-end and UI/UX lead | |
+| Hiruni Gunawardena | Front-end and UI/UX lead | |
 | Ruksha Mohideen | Requirements and QA lead | |
 
 ## 2. Purpose and agenda
