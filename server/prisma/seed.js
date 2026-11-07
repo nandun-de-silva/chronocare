@@ -1,22 +1,52 @@
-
 const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 const BATCH_SIZE = 1000;
 
 const firstNames = [
-  'Amara', 'Kavindu', 'Nethmi', 'Dilan', 'Ishara',
-  'Ravindu', 'Tharushi', 'Kasun', 'Dinuka', 'Sewmi',
-  'Ashen', 'Piumi', 'Malith', 'Sachini', 'Chamod',
-  'Hansini', 'Pasindu', 'Navodi', 'Akila', 'Imesha',
+  'Amara',
+  'Kavindu',
+  'Nethmi',
+  'Dilan',
+  'Ishara',
+  'Ravindu',
+  'Tharushi',
+  'Kasun',
+  'Dinuka',
+  'Sewmi',
+  'Ashen',
+  'Piumi',
+  'Malith',
+  'Sachini',
+  'Chamod',
+  'Hansini',
+  'Pasindu',
+  'Navodi',
+  'Akila',
+  'Imesha',
 ];
 
 const lastNames = [
-  'Perera', 'Silva', 'Fernando', 'Jayasinghe', 'De Silva',
-  'Bandara', 'Senanayake', 'Wickramasinghe', 'Gunawardena',
-  'Herath', 'Wijesinghe', 'Karunaratne', 'Abeysekara',
-  'Dissanayake', 'Rajapaksha', 'Ekanayake', 'Samarasinghe',
-  'Peiris', 'Amarasinghe', 'Mendis',
+  'Perera',
+  'Silva',
+  'Fernando',
+  'Jayasinghe',
+  'De Silva',
+  'Bandara',
+  'Senanayake',
+  'Wickramasinghe',
+  'Gunawardena',
+  'Herath',
+  'Wijesinghe',
+  'Karunaratne',
+  'Abeysekara',
+  'Dissanayake',
+  'Rajapaksha',
+  'Ekanayake',
+  'Samarasinghe',
+  'Peiris',
+  'Amarasinghe',
+  'Mendis',
 ];
 
 const clinicDefinitions = [
@@ -80,9 +110,7 @@ const serviceDefinitions = [
 
 function makeName(index) {
   return `${firstNames[index % firstNames.length]} ${
-    lastNames[
-      Math.floor(index / firstNames.length) % lastNames.length
-    ]
+    lastNames[Math.floor(index / firstNames.length) % lastNames.length]
   }`;
 }
 
@@ -182,9 +210,7 @@ async function main() {
   });
 
   const roles = await prisma.role.findMany();
-  const roleId = Object.fromEntries(
-    roles.map((role) => [role.code, role.id])
-  );
+  const roleId = Object.fromEntries(roles.map((role) => [role.code, role.id]));
 
   // 2. Clinics and opening hours
 
@@ -232,8 +258,7 @@ async function main() {
       name: service.name,
       description: `Fictional development test service: ${service.name}`,
       usualDuration: service.duration,
-      specialisationId:
-        specialisations[service.specialisation].id,
+      specialisationId: specialisations[service.specialisation].id,
     })),
   });
 
@@ -256,10 +281,9 @@ async function main() {
     ],
   });
 
-  const consultationTypes =
-    await prisma.consultationType.findMany({
-      orderBy: { id: 'asc' },
-    });
+  const consultationTypes = await prisma.consultationType.findMany({
+    orderBy: { id: 'asc' },
+  });
 
   // 5. Users
 
@@ -305,9 +329,7 @@ async function main() {
     select: { id: true, email: true },
   });
 
-  const userByEmail = new Map(
-    users.map((user) => [user.email, user.id])
-  );
+  const userByEmail = new Map(users.map((user) => [user.email, user.id]));
 
   // 6. Patients
 
@@ -319,11 +341,7 @@ async function main() {
       fullName: makeName(i),
       nicNumber: `TEST-NIC-${String(i + 1).padStart(6, '0')}`,
       mobileNumber: `070${String(i).padStart(7, '0')}`,
-      dateOfBirth: makeDate(
-        1970 + (i % 35),
-        (i % 12) + 1,
-        (i % 27) + 1
-      ),
+      dateOfBirth: makeDate(1970 + (i % 35), (i % 12) + 1, (i % 27) + 1),
       address: `Fictional test address ${i + 1}, Sri Lanka`,
     });
   }
@@ -391,8 +409,7 @@ async function main() {
 
   for (const doctor of doctors) {
     const matchingServices = services.filter(
-      (service) =>
-        service.specialisationId === doctor.specialisationId
+      (service) => service.specialisationId === doctor.specialisationId,
     );
 
     for (const service of matchingServices) {
@@ -440,26 +457,17 @@ async function main() {
     }
   }
 
-  await createInBatches(
-    prisma.scheduleTemplate,
-    scheduleTemplateRecords
-  );
+  await createInBatches(prisma.scheduleTemplate, scheduleTemplateRecords);
 
   const templates = await prisma.scheduleTemplate.findMany();
 
   const templateByDoctorWeekday = new Map(
-    templates.map((template) => [
-      `${template.doctorId}-${template.weekday}`,
-      template.id,
-    ])
+    templates.map((template) => [`${template.doctorId}-${template.weekday}`, template.id]),
   );
 
   // 11. Sessions and time slots
 
-  const workingDates = getWeekdays(
-    makeDate(2026, 8, 3),
-    100
-  );
+  const workingDates = getWeekdays(makeDate(2026, 8, 3), 100);
 
   const sessionRecords = [];
 
@@ -473,21 +481,9 @@ async function main() {
       sessionRecords.push({
         doctorId: doctor.id,
         clinicId: clinic.id,
-        scheduleTemplateId: templateByDoctorWeekday.get(
-          `${doctor.id}-${weekday}`
-        ),
-        startsAt: makeDate(
-          date.getUTCFullYear(),
-          date.getUTCMonth() + 1,
-          date.getUTCDate(),
-          9
-        ),
-        endsAt: makeDate(
-          date.getUTCFullYear(),
-          date.getUTCMonth() + 1,
-          date.getUTCDate(),
-          13
-        ),
+        scheduleTemplateId: templateByDoctorWeekday.get(`${doctor.id}-${weekday}`),
+        startsAt: makeDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), 9),
+        endsAt: makeDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), 13),
         slotLength: 30,
       });
     }
@@ -496,26 +492,19 @@ async function main() {
   await createInBatches(prisma.session, sessionRecords);
 
   const sessions = await prisma.session.findMany({
-    orderBy: [
-      { startsAt: 'asc' },
-      { doctorId: 'asc' },
-    ],
+    orderBy: [{ startsAt: 'asc' }, { doctorId: 'asc' }],
   });
 
   const timeSlotRecords = [];
 
   for (const session of sessions) {
     for (let slot = 0; slot < 8; slot++) {
-      const startsAt = new Date(
-        session.startsAt.getTime() + slot * 30 * 60 * 1000
-      );
+      const startsAt = new Date(session.startsAt.getTime() + slot * 30 * 60 * 1000);
 
       timeSlotRecords.push({
         sessionId: session.id,
         startsAt,
-        endsAt: new Date(
-          startsAt.getTime() + 30 * 60 * 1000
-        ),
+        endsAt: new Date(startsAt.getTime() + 30 * 60 * 1000),
       });
     }
   }
@@ -528,10 +517,7 @@ async function main() {
 
   const availableSlots = await prisma.timeSlot.findMany({
     where: { isActive: true },
-    orderBy: [
-      { startsAt: 'asc' },
-      { id: 'asc' },
-    ],
+    orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     include: {
       session: {
         select: { doctorId: true },
@@ -540,9 +526,7 @@ async function main() {
   });
 
   if (availableSlots.length < 40000) {
-    throw new Error(
-      `Expected at least 40,000 slots; found ${availableSlots.length}.`
-    );
+    throw new Error(`Expected at least 40,000 slots; found ${availableSlots.length}.`);
   }
 
   const appointmentRecords = [];
@@ -551,17 +535,13 @@ async function main() {
   for (let i = 0; i < 10000; i++) {
     const slot = availableSlots[i * 4];
 
-    const doctor = doctors.find(
-      (item) => item.id === slot.session.doctorId
-    );
+    const doctor = doctors.find((item) => item.id === slot.session.doctorId);
 
     const matchingServices = services.filter(
-      (service) =>
-        service.specialisationId === doctor.specialisationId
+      (service) => service.specialisationId === doctor.specialisationId,
     );
 
-    const service =
-      matchingServices[i % matchingServices.length];
+    const service = matchingServices[i % matchingServices.length];
 
     const patient = patients[i % patients.length];
     const isPast = slot.startsAt < now;
@@ -599,20 +579,15 @@ async function main() {
         cancellationReason = 'Fictional patient cancellation.';
       } else {
         cancellationSource = 'CLINIC';
-        const clinicIndex = Math.floor(
-          (doctor.id - doctors[0].id) / 10
-        );
+        const clinicIndex = Math.floor((doctor.id - doctors[0].id) / 10);
 
-        cancelledByUserId = userByEmail.get(
-          makeEmail('receptionist', clinicIndex)
-        );
+        cancelledByUserId = userByEmail.get(makeEmail('receptionist', clinicIndex));
 
         cancellationReason = 'Fictional clinic cancellation.';
       }
     }
 
-    const reference =
-      `CC-2026-${String(i + 1).padStart(6, '0')}`;
+    const reference = `CC-2026-${String(i + 1).padStart(6, '0')}`;
 
     appointmentReferences.push(reference);
 
@@ -636,51 +611,37 @@ async function main() {
     });
   }
 
-  await createInBatches(
-    prisma.appointment,
-    appointmentRecords
-  );
+  await createInBatches(prisma.appointment, appointmentRecords);
 
   // Retrieve actual database IDs. Do not assume auto-increment
   // IDs start at 1 after deleting previous seed data.
 
   const appointmentIdByReference = new Map();
 
-  for (
-    let i = 0;
-    i < appointmentReferences.length;
-    i += BATCH_SIZE
-  ) {
-    const referenceBatch = appointmentReferences.slice(
-      i,
-      i + BATCH_SIZE
-    );
+  for (let i = 0; i < appointmentReferences.length; i += BATCH_SIZE) {
+    const referenceBatch = appointmentReferences.slice(i, i + BATCH_SIZE);
 
-    const insertedAppointments =
-      await prisma.appointment.findMany({
-        where: {
-          reference: { in: referenceBatch },
-        },
-        select: {
-          id: true,
-          reference: true,
-          status: true,
-          timeSlotId: true,
-          patientId: true,
-        },
-      });
+    const insertedAppointments = await prisma.appointment.findMany({
+      where: {
+        reference: { in: referenceBatch },
+      },
+      select: {
+        id: true,
+        reference: true,
+        status: true,
+        timeSlotId: true,
+        patientId: true,
+      },
+    });
 
     for (const appointment of insertedAppointments) {
-      appointmentIdByReference.set(
-        appointment.reference,
-        appointment.id
-      );
+      appointmentIdByReference.set(appointment.reference, appointment.id);
     }
   }
 
   if (appointmentIdByReference.size !== 10000) {
     throw new Error(
-      `Expected 10,000 inserted appointments; found ${appointmentIdByReference.size}.`
+      `Expected 10,000 inserted appointments; found ${appointmentIdByReference.size}.`,
     );
   }
 
@@ -691,20 +652,13 @@ async function main() {
 
   for (let i = 0; i < appointmentRecords.length; i++) {
     const record = appointmentRecords[i];
-    const appointmentId = appointmentIdByReference.get(
-      record.reference
-    );
+    const appointmentId = appointmentIdByReference.get(record.reference);
 
     if (!appointmentId) {
-      throw new Error(
-        `Could not find appointment ID for ${record.reference}.`
-      );
+      throw new Error(`Could not find appointment ID for ${record.reference}.`);
     }
 
-    if (
-      record.status === 'Confirmed' ||
-      record.status === 'Rescheduled'
-    ) {
+    if (record.status === 'Confirmed' || record.status === 'Rescheduled') {
       allocationRecords.push({
         appointmentId,
         timeSlotId: record.timeSlotId,
@@ -718,24 +672,16 @@ async function main() {
       previousTimeSlotId: null,
       newTimeSlotId: record.timeSlotId,
       changedByUserId: record.patientId
-        ? patients.find(
-            (patient) => patient.id === record.patientId
-          ).userId
+        ? patients.find((patient) => patient.id === record.patientId).userId
         : null,
       reason: 'Initial fictional test appointment record.',
       changedAt: record.confirmedAt,
     });
   }
 
-  await createInBatches(
-    prisma.slotAllocation,
-    allocationRecords
-  );
+  await createInBatches(prisma.slotAllocation, allocationRecords);
 
-  await createInBatches(
-    prisma.appointmentStatusHistory,
-    historyRecords
-  );
+  await createInBatches(prisma.appointmentStatusHistory, historyRecords);
 
   // 14. Privacy notice and test consents
 
@@ -755,7 +701,7 @@ async function main() {
       privacyNoticeId: privacyNotice.id,
       acceptedAt: makeDate(2026, 1, 2),
       ipAddress: null,
-    }))
+    })),
   );
 
   // 15. Verify final counts
@@ -768,8 +714,7 @@ async function main() {
     sessions: await prisma.session.count(),
     timeSlots: await prisma.timeSlot.count(),
     slotAllocations: await prisma.slotAllocation.count(),
-    appointmentHistory:
-      await prisma.appointmentStatusHistory.count(),
+    appointmentHistory: await prisma.appointmentStatusHistory.count(),
   };
 
   console.log('\nChronoCare seed completed successfully.');
