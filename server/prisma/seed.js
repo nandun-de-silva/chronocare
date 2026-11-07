@@ -122,6 +122,12 @@ function makeDate(year, month, day, hour = 9, minute = 0) {
   return new Date(Date.UTC(year, month - 1, day, hour, minute));
 }
 
+// Times are stored in UTC. Clinic hours are Sri Lanka time (UTC+5:30),
+// so 09:00 in Colombo is stored as 03:30 UTC.
+function makeColomboDate(year, month, day, hour, minute = 0) {
+  return new Date(Date.UTC(year, month - 1, day, hour, minute) - 330 * 60 * 1000);
+}
+
 function addDays(date, days) {
   const result = new Date(date);
   result.setUTCDate(result.getUTCDate() + days);
@@ -162,6 +168,8 @@ async function clearExistingData() {
     'auditLog',
     'supportReply',
     'supportRequest',
+    'faqEntry',
+    'feedback',
     'notification',
     'consultationNote',
     'patientArrival',
@@ -195,6 +203,11 @@ async function clearExistingData() {
 }
 
 async function main() {
+  // The seed deletes every row first, so it must never run against production.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Refusing to seed: NODE_ENV is production.');
+  }
+
   console.log('Starting ChronoCare seed...');
   await clearExistingData();
 
@@ -290,6 +303,7 @@ async function main() {
   const userRecords = [
     {
       roleId: roleId.ADMIN,
+      fullName: 'Test Administrator',
       email: 'admin@chronocare.test',
       passwordHash: null,
       emailVerifiedAt: makeDate(2026, 1, 1),
@@ -299,6 +313,7 @@ async function main() {
   for (let i = 0; i < clinics.length; i++) {
     userRecords.push({
       roleId: roleId.RECEPTIONIST,
+      fullName: makeName(i + 200),
       email: makeEmail('receptionist', i),
       passwordHash: null,
       emailVerifiedAt: makeDate(2026, 1, 1),
@@ -308,6 +323,7 @@ async function main() {
   for (let i = 0; i < 50; i++) {
     userRecords.push({
       roleId: roleId.DOCTOR,
+      fullName: makeName(i + 100),
       email: makeEmail('doctor', i),
       passwordHash: null,
       emailVerifiedAt: makeDate(2026, 1, 1),
@@ -317,6 +333,7 @@ async function main() {
   for (let i = 0; i < 1000; i++) {
     userRecords.push({
       roleId: roleId.PATIENT,
+      fullName: makeName(i),
       email: makeEmail('patient', i),
       passwordHash: null,
       emailVerifiedAt: makeDate(2026, 1, 1),
@@ -338,11 +355,15 @@ async function main() {
   for (let i = 0; i < 1000; i++) {
     patientRecords.push({
       userId: userByEmail.get(makeEmail('patient', i)),
-      fullName: makeName(i),
       nicNumber: `TEST-NIC-${String(i + 1).padStart(6, '0')}`,
       mobileNumber: `070${String(i).padStart(7, '0')}`,
       dateOfBirth: makeDate(1970 + (i % 35), (i % 12) + 1, (i % 27) + 1),
       address: `Fictional test address ${i + 1}, Sri Lanka`,
+      // Every third patient leaves the optional preferences empty.
+      preferredClinicId: i % 3 === 0 ? null : clinics[i % clinics.length].id,
+      preferredConsultationTypeId:
+        i % 3 === 0 ? null : consultationTypes[i % consultationTypes.length].id,
+      preferredContactMethod: i % 3 === 0 ? null : ['EMAIL', 'SMS', 'PHONE'][i % 3],
     });
   }
 
@@ -361,7 +382,6 @@ async function main() {
     doctorRecords.push({
       userId: userByEmail.get(makeEmail('doctor', i)),
       specialisationId: specialisations[i % 5].id,
-      fullName: `Dr. ${makeName(i + 100)}`,
       slmcNumber: `TEST-SLMC-${String(i + 1).padStart(5, '0')}`,
       mobileNumber: `071${String(i).padStart(7, '0')}`,
       biography: 'Fictional doctor profile for development testing.',
@@ -482,8 +502,18 @@ async function main() {
         doctorId: doctor.id,
         clinicId: clinic.id,
         scheduleTemplateId: templateByDoctorWeekday.get(`${doctor.id}-${weekday}`),
-        startsAt: makeDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), 9),
-        endsAt: makeDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), 13),
+        startsAt: makeColomboDate(
+          date.getUTCFullYear(),
+          date.getUTCMonth() + 1,
+          date.getUTCDate(),
+          9,
+        ),
+        endsAt: makeColomboDate(
+          date.getUTCFullYear(),
+          date.getUTCMonth() + 1,
+          date.getUTCDate(),
+          13,
+        ),
         slotLength: 30,
       });
     }
@@ -520,7 +550,7 @@ async function main() {
     orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     include: {
       session: {
-        select: { doctorId: true },
+        select: { doctorId: true, clinicId: true },
       },
     },
   });
@@ -531,6 +561,7 @@ async function main() {
 
   const appointmentRecords = [];
   const appointmentReferences = [];
+  const historyContext = [];
 
   for (let i = 0; i < 10000; i++) {
     const slot = availableSlots[i * 4];
@@ -578,7 +609,7 @@ async function main() {
         cancelledByUserId = patient.userId;
         cancellationReason = 'Fictional patient cancellation.';
       } else {
-        cancellationSource = 'CLINIC';
+        cancellationSource = 'RECEPTIONIST';
         const clinicIndex = Math.floor((doctor.id - doctors[0].id) / 10);
 
         cancelledByUserId = userByEmail.get(makeEmail('receptionist', clinicIndex));
@@ -588,6 +619,13 @@ async function main() {
     }
 
     const reference = `CC-2026-${String(i + 1).padStart(6, '0')}`;
+
+    historyContext.push({
+      patientUserId: patient.userId,
+      doctorUserId: doctor.userId,
+      slot,
+      previousSlot: availableSlots[i * 4 + 1],
+    });
 
     appointmentReferences.push(reference);
 
@@ -665,18 +703,54 @@ async function main() {
       });
     }
 
+    const context = historyContext[i];
+
+    // Every booking starts as Confirmed (the Pending hold is not kept for seed data).
     historyRecords.push({
       appointmentId,
       previousStatus: null,
-      newStatus: record.status,
+      newStatus: 'Confirmed',
       previousTimeSlotId: null,
-      newTimeSlotId: record.timeSlotId,
-      changedByUserId: record.patientId
-        ? patients.find((patient) => patient.id === record.patientId).userId
-        : null,
-      reason: 'Initial fictional test appointment record.',
+      newTimeSlotId: record.status === 'Rescheduled' ? context.previousSlot.id : record.timeSlotId,
+      changedByUserId: context.patientUserId,
+      reason: 'Fictional booking.',
       changedAt: record.confirmedAt,
     });
+
+    if (record.status === 'Rescheduled') {
+      historyRecords.push({
+        appointmentId,
+        previousStatus: 'Confirmed',
+        newStatus: 'Rescheduled',
+        previousTimeSlotId: context.previousSlot.id,
+        newTimeSlotId: record.timeSlotId,
+        changedByUserId: context.patientUserId,
+        reason: 'Fictional reschedule by the patient.',
+        changedAt: addDays(record.confirmedAt, 3),
+      });
+    } else if (record.status === 'Cancelled') {
+      historyRecords.push({
+        appointmentId,
+        previousStatus: 'Confirmed',
+        newStatus: 'Cancelled',
+        previousTimeSlotId: record.timeSlotId,
+        newTimeSlotId: null,
+        changedByUserId: record.cancelledByUserId,
+        reason: record.cancellationReason,
+        changedAt: record.cancelledAt,
+      });
+    } else if (record.status === 'Completed') {
+      historyRecords.push({
+        appointmentId,
+        previousStatus: 'Confirmed',
+        newStatus: 'Completed',
+        previousTimeSlotId: record.timeSlotId,
+        newTimeSlotId: record.timeSlotId,
+        changedByUserId: context.doctorUserId,
+        reason: 'Fictional consultation completed.',
+        changedAt: context.slot.endsAt,
+      });
+    }
   }
 
   await createInBatches(prisma.slotAllocation, allocationRecords);
@@ -704,7 +778,73 @@ async function main() {
     })),
   );
 
-  // 15. Verify final counts
+  // 15. Feedback, support requests and FAQ entries
+
+  const feedbackRecords = [];
+  const supportRecords = [];
+  const supportTypes = ['INQUIRY', 'COMPLAINT', 'FEEDBACK', 'APPOINTMENT_REQUEST'];
+  const supportStatuses = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+
+  for (let i = 0; i < appointmentRecords.length; i++) {
+    const record = appointmentRecords[i];
+    const appointmentId = appointmentIdByReference.get(record.reference);
+
+    // Every 4th Completed appointment gets a rating from 1 to 5 (FR-SUP-11).
+    if (record.status === 'Completed' && i % 4 === 0) {
+      feedbackRecords.push({
+        appointmentId,
+        patientId: record.patientId,
+        rating: (i % 5) + 1,
+        comment: i % 8 === 0 ? 'Fictional feedback comment.' : null,
+        createdAt: addDays(historyContext[i].slot.endsAt, 1),
+      });
+    }
+
+    // 200 support requests spread over types and statuses (FR-SUP-01 to 06).
+    if (i % 50 === 0) {
+      const n = supportRecords.length;
+      const status = supportStatuses[n % supportStatuses.length];
+      const linked = supportTypes[n % supportTypes.length] === 'APPOINTMENT_REQUEST';
+
+      supportRecords.push({
+        reference: `SR-2026-${String(n + 1).padStart(6, '0')}`,
+        userId: historyContext[i].patientUserId,
+        type: supportTypes[n % supportTypes.length],
+        clinicId: historyContext[i].slot.session.clinicId,
+        appointmentId: linked ? appointmentId : null,
+        subject: 'Fictional support request',
+        description: 'Fictional support request text for development testing.',
+        status,
+        resolvedAt: status === 'RESOLVED' || status === 'CLOSED' ? record.confirmedAt : null,
+        createdAt: record.confirmedAt,
+      });
+    }
+  }
+
+  await createInBatches(prisma.feedback, feedbackRecords);
+  await createInBatches(prisma.supportRequest, supportRecords);
+
+  await prisma.faqEntry.createMany({
+    data: [
+      {
+        question: 'How do I book an appointment?',
+        answer: 'Search for a doctor, choose a free time and confirm the booking.',
+        sortOrder: 1,
+      },
+      {
+        question: 'Can I change or cancel my appointment?',
+        answer: 'Yes, up to 2 hours before it starts. After that, please call the clinic.',
+        sortOrder: 2,
+      },
+      {
+        question: 'How do I pay?',
+        answer: 'The consultation fee is paid at the clinic.',
+        sortOrder: 3,
+      },
+    ],
+  });
+
+  // 16. Verify final counts
 
   const counts = {
     clinics: await prisma.clinic.count(),
@@ -715,6 +855,9 @@ async function main() {
     timeSlots: await prisma.timeSlot.count(),
     slotAllocations: await prisma.slotAllocation.count(),
     appointmentHistory: await prisma.appointmentStatusHistory.count(),
+    feedback: await prisma.feedback.count(),
+    supportRequests: await prisma.supportRequest.count(),
+    faqEntries: await prisma.faqEntry.count(),
   };
 
   console.log('\nChronoCare seed completed successfully.');

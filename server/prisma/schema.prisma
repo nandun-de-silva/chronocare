@@ -30,15 +30,40 @@ enum AppointmentStatus {
   Completed
 }
 
+// Who cancelled an appointment (CC-3 FR-STAT-04). SYSTEM = expired Pending hold.
 enum CancellationSource {
   PATIENT
-  CLINIC
+  DOCTOR
+  RECEPTIONIST
+  ADMIN
+  SYSTEM
 }
 
 enum AccountTokenPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
-  STAFF_SETUP
+  ACCOUNT_SETUP
+}
+
+// Patient's preferred contact method (CC-2 FR-REG-05, CC-5 FR-PPROF-04)
+enum ContactMethod {
+  EMAIL
+  SMS
+  PHONE
+}
+
+// In-app list (FR-NOT-09) or email copy (FR-NOT-11)
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+// CC-4 FR-SUP-01
+enum SupportRequestType {
+  INQUIRY
+  COMPLAINT
+  FEEDBACK
+  APPOINTMENT_REQUEST
 }
 
 enum NotificationType {
@@ -80,6 +105,7 @@ model Role {
 model User {
   id               Int       @id @default(autoincrement())
   roleId           Int
+  fullName         String    @db.VarChar(150)
   email            String    @unique @db.VarChar(255)
   passwordHash     String?   @db.VarChar(255)
   isActive         Boolean   @default(true)
@@ -87,6 +113,9 @@ model User {
   failedLoginCount Int       @default(0)
   lockedUntil      DateTime?
   lastLoginAt      DateTime?
+  // Optional notifications the user can turn off (CC-4 FR-NOT-11, FR-NOT-13)
+  remindersEnabled Boolean   @default(true)
+  emailCopyEnabled Boolean   @default(true)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -104,7 +133,10 @@ model User {
   recordedArrivals      PatientArrival[]           @relation("ArrivalRecordedBy")
   auditLogs             AuditLog[]                 @relation("AuditActor")
   privacyConsents       PrivacyConsent[]
+  escalatedRequests     SupportRequest[]           @relation("SupportEscalatedBy")
+  faqEntries            FaqEntry[]
 
+  @@index([fullName])
   @@index([roleId, isActive])
   @@index([isActive, createdAt])
 }
@@ -112,23 +144,30 @@ model User {
 model Patient {
   id             Int       @id @default(autoincrement())
   userId         Int       @unique
-  fullName       String    @db.VarChar(150)
   nicNumber      String?   @unique @db.VarChar(30)
   passportNumber String?   @unique @db.VarChar(30)
   mobileNumber   String    @db.VarChar(20)
   dateOfBirth    DateTime? @db.Date
   address        String?   @db.VarChar(500)
-  isActive       Boolean   @default(true)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
 
-  user         User             @relation(fields: [userId], references: [id], onDelete: Restrict)
-  appointments Appointment[]
-  arrivals     PatientArrival[]
+  // Appointment preferences, all optional (CC-2 FR-REG-05, CC-5 FR-PPROF-04, 08)
+  preferredClinicId           Int?
+  preferredConsultationTypeId Int?
+  preferredContactMethod      ContactMethod?
 
-  @@index([fullName])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user                      User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  preferredClinic           Clinic?           @relation(fields: [preferredClinicId], references: [id], onDelete: SetNull)
+  preferredConsultationType ConsultationType? @relation(fields: [preferredConsultationTypeId], references: [id], onDelete: SetNull)
+  appointments              Appointment[]
+  arrivals                  PatientArrival[]
+  feedback                  Feedback[]
+
   @@index([mobileNumber])
-  @@index([isActive])
+  @@index([preferredClinicId])
+  @@index([preferredConsultationTypeId])
 }
 
 // ------------------------------------------------------
@@ -151,7 +190,6 @@ model Doctor {
   id               Int      @id @default(autoincrement())
   userId           Int      @unique
   specialisationId Int
-  fullName         String   @db.VarChar(150)
   slmcNumber       String   @unique @db.VarChar(50)
   mobileNumber     String   @db.VarChar(20)
   biography        String?  @db.Text
@@ -170,7 +208,6 @@ model Doctor {
   availabilityBlocks AvailabilityBlock[]
   consultationNotes  ConsultationNote[]
 
-  @@index([fullName])
   @@index([specialisationId, isActive])
   @@index([isActive])
 }
@@ -193,6 +230,7 @@ model Clinic {
   sessions           Session[]
   availabilityBlocks AvailabilityBlock[]
   supportRequests    SupportRequest[]
+  preferredBy        Patient[]
 
   @@index([city, isActive])
   @@index([isActive])
@@ -285,6 +323,7 @@ model ConsultationType {
 
   doctors      DoctorConsultationType[]
   appointments Appointment[]
+  preferredBy  Patient[]
 }
 
 model DoctorConsultationType {
@@ -415,6 +454,9 @@ model Appointment {
   statusHistory    AppointmentStatusHistory[]
   arrival          PatientArrival?
   consultationNote ConsultationNote?
+  feedback         Feedback?
+  notifications    Notification[]
+  supportRequests  SupportRequest[]
 
   @@index([patientId, createdAt])
   @@index([timeSlotId])
@@ -487,24 +529,45 @@ model ConsultationNote {
   @@index([doctorId, createdAt])
 }
 
+// Rating after a Completed appointment (CC-4 FR-SUP-11). One per appointment.
+model Feedback {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int      @unique
+  patientId     Int
+  rating        Int // 1 to 5, checked by the application
+  comment       String?  @db.VarChar(1000)
+  createdAt     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  patient     Patient     @relation(fields: [patientId], references: [id], onDelete: Restrict)
+
+  @@index([patientId, createdAt])
+  @@index([rating])
+}
+
 // ------------------------------------------------------
 // NOTIFICATIONS
 // ------------------------------------------------------
 
 model Notification {
-  id        Int                @id @default(autoincrement())
-  userId    Int
-  type      NotificationType
-  status    NotificationStatus @default(PENDING)
-  title     String             @db.VarChar(150)
-  message   String             @db.VarChar(1000)
-  sentAt    DateTime?
-  readAt    DateTime?
-  createdAt DateTime           @default(now())
+  id            Int                 @id @default(autoincrement())
+  userId        Int
+  appointmentId Int?
+  type          NotificationType
+  channel       NotificationChannel @default(IN_APP)
+  status        NotificationStatus  @default(PENDING)
+  title         String              @db.VarChar(150)
+  message       String              @db.VarChar(1000)
+  sentAt        DateTime?
+  readAt        DateTime?
+  createdAt     DateTime            @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
 
+  @@index([userId, channel, readAt])
   @@index([userId, status, createdAt])
+  @@index([appointmentId])
   @@index([status, createdAt])
 }
 
@@ -513,22 +576,32 @@ model Notification {
 // ------------------------------------------------------
 
 model SupportRequest {
-  id          Int           @id @default(autoincrement())
-  userId      Int
-  clinicId    Int?
-  subject     String        @db.VarChar(200)
-  description String        @db.Text
-  status      SupportStatus @default(OPEN)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id                Int                @id @default(autoincrement())
+  reference         String             @unique @db.VarChar(30) // FR-SUP-02
+  userId            Int
+  type              SupportRequestType // FR-SUP-01
+  clinicId          Int?
+  appointmentId     Int? // FR-SUP-09; routes the request to that clinic (FR-SUP-06)
+  subject           String             @db.VarChar(200)
+  description       String             @db.Text
+  status            SupportStatus      @default(OPEN)
+  resolvedAt        DateTime? // reopen within 7 days (FR-SUP-10)
+  escalatedAt       DateTime? // FR-SUP-13
+  escalatedByUserId Int?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
-  requester User           @relation("SupportRequester", fields: [userId], references: [id], onDelete: Restrict)
-  clinic    Clinic?        @relation(fields: [clinicId], references: [id], onDelete: Restrict)
-  replies   SupportReply[]
+  requester   User           @relation("SupportRequester", fields: [userId], references: [id], onDelete: Restrict)
+  clinic      Clinic?        @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  appointment Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  escalatedBy User?          @relation("SupportEscalatedBy", fields: [escalatedByUserId], references: [id], onDelete: Restrict)
+  replies     SupportReply[]
 
   @@index([userId, status])
-  @@index([clinicId, status])
+  @@index([clinicId, status, type])
   @@index([status, createdAt])
+  @@index([escalatedAt])
+  @@index([appointmentId])
 }
 
 model SupportReply {
@@ -542,6 +615,22 @@ model SupportReply {
   author         User           @relation("SupportReplyAuthor", fields: [authorUserId], references: [id], onDelete: Restrict)
 
   @@index([supportRequestId, createdAt])
+}
+
+// Help page questions and answers (CC-4 FR-SUP-12, FR-SUP-14)
+model FaqEntry {
+  id              Int      @id @default(autoincrement())
+  question        String   @db.VarChar(300)
+  answer          String   @db.Text
+  sortOrder       Int      @default(0)
+  isActive        Boolean  @default(true)
+  updatedByUserId Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  updatedBy User? @relation(fields: [updatedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([isActive, sortOrder])
 }
 
 // ------------------------------------------------------
