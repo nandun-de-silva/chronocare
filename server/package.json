@@ -4,15 +4,20 @@
   "private": true,
   "description": "ChronoCare REST API (Node.js + Express)",
   "main": "src/server.js",
+  "type": "commonjs",
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio",
     "test": "jest",
     "lint": "eslint ."
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
   },
   "jest": {
     "testEnvironment": "node",
@@ -21,7 +26,6 @@
     ]
   },
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "cors": "^2.8.6",
