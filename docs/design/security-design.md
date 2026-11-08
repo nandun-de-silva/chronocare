@@ -55,7 +55,7 @@ flowchart LR
 
 | Layer | Component | Stops | Status |
 | --- | --- | --- | --- |
-| 1 | `helmet()` | Clickjacking, MIME sniffing, missing HTTPS, script injection impact | **Built in CC-31** |
+| 1 | `helmet()` | Clickjacking, MIME sniffing, script injection impact; sends the HSTS header so browsers keep using HTTPS. **HTTPS itself (TLS and the HTTP → HTTPS redirect) is the job of the hosting proxy**, see section 6 and CC-25 | **Built in CC-31** |
 | 2 | `cors({ origin: CLIENT_ORIGIN, credentials: true })` | Other websites reading API responses in a browser | **Built in CC-31** |
 | 3 | `express.json({ limit: '100kb' })` | Very large request bodies | **Built in CC-31** |
 | 4 | `cookie-parser` | — (reads the session cookie) | CC-33 |
@@ -79,12 +79,12 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | A. JWT in `localStorage`, sent in a header | Token holds the user and role; server only checks the signature | **No**: the token stays valid until it expires | High: any injected script can read it | Rejected (breaks SEC-SES-02, SEC-SES-03) |
 | B. Stateless JWT in an HttpOnly cookie | Same token, but scripts cannot read it | **No**: same problem as A | Low | Rejected (breaks SEC-SES-03, SEC-AC-04) |
-| C. **Signed JWT in an HttpOnly cookie + session table** | Token only holds a session ID; the server checks the session row and the user on every request | **Yes**: delete the row and the next request fails | Low | **Chosen** |
+| C. **Signed JWT in an HttpOnly cookie + session table** | Token only holds a session ID; the server checks the session row and the user on every request | **Yes**: revoke the row and the next request fails | Low | **Chosen** |
 | D. Opaque random session ID in a cookie + session table | Same as C without the signature | Yes | Low | Equivalent to C; C keeps the JWT library already planned in the stack and adds a signature check before any database read |
 
 ### 3.2 Chosen design
 
-- On login the server creates a row in `sessions` and sets **one cookie**, `cc_session`, holding a signed JWT with only: `sid` (session ID), `sub` (user ID), `iat`, `exp`.
+- On login the server creates a random 32-byte session token, stores only its SHA-256 hash in a new `UserSession` row (`tokenHash`), and sets **one cookie**, `cc_session`, holding a signed JWT with only: `sid` (the session token), `sub` (user ID), `iat`, `exp`. A copy of the database therefore contains no usable session tokens.
 - The JWT does **not** contain the role. The role is read from the database on every request, so a role change or deactivation takes effect on the very next request (SEC-AC-04).
 - Cookie settings (SEC-SES-02):
 
@@ -97,7 +97,7 @@ flowchart LR
 | `maxAge` | 8 hours | Matches the absolute session limit |
 
 - Session limits, enforced on the **server** (SEC-SES-01, *proposed* values):
-  - **idle limit 30 minutes:** `requireAuth` refuses a session whose `lastActivityAt` is older than 30 minutes, and deletes it
+  - **idle limit 30 minutes:** `requireAuth` refuses a session whose `lastActivityAt` is older than 30 minutes, and ends it (sets `revokedAt`)
   - **absolute limit 8 hours:** refused when `expiresAt` (login time + 8 hours) has passed
   - `lastActivityAt` is updated at most once a minute per session, to avoid a database write on every request
 - A **new session ID** is created on every successful login and after the administrator's second factor (SEC-SES-04). No session exists before login, so there is nothing to fix in place.
@@ -109,11 +109,11 @@ flowchart LR
 flowchart TD
   A[Request with cc_session cookie] --> B{Cookie present and<br/>JWT signature valid?}
   B -- no --> X[401 Not logged in]
-  B -- yes --> C{Session row exists?}
+  B -- yes --> C{UserSession with this tokenHash<br/>and revokedAt empty?}
   C -- no --> X
   C -- yes --> D{Idle under 30 min and<br/>before expiresAt?}
-  D -- no --> E[Delete session] --> X
-  D -- yes --> F{User status Active?}
+  D -- no --> E[End session: set revokedAt] --> X
+  D -- yes --> F{User isActive?}
   F -- no --> E
   F -- yes --> G[req.user = id, role, clinicIds<br/>update lastActivityAt if older than 1 min] --> H[next: requireRole]
 ```
@@ -130,7 +130,7 @@ A `401` response always uses the same generic message, so it does not tell an at
 | bcrypt limit | bcrypt only uses the first 72 bytes. 64 characters is at most 72 bytes for normal text; a password over 72 bytes (only possible with many non-English characters) is rejected with a clear message | SEC-PW-03 |
 | Common passwords | Rejected if found in a bundled list of the 100,000 most common breached passwords (file in `server/src/security/`, checked in memory, no outside service) | SEC-PW-02 |
 | Personal data | Rejected if it contains the user's email name part or full name (case ignored) | SEC-PW-02 |
-| Storage | `bcrypt` with **cost factor 12**. Only the hash is stored in `users.passwordHash` | SEC-PW-03 |
+| Storage | `bcrypt` with **cost factor 12**. Only the hash is stored in `User.passwordHash` | SEC-PW-03 |
 | Never readable | Passwords are never logged, never returned by the API, never emailed. Zod schemas strip them from anything that is logged | SEC-PW-03, SEC-LOG-03 |
 | Shown to user | A strength hint while typing and the rules in plain words; the server makes the decision | SEC-PW-01 |
 
@@ -139,8 +139,8 @@ A `401` response always uses the same generic message, so it does not tell an at
 1. The visitor fills in the form: email, password, full name, mobile number, NIC/passport (only if AS-02 is agreed), optional preferences, and ticks the **unticked privacy consent box** (PRV-01).
 2. `POST /api/auth/register` runs through rate limit → Zod validation (SEC-IN-01).
 3. The service normalises the email (trim, lower case) and checks the password rules (4.1).
-4. Inside **one database transaction**, it creates the user with role **Patient** (FR-REG-06; the role is never taken from the request), status `Active`, `emailVerifiedAt = null`, the consent date and notice version (PRV-01). The database's **unique indexes** on email (and NIC/passport) make duplicates impossible even when two requests arrive at the same moment (FR-DUP-03).
-5. A duplicate email or NIC/passport returns the **same response as success**: "If this email can be used, we have sent you a link. Check your inbox." The owner of an existing account receives an email saying someone tried to register with their address, with a password-reset link (SEC-PW-04, FR-DUP-04).
+4. Inside **one database transaction**, it creates the `User` with the **Patient** role (FR-REG-06; the role is never taken from the request), `isActive = true`, `emailVerifiedAt = null`, the `Patient` profile, and a `PrivacyConsent` row linking the user to the current `PrivacyNotice` version with the date (PRV-01). The database's **unique indexes** on email (and NIC/passport) make duplicates impossible even when two requests arrive at the same moment (FR-DUP-03).
+5. A duplicate email or NIC/passport returns the **same response as success**: "If this email can be used, we have sent you a link. Check your inbox." The owner of the existing account receives a **neutral notice** (no link and no token): "Someone tried to create a ChronoCare account with this email address. You already have an account. If this was you, log in, or use *Forgot password* on the login page. If it was not you, you can ignore this email." A registration attempt never starts a password reset by itself; a reset only starts when the user asks for it (4.6) (SEC-PW-04, FR-DUP-04).
 6. A verification link is emailed (4.3). An audit entry `ACCOUNT_CREATED` is written.
 
 A receptionist registering a walk-in patient (FR-REC-06) uses the same service, without a password: the patient receives a one-time setup link instead (4.7).
@@ -148,8 +148,8 @@ A receptionist registering a walk-in patient (FR-REC-06) uses the same service, 
 ### 4.3 Email verification (Sprint 3)
 
 - The link contains a **random 32-byte token** (`crypto.randomBytes`), for example `/verify-email?token=...`.
-- Only the **SHA-256 hash** of the token is stored in `auth_tokens`, with type `VERIFY_EMAIL`, `expiresAt` = 24 hours, `usedAt` (SEC-ID-02). A stolen database does not reveal working links.
-- Using the link sets `users.emailVerifiedAt` and marks the token used. A used or expired token gives the same message: "This link is no longer valid", with a button to send a new one.
+- Only the **SHA-256 hash** of the token is stored in `AccountToken`, with purpose `EMAIL_VERIFICATION`, `expiresAt` = 24 hours, `usedAt` (SEC-ID-02). A stolen database does not reveal working links.
+- Using the link sets `User.emailVerifiedAt` and marks the token used. A used or expired token gives the same message: "This link is no longer valid", with a button to send a new one.
 - **Booking requires a verified email** (SEC-ID-01, FR-BOOK-01): the booking service refuses with `403 EMAIL_NOT_VERIFIED`. Logging in is allowed before verification, so the patient can see a "verify your email" banner and resend the link.
 
 ### 4.4 Login and lock-out (CC-33)
@@ -179,7 +179,7 @@ sequenceDiagram
 | --- | --- | --- |
 | Generic message | Wrong email, wrong password, deactivated account and locked account all return **the same `401` and message**, "Incorrect email or password". A locked account owner is told by email, not on screen | SEC-PW-04, FR-LOG-02, FR-LOG-03 |
 | Same timing | When the email does not exist, the server still runs one bcrypt compare against a dummy hash, so response time does not reveal registered emails | SEC-PW-04 |
-| Lock-out | `users.failedLoginCount` + 1 per failure. At **5** in a row (*proposed*) `users.lockedUntil` = now + **15 minutes** (*proposed*) and the owner gets an email. A successful login resets the count | SEC-PW-05 |
+| Lock-out | `User.failedLoginCount` + 1 per failure. At **5** in a row (*proposed*) `User.lockedUntil` = now + **15 minutes** (*proposed*) and the owner gets an email. A successful login resets the count | SEC-PW-05 |
 | Lock is temporary | Password attempts are refused until `lockedUntil`. Password reset still works during the lock, so an attacker cannot keep the real user out | SEC-PW-05 |
 | Per-IP limit | At most **10 login requests per 15 minutes per IP** (*proposed*), then `429 Too many requests` | SEC-PW-06 |
 | New session | A new session row and cookie on every login | SEC-SES-04 |
@@ -187,30 +187,32 @@ sequenceDiagram
 
 ### 4.5 Logout (CC-33)
 
-`POST /api/auth/logout` deletes the session row, clears the cookie and writes `LOGOUT`. The old token is useless even if it was copied, because its session row no longer exists (SEC-SES-03, FR-LOG-05).
+`POST /api/auth/logout` ends the session on the server (sets `UserSession.revokedAt`), clears the cookie and writes `LOGOUT`. The old token is useless even if it was copied, because `requireAuth` refuses a revoked session (SEC-SES-03, FR-LOG-05). Revoked rows are kept for a short time as a record and removed by a clean-up job.
 
 ### 4.6 Forgotten password (Sprint 3)
 
 1. `POST /api/auth/forgot-password` with an email. The answer is **always** "If an account exists, we have sent a link" (SEC-PW-04). Rate limited per IP and per email (SEC-PW-06).
-2. If the account exists and is active: a random token, stored hashed in `auth_tokens` with type `RESET_PASSWORD`, valid **30 minutes**, single use (SEC-ID-03). Earlier unused reset tokens for that user are cancelled.
+2. If the account exists and is active: a random token, stored hashed in `AccountToken` with purpose `PASSWORD_RESET`, valid **30 minutes**, single use (SEC-ID-03). Earlier unused reset tokens for that user are cancelled.
 3. `POST /api/auth/reset-password` with the token and the new password. The password rules (4.1) apply.
-4. On success: new hash saved, token marked used, lock-out cleared, **all sessions of the user deleted** (SEC-ID-04), audit `PASSWORD_RESET`, and a confirmation email "Your password was changed. If this was not you, contact the clinic."
+4. On success: new hash saved, token marked used, lock-out cleared, **all sessions of the user revoked** (SEC-ID-04), audit `PASSWORD_RESET`, and a confirmation email "Your password was changed. If this was not you, contact the clinic."
 
-Changing the password while logged in (`POST /api/auth/change-password`, current password required) deletes all **other** sessions and keeps the current one (SEC-ID-04).
+Changing the password while logged in (`POST /api/auth/change-password`, current password required) revokes all **other** sessions and keeps the current one (SEC-ID-04).
 
 ### 4.7 Staff and walk-in account setup (Sprint 3)
 
 - An administrator creates a Doctor, Receptionist or Administrator account with name, email, role and clinic(s) (FR-USR-01, FR-USR-06). **No password field exists** on that form (SEC-ID-05).
-- The new user receives a **setup link**: token type `ACCOUNT_SETUP`, hashed, single use, valid **72 hours** (*proposed*), to choose their own password. The same flow is used for walk-in patients registered at reception (FR-REC-06, AS-22).
+- The new user receives a **setup link**: `AccountToken` purpose `ACCOUNT_SETUP`, hashed, single use, valid **72 hours** (*proposed*), to choose their own password. The same flow is used for walk-in patients registered at reception (FR-REC-06, AS-22).
 - Administrators can resend a setup link but can never see or set a password.
 
 ### 4.8 Administrator second factor (Should, Sprint 4)
 
 CC-12 proposes **Should** for SEC-AC-05; the decision is made at CC-16.
 
-- After a correct password, an administrator account gets a **6-digit one-time code by email** instead of a session. The code is stored hashed (`auth_tokens` type `MFA_CODE`), valid **10 minutes**, single use, at most **5 attempts**.
+- **Method: an authenticator app (TOTP, RFC 6238)**, for example Google or Microsoft Authenticator. Email codes are **not** used: CC-9 SEC-AC-05 allows "email or app", but NIST SP 800-63B-4 does not accept email as an out-of-band authenticator, because anyone who gets into the mailbox gets the code as well.
+- **Set-up:** the administrator scans a QR code once and confirms with one code. The TOTP secret is stored **encrypted** (AES-256-GCM, key `MFA_ENCRYPTION_KEY` in `server/.env`), never in plain text. 10 single-use **recovery codes** are shown once and stored hashed.
+- **Login:** after a correct password, the administrator enters the 6-digit code instead of getting a session. Codes are valid for one 30-second step (±1 step for clock drift), each code is accepted only once, and after **5 wrong codes** the account is locked for 15 minutes like a password lock-out (4.4).
 - Only after the correct code is a **new** session created (SEC-SES-04).
-- An authenticator app (TOTP) can replace the email code later without changing the rest of the flow.
+- Database change when this is scheduled (small migration): `User.mfaSecretEncrypted`, `User.mfaEnabledAt` and a `MfaRecoveryCode` table (`userId`, `codeHash`, `usedAt`). No short codes are stored, so they cannot be guessed from a stolen database (see 6, *Link and code tokens*).
 - Until it is built, administrator accounts are protected by the same rules as everyone else plus the audit log.
 
 ## 5. Authorisation (RBAC)
@@ -281,7 +283,7 @@ This replaces the draft matrix in CC-2 section 6 and adds the Visitor, the rows 
 | Search doctors and services, view doctor profiles and free slots | Y ? | Y | Y | Y | Y | FR-SRCH, FR-DPROF, AS-04 |
 | View the help page and FAQ | Y | Y | Y | Y | Y | FR-SUP-12 |
 | Update own consultation information (description, types, fee) | — | — | Own | — | Y | FR-DOC-06 |
-| Manage own sessions and availability, block time | — | — | Own | ? (View now) | Y | FR-AVL-01 to 07, FR-REC-11, AS-13 |
+| Manage own sessions and availability, block time | — | — | Own | View only (*proposed*, decision 6) | Y | FR-AVL-01 to 07, FR-REC-11, AS-13 |
 | View doctors' schedules and free slots | — | — | Own | Clinic | Y | FR-REC-11 |
 
 #### Appointments
@@ -289,12 +291,21 @@ This replaces the draft matrix in CC-2 section 6 and adds the Visitor, the rows 
 | Function | Visitor | Patient | Doctor | Receptionist | Admin | Requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Book an appointment | — | Own (verified email) | — | Clinic (registered patients) | Y | FR-BOOK-01, FR-REC-04, SEC-ID-01 |
-| Reschedule or cancel | — | Own (up to 2 h before) | — ? | Clinic | Y | FR-RSC-01 to 06, FR-REC-07, FR-REC-08, AS-18 |
+| Reschedule or cancel | — | Own (up to 2 h before) | — (*proposed*, decision 8) | Clinic | Y | FR-RSC-01 to 06, FR-REC-07, FR-REC-08, AS-18 |
 | View appointments | — | Own | Own | Clinic | Y | FR-RBAC-06 to 08, FR-DOC-01, FR-REC-02 |
 | Mark a patient as arrived | — | — | — | Clinic | — | FR-REC-09 |
 | Mark an appointment Completed | — | — | Own | Clinic | — | FR-DOC-04, FR-REC-10 |
 | Write consultation notes | — | — | Own (Completed appointments) | — | — | FR-DOC-05 |
-| Read consultation notes | — | Own | Own | **—** | Y (where needed, audited) | SEC-DATA-03 |
+| Read consultation notes | — | Own | Own | **—** | Only with a stated reason (see below), audited | SEC-DATA-03 |
+
+**Administrator access to consultation notes ("where needed", SEC-DATA-03).** Administrators manage the clinic, they do not treat patients, so notes never appear in admin lists, searches or reports. An administrator can open one note only through a separate *View consultation note* action that asks for a reason from a fixed list: **patient complaint**, **patient's own data request**, or **legal request**. The reason is part of the audit action (for example `NOTE_VIEWED:COMPLAINT`), so every access shows who read which note, when and why (SEC-LOG-02, SEC-LOG-03).
+
+**How "Own" is decided (ownership rules).**
+
+- **Doctor → patient:** a doctor may see a patient's details and notes only if there is an appointment between that patient and that doctor (any status except an expired Pending hold). The check is on `Appointment` → `TimeSlot` → `Session.doctorId` (FR-RBAC-07).
+- **Receptionist → patient:** only through an appointment at a clinic the receptionist is actively assigned to (`Session.clinicId` in an active `ReceptionistClinic` row), and only reception fields: name, contact details, appointment time and arrival (FR-RBAC-08, FR-REC-14).
+- **Patient:** only rows whose `patientId` is their own (FR-RBAC-06).
+- Anything else returns `404`, so IDs of other people's records are not confirmed.
 
 #### Patient records
 
@@ -335,12 +346,12 @@ This replaces the draft matrix in CC-2 section 6 and adds the Visitor, the rows 
 | **Transport** | HTTPS with TLS 1.2 or higher in production, HTTP redirected to HTTPS, HSTS header from helmet. Express runs behind the host's HTTPS proxy, so `app.set('trust proxy', 1)` is set in production to read the real client IP for rate limits and the audit log | SEC-DATA-01 |
 | **Secrets** | Database URL, `JWT_SECRET` and SMTP password only in `server/.env` (ignored by Git) or the host's settings. `.env.example` holds placeholders only. Checked at start-up by `config/env.js`. CI needs no secrets | SEC-DATA-02 (**built in CC-31**) |
 | **Passwords** | bcrypt cost 12 (section 4.1) | SEC-PW-03 |
-| **Link and code tokens** | Random 32 bytes, only the SHA-256 hash stored, expiry and single use | SEC-ID-02, 03, 05 |
+| **Link and code tokens** | Emailed links use a random **32-byte** token; only its SHA-256 hash is stored. With 256 bits of randomness the hash cannot be reversed by guessing, so a plain hash is enough. **Short codes are never stored as plain hashes:** TOTP secrets are encrypted and recovery codes are long random values (4.8). If a short code is ever needed, it is stored as a keyed HMAC-SHA-256 with a server-side key. **Single use is atomic:** a token is consumed with one conditional update (`usedAt` set only where `usedAt` is empty and `expiresAt` is in the future) inside the same transaction as the change; if no row was updated, the request fails. Two requests with the same link at the same moment cannot both succeed | SEC-ID-02, 03, 05 |
 | **Medical details** | Consultation notes are a separate table, returned only by endpoints for the treating doctor, the patient and administrators. Receptionist endpoints never select them (Prisma `select` lists fields explicitly). Every administrator read is audited | SEC-DATA-03 |
 | **Data minimisation** | Only the fields in CC-2 FR-REG are collected. NIC/passport only if AS-02 is agreed. API responses use explicit `select`, never "return the whole row", so `passwordHash` and similar fields can never leak | PRV-02 |
 | **Emails** | Only date, time, clinic, doctor and reference number; never consultation notes, reason for visit or other medical details | PRV-06, FR-NOT-12 |
 | **Reports** | Aggregated counts and trends; no patient names or contact details | PRV-05 |
-| **Account closure** | On a patient's request an administrator closes the account: name, email, phone, NIC/passport and preferences are anonymised (replaced with `Closed account #id`); appointment records needed by the clinic are kept for the retention period (open decision) and then anonymised. Sessions are deleted | PRV-04, AS-15 |
+| **Account closure** | On a patient's request an administrator closes the account. **Straight away:** name, email, mobile, NIC/passport, date of birth, address and preferences are erased or replaced (`Closed account #id`); free text that could identify the patient is cleared (reason for visit, support request text and replies, feedback comments); notifications, sessions and tokens are deleted. **Kept for the retention period** (*proposed* 7 years, decision 4, pending CC-16): the appointment rows the clinic needs (date, doctor, clinic, service, status) and consultation notes. These are still linked to the closed patient record by ID, so they are **pseudonymised, not yet anonymous**, and stay access-controlled. **After the retention period:** the notes are deleted and the appointment rows are unlinked from the patient, so only anonymous counts remain for reports. The audit log keeps user IDs only (SEC-LOG-03) | PRV-04, AS-15, NFR-DATA-02 |
 | **Deactivation, not deletion** | Doctors, services, clinics and staff accounts are deactivated, keeping history and the audit trail | FR-USR-05, AS-15 |
 | **Backups** | Daily `mysqldump` of the production database, kept encrypted outside the server; a restore is tested once before release (Sprint 5) | SEC-DATA-04 |
 | **Errors** | The central error handler returns a code and a safe message; stack traces and SQL go only to the server log | SEC-DATA-05 (**built in CC-31**) |
@@ -355,7 +366,7 @@ This replaces the draft matrix in CC-2 section 6 and adds the Visitor, the rows 
 | Cross-site scripting | React escapes all text by default. `dangerouslySetInnerHTML` is **not allowed**: CC-34 adds the ESLint rule `react/no-danger` to `client/eslint.config.js`, so CI blocks it. Free text such as support messages is stored as plain text and shown as text | SEC-IN-03 |
 | Script injection impact, clickjacking | helmet headers: Content-Security-Policy, `X-Content-Type-Options: nosniff`, frame protection, HSTS. The built React site is served with the same headers in production | SEC-IN-04 (**built in CC-31**) |
 | Other websites calling the API | CORS allows only `CLIENT_ORIGIN`. CORS is **not** access control: every protected route still needs `requireAuth`, `requireRole` and the ownership check | SEC-IN-04 (**built in CC-31**) |
-| Cross-site request forgery | Two layers: the `SameSite=Lax` cookie, and the **`checkOrigin`** middleware, which refuses any `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` header is not `CLIENT_ORIGIN` (`403`) | SEC-IN-05 |
+| Cross-site request forgery | Two layers: the `SameSite=Lax` cookie, and the **`checkOrigin`** middleware for every `POST`, `PUT`, `PATCH` and `DELETE`: (1) if `Origin` is present it must equal `CLIENT_ORIGIN`; (2) if `Origin` is missing, the `Referer` must start with `CLIENT_ORIGIN`; (3) if both are missing, the request is refused (`403`). Browsers send `Origin` on every cross-site request and on same-site `POST` requests, so real users are never blocked. Non-browser clients (Supertest, Postman) must send an `Origin` header; the test helper sets it. `CLIENT_ORIGIN` is `http://localhost:5173` in development and the public site address in production, where the proxy serves the React app and `/api` from the same origin (CC-25) | SEC-IN-05 |
 | Password guessing, floods | `express-rate-limit`: login 10 per 15 min per IP; register, forgot-password and resend-verification 5 per hour per IP (*proposed*). Body size limit 100 kB | SEC-PW-06 |
 | Large or harmful uploads | No file uploads in this version (AS-26) | AS-26 |
 
@@ -365,26 +376,30 @@ This replaces the draft matrix in CC-2 section 6 and adds the Visitor, the rows 
 | --- | --- | --- |
 | Events | `LOGIN_SUCCESS`, `LOGIN_FAILED`, `ACCOUNT_LOCKED`, `LOGOUT`, `PASSWORD_RESET`, `PASSWORD_CHANGED`, `ACCOUNT_CREATED`, `EMAIL_VERIFIED`, `ROLE_CHANGED`, `ACCOUNT_DEACTIVATED`, `ACCOUNT_REACTIVATED`, `ACCOUNT_CLOSED`, `ACCESS_DENIED`, `PATIENT_RECORD_VIEWED`, `PATIENT_RECORD_CHANGED` | SEC-LOG-01, SEC-LOG-02 |
 | Reception actions | Bookings, changes, cancellations and arrival marks by receptionists are recorded on the appointment history (CC-3 FR-STAT-06, CC-4 FR-REC-15) and as audit entries | FR-REC-15 |
-| Fields | `id`, `userId` (empty for failed logins with an unknown email), `action`, `entityType`, `entityId`, `ip`, `outcome`, `createdAt` | SEC-LOG-03 |
+| Fields (`AuditLog` in CC-26) | `id`, `userId` (empty for failed logins with an unknown email), `action`, `recordType`, `recordId`, `ipAddress`, `createdAt`. The outcome is part of the action name (`LOGIN_SUCCESS` / `LOGIN_FAILED`) | SEC-LOG-03 |
 | Never stored | Passwords, password hashes, cookies, session IDs, tokens, links, codes, consultation notes, reason for visit. Records are referred to by ID only | SEC-LOG-03 |
-| Writing | One `audit.record(action, ...)` service function used everywhere, so the rules above are in one place. A failed audit write is logged on the server and does not stop the user's action | SEC-LOG-01 |
+| Writing | One `audit.record(action, ...)` service function used everywhere, so the rules above are in one place. **What happens if the audit write fails depends on the event:** **(a) security-critical changes** (role change, account creation, deactivation and reactivation, account closure, password reset, MFA changes) and **staff viewing or changing a patient record** (SEC-LOG-02) write the audit row **in the same database transaction** as the action, so if the audit row cannot be written the action is rolled back and the user gets an error (*fail closed*). **(b) Ordinary events** (successful login, logout, failed login, access denied) are written best-effort: a failure is logged on the server and raised as an error to fix, but does not block the user, because blocking logins would not protect anything (*fail open*) | SEC-LOG-01, SEC-LOG-02 |
 | Protection | No API route updates or deletes audit entries. Only `ADMIN` can read them (`GET /api/admin/audit-log`, filters by user, action and date). In production the database user of the app has only `INSERT` and `SELECT` rights on the audit table | SEC-LOG-04 |
 | Use | FR-RPT-08 user activity report reads counts from this table | FR-RPT-08 |
 
-## 9. What CC-26 (database design) needs from this design
+## 9. How CC-26 (database design) implements this design
 
-Chavinda: these tables and fields are needed for security. Names can follow your naming style; the meaning must stay.
+The security fields agreed with Chavinda are in `server/prisma/schema.prisma` (CC-26). This table maps the design above to the actual models, so code in CC-32 to CC-34 uses the right names.
 
-| Table | Security fields | Notes |
+| Model (CC-26) | Security fields | Used for |
 | --- | --- | --- |
-| `users` | `id`, `email` (**unique**, stored lower case), `passwordHash` (nullable until setup), `role` (enum `PATIENT`, `DOCTOR`, `RECEPTIONIST`, `ADMIN`), `status` (enum `ACTIVE`, `DEACTIVATED`, `CLOSED`), `emailVerifiedAt`, `failedLoginCount` (default 0), `lockedUntil`, `consentAt`, `consentVersion`, `createdAt`, `updatedAt` | `nicOrPassport` **unique** and nullable if AS-02 is agreed. Unique indexes enforce FR-DUP-01 to 03 in the database itself |
-| `sessions` | `id` (random, primary key), `userId`, `createdAt`, `lastActivityAt`, `expiresAt`, `ip`, `userAgent` | Index on `userId`, so all sessions of a user can be deleted at once |
-| `auth_tokens` | `id`, `userId`, `type` (enum `VERIFY_EMAIL`, `RESET_PASSWORD`, `ACCOUNT_SETUP`, `MFA_CODE`), `tokenHash` (**unique**), `expiresAt`, `usedAt`, `attempts`, `createdAt` | One table for every link and code |
-| `staff_clinics` | `userId`, `clinicId` | Assigns receptionists and doctors to clinics (FR-USR-06); used for the **Clinic** scope |
-| `audit_log` | as in section 8 | Index on `createdAt` and `userId` |
-| `consultation_notes` | `id`, `appointmentId`, `doctorId`, `text`, `createdAt` | Separate from `appointments`, so reception queries cannot select notes by accident (SEC-DATA-03) |
+| `User` | `email` (**unique**, stored lower case by the app), `passwordHash` (empty until setup), `roleId` → `Role` (`PATIENT`, `DOCTOR`, `RECEPTIONIST`, `ADMIN`), `isActive`, `emailVerifiedAt`, `failedLoginCount` (default 0), `lockedUntil`, `lastLoginAt` | Login, lock-out, role check on every request (3.3, 4.4, 5) |
+| `Patient` | `nicNumber`, `passportNumber` (both **unique**, nullable) | Duplicate checks FR-DUP-01 to 03 in the database itself |
+| `UserSession` | `userId`, `tokenHash` (**unique**), `ipAddress`, `userAgent`, `lastActivityAt`, `expiresAt`, `revokedAt` | Sessions (3.2, 3.3, 4.5); index on `userId` so all sessions of a user can be revoked at once |
+| `AccountToken` | `userId`, `purpose` (`EMAIL_VERIFICATION`, `PASSWORD_RESET`, `ACCOUNT_SETUP`), `tokenHash` (**unique**), `expiresAt`, `usedAt` | Every emailed link (4.3, 4.6, 4.7). Admin MFA (4.8) adds its own fields, not a token purpose |
+| `ReceptionistClinic`, `DoctorClinic` | `userId` / `doctorId`, `clinicId` | The **Clinic** and **Own** scopes (5.2) |
+| `AuditLog` | as in section 8 | Indexes on `createdAt`, `userId`, `action` |
+| `PrivacyNotice`, `PrivacyConsent` | notice `version`; consent `userId`, `privacyNoticeId`, `acceptedAt` | PRV-01: which notice version each user agreed to, and when |
+| `ConsultationNote` | separate from `Appointment` | Reception queries cannot select notes by accident (SEC-DATA-03) |
 
-The seed script creates **one administrator** (AS-06) with a password from `server/.env` (`SEED_ADMIN_PASSWORD`), never a password written in the code.
+**Account closure (PRV-04, Sprint 4):** CC-26 has no separate "closed" status. Closing an account sets `isActive = false` and erases or anonymises the personal fields, so it cannot be reactivated by mistake. If the team needs to list closed accounts separately, a `closedAt` field is added in Sprint 4.
+
+**Seed passwords:** the CC-26 seed currently leaves every `passwordHash` empty. CC-32 adds bcrypt and changes the seed to create **one administrator** (AS-06) and test users with a password from `server/.env` (`SEED_ADMIN_PASSWORD`), never a password written in the code.
 
 ## 10. Authentication API (for CC-75)
 
@@ -424,10 +439,10 @@ Standard responses: `400` validation error with field names, `401` not logged in
 
 | # | Decision | Proposed in this design | Affects |
 | --- | --- | --- | --- |
-| 1 | Administrator second factor: Must or Should (SEC-AC-05, CC-9 Q1) | Should, email code, Sprint 4 | 4.8, 10 |
+| 1 | Administrator second factor: Must or Should (SEC-AC-05, CC-9 Q1) | Should, authenticator app (TOTP), Sprint 4 | 4.8, 10 |
 | 2 | Lock-out 5 attempts / 15 minutes; session 30 min idle / 8 h total (CC-9 Q2) | As proposed | 3.2, 4.4 |
 | 3 | 15-character minimum password for patients (CC-9 Q3) | As proposed | 4.1 |
-| 4 | Retention period for appointment records after account closure (CC-9 Q4, NFR-DATA-02) | 7 years (CC-10 proposal) | 6 |
+| 4 | Retention period for appointment records after account closure (CC-9 Q4, NFR-DATA-02) | *Proposed* 7 years (CC-10 proposal), pending confirmation at CC-16; used the same way in section 6 | 6 |
 | 5 | Email sending is needed for verification, reset, setup and lock-out (CC-9 Q5) | Build email with Nodemailer; in development the email is printed to the server console instead of being sent | 4.2 to 4.8 |
 | 6 | Can receptionists change doctors' sessions? CC-3 FR-AVL-07 says yes, CC-4 FR-REC-11 says view only (AS-13) | **View only** until decided (least privilege, SEC-AC-03) | 5.3 |
 | 7 | Public doctor search without login (AS-04) | Public, read only | 5.2, 5.3 |
@@ -442,9 +457,9 @@ Priority is from the CC-12 draft (confirmed at CC-16). **Built** = already in `d
 | ID | Requirement (short) | Priority | Design decision | Section | Built in |
 | --- | --- | --- | --- | --- | --- |
 | SEC-ID-01 | Verify email before booking | Must | Hashed 24 h link; booking service refuses unverified patients | 4.3 | Sprint 3 email verification |
-| SEC-ID-02 | Verification link single use, 24 h | Must | `auth_tokens` with `expiresAt`, `usedAt` | 4.3 | Sprint 3 email verification |
-| SEC-ID-03 | Reset link single use, 30 min | Must | `RESET_PASSWORD` token, earlier tokens cancelled | 4.6 | Sprint 3 password reset |
-| SEC-ID-04 | End other sessions after reset or change | Should | Delete user's session rows | 4.6 | Sprint 3 password reset |
+| SEC-ID-02 | Verification link single use, 24 h | Must | `AccountToken` with `expiresAt`, `usedAt` | 4.3 | Sprint 3 email verification |
+| SEC-ID-03 | Reset link single use, 30 min | Must | `PASSWORD_RESET` token, earlier tokens cancelled | 4.6 | Sprint 3 password reset |
+| SEC-ID-04 | End other sessions after reset or change | Should | Revoke the user's `UserSession` rows | 4.6 | Sprint 3 password reset |
 | SEC-ID-05 | Staff choose own password via setup link | Must | `ACCOUNT_SETUP` token; no password field for admins | 4.7 | Sprint 3 user management |
 | SEC-PW-01 | 15+ characters, passphrases, no composition rules | Must | 15–64 characters, 72-byte bcrypt limit handled | 4.1 | CC-32 |
 | SEC-PW-02 | Reject common, breached and personal passwords | Should | Bundled 100k list + name/email check | 4.1 | CC-32 |
@@ -454,16 +469,16 @@ Priority is from the CC-12 draft (confirmed at CC-16). **Built** = already in `d
 | SEC-PW-06 | Per-IP limits on login, register, reset | Should | `express-rate-limit` | 4.4, 7 | CC-33 (login), Sprint 4 hardening |
 | SEC-SES-01 | 30 min idle, 8 h total, on the server | Must | `lastActivityAt`, `expiresAt` checked in `requireAuth` | 3.2, 3.3 | CC-33, CC-34 |
 | SEC-SES-02 | HttpOnly, Secure, SameSite cookie | Must | `cc_session` settings | 3.2 | CC-33 |
-| SEC-SES-03 | Server-side revocation | Must | Session table, deleted on logout, reset, role change, deactivation | 3.1, 4.5 | CC-33, CC-34 |
+| SEC-SES-03 | Server-side revocation | Must | `UserSession` rows revoked on logout, reset, role change, deactivation | 3.1, 4.5 | CC-33, CC-34 |
 | SEC-SES-04 | New session ID at login and privilege change | Should | New session row per login and after MFA | 3.2, 4.8 | CC-33 |
 | SEC-AC-01 | Deny by default, every route has a rule | Must | `requireAuth` + `requireRole`; CI route safety test | 5.2 | CC-34 |
 | SEC-AC-02 | Ownership check on every record | Must | Own / Clinic filters in services, `404` for others | 5.2 | CC-34 pattern, every feature ticket |
 | SEC-AC-03 | Least privilege | Must | Role matrix | 5.3 | CC-34, every feature ticket |
-| SEC-AC-04 | Role change or deactivation takes effect at once | Must | Role read from DB per request; sessions deleted | 3.2 | CC-34, Sprint 3 user management |
-| SEC-AC-05 | Administrator second factor | Should | Email code after password, new session after code | 4.8 | Sprint 4 hardening |
+| SEC-AC-04 | Role change or deactivation takes effect at once | Must | Role read from DB per request; sessions revoked | 3.2 | CC-34, Sprint 3 user management |
+| SEC-AC-05 | Administrator second factor | Should | Authenticator app (TOTP) after password, encrypted secret, recovery codes, new session after code | 4.8 | Sprint 4 hardening |
 | SEC-DATA-01 | HTTPS, TLS 1.2+ | Must | HTTPS proxy, redirect, HSTS, `trust proxy` | 6 | Deployment (Sprint 5); HSTS **built (CC-31)** |
 | SEC-DATA-02 | Secrets outside code and Git | Must | `server/.env`, checked at start-up | 6 | **Built (CC-31)** |
-| SEC-DATA-03 | Medical details need-to-know | Must | Separate notes table, explicit `select`, audited admin reads | 6, 9 | Sprint 4 doctor dashboard / notes |
+| SEC-DATA-03 | Medical details need-to-know | Must | Separate notes table, explicit `select`, admin reads only with a stated reason, audited | 5.3, 6, 9 | Sprint 4 doctor dashboard / notes |
 | SEC-DATA-04 | Daily backup, restore tested | Must | `mysqldump` daily, restore test | 6 | Sprint 5 |
 | SEC-DATA-05 | No technical details in errors | Should | Central error handler | 6 | **Built (CC-31)** |
 | SEC-IN-01 | Server-side validation | Must | Zod schema on every route | 7 | CC-32 onwards |
@@ -475,10 +490,10 @@ Priority is from the CC-12 draft (confirmed at CC-16). **Built** = already in `d
 | SEC-LOG-02 | Audit staff access to patient records | Must | `PATIENT_RECORD_VIEWED/CHANGED` | 8 | Sprint 3–4 feature tickets |
 | SEC-LOG-03 | Audit fields, no secrets | Must | Field list and never-stored list | 8 | Sprint 4 hardening |
 | SEC-LOG-04 | Audit log read-only, admin only | Should | No update/delete routes, INSERT/SELECT grant | 8 | Sprint 4 hardening |
-| PRV-01 | Privacy notice and recorded consent | Must | Unticked box, `consentAt`, `consentVersion` | 4.2 | CC-32 |
+| PRV-01 | Privacy notice and recorded consent | Must | Unticked box, `PrivacyConsent` row with notice version | 4.2 | CC-32 |
 | PRV-02 | Collect only needed data | Must | CC-2 fields only, explicit `select` | 6 | CC-32, every ticket |
 | PRV-03 | View and correct own data | Must | Own profile routes | 5.3 | Sprint 4 patient profile |
-| PRV-04 | Withdraw consent, erase or anonymise | Must | Admin-run closure, anonymisation, retention | 6 | Sprint 4 |
+| PRV-04 | Withdraw consent, erase or anonymise | Must | Admin-run closure: erase now, pseudonymise during retention, anonymise after | 6 | Sprint 4 |
 | PRV-05 | Reports show totals only | Must | Aggregated queries | 6 | Sprint 4 reports |
 | PRV-06 | No medical details in emails | Must | Email content rule | 6 | Every notification ticket |
 | PRV-07 | Fictional test data only | Must | CC-26 seed script | 6 | CC-26 |
@@ -491,7 +506,7 @@ Priority is from the CC-12 draft (confirmed at CC-16). **Built** = already in `d
 | --- | --- | --- |
 | Registration rejects duplicates, weak passwords, missing consent; never returns `passwordHash` | Jest + Supertest | CC-32 |
 | Login generic message, lock-out after 5, unlock after 15 min, rate limit `429` | Jest + Supertest (fake timers) | CC-33 |
-| Patient blocked from an admin route (`403`); expired or deleted session (`401`); other patient's record (`404`) | Jest + Supertest | CC-34 |
+| Patient blocked from an admin route (`403`); expired or revoked session (`401`); other patient's record (`404`) | Jest + Supertest | CC-34 |
 | Every non-public route has `requireAuth` | Route safety test in CI | CC-34 |
 | Injection, XSS, broken access control and brute force | Security testing task | Sprint 5 |
 
