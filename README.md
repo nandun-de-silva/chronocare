@@ -32,9 +32,7 @@ ChronoCare will let patients find doctors and book appointments across a network
 
 ## Running the project
 
-You need **Node.js 20 or later**, **MySQL 8** and **Git**.
-
-**First time on this laptop?** Follow the full [laptop setup guide](docs/setup-guide.md) (CC-73). It covers installing the tools, the settings file, the database, the checks to run before a pull request, and troubleshooting. The short version:
+**First time on this laptop?** You need **Node.js 20 or later**, **MySQL 8** and **Git**. Follow the full [laptop setup guide](docs/setup-guide.md) (CC-73). It covers installing the tools, the settings file, the database, the checks to run before a pull request, and troubleshooting. The short version:
 
 ```
 git clone https://github.com/nandun-de-silva/chronocare.git

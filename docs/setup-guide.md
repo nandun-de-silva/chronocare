@@ -75,7 +75,7 @@ npm -v
    - **Prettier - Code formatter** (Prettier): formats files the same way for everyone
    - **Prisma** (Prisma): colours and checks `schema.prisma` (optional, useful for back-end work)
 
-**Check:** all three appear under **Installed** in the Extensions panel.
+**Check:** **ESLint** and **Prettier** appear under **Installed** in the Extensions panel (both required). **Prisma** is recommended for back-end work but optional.
 
 ---
 
@@ -129,7 +129,9 @@ copy server\.env.example server\.env
 
 ### 3.2 Put in your MySQL password
 
-Open `server/.env` in VS Code. Change **only** `YOUR_MYSQL_PASSWORD` on the `DATABASE_URL` line to the root password from step 1.3:
+Open `server/.env` in VS Code. Change **only** `YOUR_MYSQL_PASSWORD` on the `DATABASE_URL` line to the root password from step 1.3.
+
+> Using the MySQL `root` account is fine **only for your own laptop's development database**, which holds fictional test data. A shared test or production server uses a separate database user that has rights on the `chronocare` database only (decided with deployment, CC-25).
 
 ```env
 DATABASE_URL="mysql://root:YOUR_MYSQL_PASSWORD@localhost:3306/chronocare"
@@ -141,7 +143,7 @@ For example, if your password is `Clinic2026`:
 DATABASE_URL="mysql://root:Clinic2026@localhost:3306/chronocare"
 ```
 
-If your password contains any of these characters, replace them in the URL (the password itself does not change):
+If your password contains any of these characters, replace them in the URL (the password itself does not change). This table lists the most common ones; **any** character that has a special meaning in a URL (for example `%`, `&`, `+` or a space) must also be encoded. The simplest fix is a MySQL password made only of letters and numbers.
 
 | Character | Write it as |
 | --- | --- |
@@ -155,7 +157,9 @@ Example: the password `Pass@123` is written `Pass%40123`.
 
 Leave the other lines (`PORT=4000`, `CLIENT_ORIGIN=http://localhost:5173`) as they are. Save the file.
 
-> **Never commit `server/.env`.** It is listed in `.gitignore`, so Git ignores it. If `git status` ever shows `.env`, stop and tell Nandun before you commit.
+> **Never commit `server/.env`.** It is listed in `.gitignore`, so Git ignores it.
+
+**Check:** run `git check-ignore -v server/.env`. It must print a line ending in `server/.env` that names `.gitignore`. If it prints **nothing**, the file is **not** ignored: stop and tell Nandun before you commit anything. Also, if `git status` ever shows `.env`, stop and tell Nandun.
 
 The website (`client`) needs no settings file at the moment.
 
@@ -185,7 +189,9 @@ npm run prisma:seed -w server
 
 Run both commands again **every time you pull a change to `server/prisma/`** (for example after a new migration is merged).
 
-If Prisma says it needs to **reset** the database (this happens if you used `prisma:push` before, or your tables no longer match the migrations), answer **y**. Your local database only holds test data. You can also start completely fresh with:
+> ⚠️ **A reset deletes all data in your local `chronocare` database.** Only answer **y** if that database holds nothing but the fictional test data from the seed, which is the case on every team laptop. Never reset a database with real or shared data.
+
+If Prisma says it needs to **reset** the database (this happens if you used `prisma:push` before, or your tables no longer match the migrations), answer **y** (see the warning above); the seed then puts the test data back. You can also start completely fresh with:
 
 ```powershell
 cd server
