@@ -1,0 +1,124 @@
+// API tests for POST /api/auth/register (CC-32). The database is a fake, so no MySQL is needed.
+const request = require('supertest');
+
+// Fake Prisma. "tx" is the object the service receives inside $transaction.
+jest.mock('../src/lib/prisma', () => {
+  const tx = {
+    role: { findUnique: jest.fn() },
+    privacyNotice: { findFirst: jest.fn() },
+    user: { create: jest.fn() },
+    auditLog: { create: jest.fn() },
+  };
+  return {
+    user: { findUnique: jest.fn() },
+    patient: { findUnique: jest.fn() },
+    auditLog: { create: jest.fn() },
+    $transaction: jest.fn((work) => work(tx)),
+    tx,
+  };
+});
+
+const app = require('../src/app');
+const prisma = require('../src/lib/prisma');
+
+const SAME_RESPONSE = {
+  message: 'If this email can be used, we have sent you a link. Check your inbox.',
+};
+
+const form = {
+  fullName: 'Kasun Silva',
+  email: 'Kasun.Silva@Example.com',
+  mobileNumber: '077 123 4567',
+  nicNumber: '199012345678',
+  password: 'blue tea at four o clock',
+  privacyConsent: true,
+};
+
+const register = (body) => request(app).post('/api/auth/register').send(body);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  // Default: nothing is taken yet, and the seed data exists.
+  prisma.user.findUnique.mockResolvedValue(null);
+  prisma.patient.findUnique.mockResolvedValue(null);
+  prisma.tx.role.findUnique.mockResolvedValue({ id: 4, code: 'PATIENT' });
+  prisma.tx.privacyNotice.findFirst.mockResolvedValue({ id: 1 });
+  prisma.tx.user.create.mockResolvedValue({ id: 10 });
+});
+
+describe('POST /api/auth/register', () => {
+  it('creates a patient with a hashed password, consent and an audit entry', async () => {
+    const res = await register(form);
+
+    expect(res.status).toBe(202);
+    expect(res.body).toEqual(SAME_RESPONSE);
+
+    const { data } = prisma.tx.user.create.mock.calls[0][0];
+    expect(data.roleId).toBe(4);
+    expect(data.email).toBe('kasun.silva@example.com');
+    expect(data.passwordHash).toMatch(/^\$2/);
+    expect(data.passwordHash).not.toContain(form.password);
+    expect(data.patient.create.mobileNumber).toBe('0771234567');
+    expect(data.privacyConsents.create.privacyNoticeId).toBe(1);
+
+    expect(prisma.tx.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: 'ACCOUNT_CREATED', userId: 10 }),
+    });
+  });
+
+  it('gives the same answer for a duplicate email and creates nothing', async () => {
+    prisma.user.findUnique.mockResolvedValue({ id: 3 });
+
+    const res = await register(form);
+
+    expect(res.status).toBe(202);
+    expect(res.body).toEqual(SAME_RESPONSE);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('gives the same answer for a duplicate NIC, creates nothing and audits it', async () => {
+    prisma.patient.findUnique.mockResolvedValue({ id: 7 });
+
+    const res = await register(form);
+
+    expect(res.status).toBe(202);
+    expect(res.body).toEqual(SAME_RESPONSE);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: 'REGISTRATION_DUPLICATE_ID', recordId: '7' }),
+    });
+  });
+
+  it('gives the same answer when two registrations arrive at the same moment', async () => {
+    prisma.tx.user.create.mockRejectedValue(Object.assign(new Error('unique'), { code: 'P2002' }));
+
+    const res = await register(form);
+
+    expect(res.status).toBe(202);
+    expect(res.body).toEqual(SAME_RESPONSE);
+  });
+
+  it('rejects a password that contains the name, with a field error', async () => {
+    const res = await register({ ...form, password: 'silva family holiday 2026' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.fields.password[0]).toMatch(/name/);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('shows an error for each wrong field', async () => {
+    const res = await register({ ...form, email: 'not-an-email', privacyConsent: false });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields.email).toBeDefined();
+    expect(res.body.error.fields.privacyConsent).toBeDefined();
+  });
+
+  it('refuses a request that tries to choose its own role', async () => {
+    const res = await register({ ...form, role: 'ADMIN' });
+
+    expect(res.status).toBe(400);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+});

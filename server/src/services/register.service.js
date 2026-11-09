@@ -1,0 +1,105 @@
+// Patient registration (CC-32). Design: CC-30 section 4.2.
+const prisma = require('../lib/prisma');
+const { hashPassword } = require('../lib/password');
+const { passwordProblem } = require('../lib/password-rules');
+const { httpError } = require('../lib/http-error');
+
+// Success and duplicates get exactly the same answer (CC-30 4.2 step 5, SEC-PW-04).
+const SAME_RESPONSE = {
+  message: 'If this email can be used, we have sent you a link. Check your inbox.',
+};
+
+async function registerPatient(input, { ip } = {}) {
+  const problem = passwordProblem(input.password, input);
+  if (problem) {
+    throw httpError(400, 'VALIDATION_ERROR', problem, { password: [problem] });
+  }
+
+  // Hash before the duplicate checks, so a duplicate takes as long as a new account.
+  const passwordHash = await hashPassword(input.password);
+
+  const [emailTaken, nicTaken] = await Promise.all([
+    prisma.user.findUnique({ where: { email: input.email }, select: { id: true } }),
+    input.nicNumber
+      ? prisma.patient.findUnique({ where: { nicNumber: input.nicNumber }, select: { id: true } })
+      : null,
+  ]);
+
+  if (emailTaken) {
+    // Sprint 3: send the neutral notice to the owner of that account.
+    return SAME_RESPONSE;
+  }
+
+  if (nicTaken) {
+    // Sprint 3: email the entered address "contact the clinic". The other owner is not told.
+    await prisma.auditLog.create({
+      data: {
+        action: 'REGISTRATION_DUPLICATE_ID',
+        recordType: 'Patient',
+        recordId: String(nicTaken.id),
+        ipAddress: ip,
+      },
+    });
+    return SAME_RESPONSE;
+  }
+
+  try {
+    // One transaction: either everything is saved, or nothing is.
+    await prisma.$transaction(async (tx) => {
+      const role = await tx.role.findUnique({ where: { code: 'PATIENT' } });
+      const notice = await tx.privacyNotice.findFirst({
+        where: { effectiveAt: { lte: new Date() } },
+        orderBy: { effectiveAt: 'desc' },
+      });
+      if (!role || !notice) {
+        throw new Error('Patient role or privacy notice missing. Run the seed script.');
+      }
+
+      const user = await tx.user.create({
+        data: {
+          roleId: role.id, // always Patient, never taken from the request (FR-REG-06)
+          fullName: input.fullName,
+          email: input.email,
+          passwordHash,
+          patient: {
+            create: {
+              mobileNumber: input.mobileNumber,
+              nicNumber: input.nicNumber,
+              preferredClinicId: input.preferredClinicId,
+              preferredConsultationTypeId: input.preferredConsultationTypeId,
+              preferredContactMethod: input.preferredContactMethod,
+            },
+          },
+          privacyConsents: { create: { privacyNoticeId: notice.id, ipAddress: ip } },
+        },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId: user.id,
+          action: 'ACCOUNT_CREATED',
+          recordType: 'User',
+          recordId: String(user.id),
+          ipAddress: ip,
+        },
+      });
+      // Sprint 3: save the verification email as a PENDING Notification here.
+    });
+  } catch (err) {
+    // P2002 = unique index hit: two registrations arrived at the same moment (FR-DUP-03).
+    if (err.code === 'P2002') return SAME_RESPONSE;
+    // P2003 = the chosen clinic or consultation type does not exist.
+    if (err.code === 'P2003') {
+      throw httpError(
+        400,
+        'VALIDATION_ERROR',
+        'Choose a clinic and consultation type from the list.',
+      );
+    }
+    throw err;
+  }
+
+  return SAME_RESPONSE;
+}
+
+module.exports = { registerPatient };
