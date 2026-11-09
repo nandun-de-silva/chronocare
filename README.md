@@ -41,7 +41,8 @@ git clone https://github.com/nandun-de-silva/chronocare.git
 cd chronocare
 npm install
 copy server\.env.example server\.env      (then put your MySQL password in server/.env)
-npm run prisma:push -w server              (creates the chronocare database)
+npm run prisma:migrate -w server           (creates the chronocare database and tables)
+npm run prisma:seed -w server              (adds the fictional test data)
 npm run dev                                (starts the API and the website)
 ```
 

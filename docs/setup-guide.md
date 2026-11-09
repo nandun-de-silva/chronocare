@@ -11,12 +11,14 @@ The guide is written for **Windows** (VS Code terminal, PowerShell). Mac notes a
 | [1. Install the tools](#1-install-the-tools) | Git, Node.js, MySQL 8, VS Code |
 | [2. Get the code](#2-get-the-code) | Clone the repository and install packages |
 | [3. Settings file](#3-create-your-settings-file-serverenv) | Create `server/.env` with your MySQL password |
-| [4. Database](#4-create-the-database) | Create the `chronocare` database |
+| [4. Database](#4-create-the-database) | Create the `chronocare` database, its tables and the test data |
 | [5. Run the project](#5-run-the-project) | Start the API and the website |
 | [6. Check it works](#6-check-that-everything-works) | Health check in the browser |
 | [7. Before every pull request](#7-before-every-pull-request-run-the-same-checks-as-ci) | Run the same checks as CI |
 | [8. Daily workflow](#8-daily-git-workflow) | Branch, commit, push, pull request |
 | [9. Troubleshooting](#9-troubleshooting) | Common problems and fixes |
+
+**Which sections are the setup?** Sections **1 to 7** set up a laptop, and the setup test (see the [Setup test record](#setup-test-record)) covers only those. Section **8** is the routine you follow for every ticket, and section **9** is only needed when something goes wrong. You do not test sections 8 and 9 when setting up.
 
 ---
 
@@ -163,30 +165,35 @@ The website (`client`) needs no settings file at the moment.
 
 ## 4. Create the database
 
-Make sure MySQL is running (step 1.3), then run from the main folder:
-
-```powershell
-npm run prisma:push -w server
-```
-
-This connects to MySQL with the details in `server/.env`, creates the `chronocare` database if it does not exist, and creates the tables from `server/prisma/schema.prisma`.
-
-**Check:** the output ends with a line like `Your database is now in sync with your Prisma schema` (or `already in sync`) and `Generated Prisma Client`. In MySQL Workbench, click refresh in the **Schemas** panel: a `chronocare` schema is listed.
-
-### 4.1 After CC-26 (database design) is merged
-
-At the moment `schema.prisma` has no tables yet, so `prisma:push` is enough. **CC-26 (Chavinda) adds the tables as Prisma migrations and a seed script with fictional test data.** From then on, use these commands instead, and run them again every time you pull a change to `server/prisma/`:
+Make sure MySQL is running (step 1.3), then run these two commands from the main folder:
 
 ```powershell
 npm run prisma:migrate -w server
-npx prisma db seed --schema server/prisma/schema.prisma
+npm run prisma:seed -w server
 ```
 
-- `prisma:migrate` applies the migration files in `server/prisma/migrations/`, so every laptop has exactly the same tables.
-- `prisma db seed` fills the tables with fictional test data (doctors, clinics and patients; never real patient data, CC-9 PRV-07).
-- If Prisma says it needs to **reset** the database (because you used `prisma:push` before), answer **y**. Your local database only holds test data.
+- `prisma:migrate` connects to MySQL with the details in `server/.env`, creates the `chronocare` database if it does not exist, creates all the tables from the migration files in `server/prisma/migrations/` (CC-26), and generates the Prisma Client. Every laptop gets exactly the same tables.
+- `prisma:seed` fills the tables with **fictional** test data: 5 clinics, 50 doctors, 1,000 patients, 10,000 appointments and more (never real patient data, CC-9 PRV-07). It deletes the old test data first, so you can run it again at any time. It takes about a minute.
 
-The CC-26 pull request confirms these exact commands and updates this section.
+**Check:**
+
+- `prisma:migrate` ends with `Your database is now in sync with your schema` and `Generated Prisma Client`.
+- `prisma:seed` ends with `ChronoCare seed completed successfully.` and a table of counts (clinics 5, doctors 50, patients 1000, appointments 10000).
+- In MySQL Workbench, click refresh in the **Schemas** panel: a `chronocare` schema with tables is listed.
+
+### 4.1 When to run it again
+
+Run both commands again **every time you pull a change to `server/prisma/`** (for example after a new migration is merged).
+
+If Prisma says it needs to **reset** the database (this happens if you used `prisma:push` before, or your tables no longer match the migrations), answer **y**. Your local database only holds test data. You can also start completely fresh with:
+
+```powershell
+cd server
+npx prisma migrate reset
+cd ..
+```
+
+This deletes the local database, applies all migrations again and runs the seed.
 
 ---
 
@@ -357,9 +364,9 @@ Move the Jira ticket to **Done**.
 | `git clone` says "Repository not found" | You have not accepted the GitHub invitation, or you signed in with another account | Accept the invitation (2.1). In Windows **Credential Manager**, remove the `git:https://github.com` entry and clone again |
 | `npm install` fails with `EPERM` or `EBUSY` | Another program (OneDrive, antivirus, a running `npm run dev`) is using the files | Stop `npm run dev`, move the project out of OneDrive (2.2), run `npm install` again |
 | `Invalid settings in server/.env: DATABASE_URL is missing` | `server/.env` does not exist or is in the wrong folder | Do step 3.1. The file must be `chronocare/server/.env`, not `chronocare/.env` |
-| `prisma:push` error **P1000** "Authentication failed" | Wrong password in `DATABASE_URL` | Check the password in `server/.env`, and replace special characters (3.2) |
-| `prisma:push` error **P1001** "Can't reach database server" | MySQL is not running | Open **Services** (Win+R, `services.msc`), find **MySQL84** (or **MySQL80** for MySQL 8.0), click **Start** and set Startup type to **Automatic** |
-| Home page shows **Database: down** | Same as P1000 or P1001: the API runs but cannot reach MySQL | Fix as above, then stop and restart `npm run dev` |
+| `prisma:migrate` error **P1000** "Authentication failed" | Wrong password in `DATABASE_URL` | Check the password in `server/.env`, and replace special characters (3.2) |
+| `prisma:migrate` error **P1001** "Can't reach database server" | MySQL is not running | Open **Services** (Win+R, `services.msc`), find **MySQL84** (or **MySQL80** for MySQL 8.0), click **Start** and set Startup type to **Automatic** |
+| Home page shows **Database: down** | The API runs but cannot reach MySQL. Most often `server/.env` is **missing** (check with `Test-Path server\.env`, it must print `True`), or it has the wrong password (P1000), or MySQL is not running (P1001) | Create or fix `server/.env` (3.1, 3.2) or start MySQL, **then stop and restart `npm run dev`**: the API reads `server/.env` only when it starts |
 | Home page shows **API: not reachable** | The API crashed or did not start | Look at the `[server]` lines in the terminal for the error message |
 | `EADDRINUSE: address already in use :::4000` (or 5173) | `npm run dev` is already running in another terminal | Close the other terminal. If nothing is open, run `netstat -ano \| findstr :4000`, then `taskkill /PID <number> /F` |
 | `npm run format:check` fails | A file is not in Prettier style | `npm run format`, check `git status`, commit the changed files |
@@ -372,12 +379,12 @@ Move the Jira ticket to **Done**.
 
 ## Setup test record
 
-Each team member records here that the guide worked on their laptop. If a step failed, write the step number and what happened, so the guide can be fixed.
+Each team member records here that the guide worked on their laptop. The setup test covers **sections 1 to 7**; sections 8 and 9 are not part of it. If a step failed, write the step number and what happened, so the guide can be fixed.
 
 | Name | Laptop / OS | Date | Result | Notes |
 | --- | --- | --- | --- | --- |
 | Nandun | Windows 11 | 05/11/2026 | Passed (sections 4–7) | Guide author. Tools were installed before the guide was written; sections 4–7 re-run and passed |
-| Hiruni | | | | CC-73 reviewer |
+| Hiruni | Windows 11, MySQL 8.0 | 09/11/2026 | Passed (sections 2–7, including 4.1 migrations and seed) | CC-73 reviewer. The home page first showed **Database: down** because `server/.env` was missing in her working copy; creating it (3.1) fixed it, and that cause is now in section 9. Feedback: it was not clear that section 8 is not part of the setup test, so this is now stated at the top and here |
 | Chavinda | | | | |
 | Chamathka | | | | |
 | Ruksha | | | | |
