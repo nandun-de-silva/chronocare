@@ -26,7 +26,7 @@ The design choices below follow from these requirements and constraints.
 | No double booking, no lost bookings | CC-3 FR-BOOK-05, CC-10 NFR-AVL-02 | One relational database with transactions and unique keys |
 | Security checked on the server | CC-2 FR-RBAC-03, CC-9 SEC-AC-01 | Every rule is enforced in the API; the browser only hides menus |
 | Email can fail without stopping bookings | CC-4 FR-NOT-10, CC-10 NFR-AVL-04 | Email is sent after the booking is saved, and failures are recorded |
-| Up to 500 users at once, about 1,500 appointments a day | CC-11 AS-30 | One API process and one database are enough; no need for many servers |
+| Up to 500 users at once, about 1,500 appointments a day | CC-11 AS-30 | One API process and one database are *expected* to be enough (a design expectation, confirmed by the Sprint 5 load test) |
 | 5 students, 6 short sprints, one shared stack | Project constraint | Simple, well-known tools that everyone can run on a laptop (CC-73) |
 | Cloud tools for Git, CI and tracking | Brief (CC-10 S6) | GitHub, GitHub Actions and Jira |
 
@@ -39,13 +39,13 @@ The design choices below follow from these requirements and constraints.
 | Tier | Technology | Responsibility |
 | --- | --- | --- |
 | **1. Presentation** | React 19 single-page app built with Vite and styled with Tailwind (`client/`) | Screens, forms and navigation for all five actors. Shows only the menus allowed for the user's role (FR-RBAC-05). Calls the API with `fetch`, sending the session cookie. Holds no business rules and no secrets. |
-| **2. Application** | Node.js 20 with Express 5, Zod and Helmet (`server/`) | The REST API under `/api`. Checks who the user is and what they may do, applies every business rule, sends emails and runs scheduled jobs. |
+| **2. Application** | Node.js **24 LTS** with Express 5, Zod and Helmet (`server/`). The scaffold was started on Node.js 20, which reached end of life on 30 April 2026 and no longer gets security fixes; moving the repository to 24 LTS (`.nvmrc`, `engines`, CI, setup guide) is a separate small ticket (section 9) | The REST API under `/api`. Checks who the user is and what they may do, applies every business rule, sends emails and runs scheduled jobs. |
 | **3. Data** | MySQL 8 through the Prisma ORM | Stores all data in 32 tables (CC-26). Enforces unique keys and foreign keys. Backed up daily (NFR-AVL-03). |
 
 **How the tiers talk**
 
-- Browser ↔ API: HTTPS requests with JSON bodies. The session is a signed token in the HttpOnly cookie `cc_session` (CC-30 section 3). The API accepts browser calls only from the ChronoCare front end (CORS and Origin check).
-- API ↔ database: Prisma queries, which are always parameterised (SEC-IN-02). Bookings and status changes run inside database transactions (NFR-AVL-02).
+- Browser ↔ API: HTTPS requests with JSON bodies. The session is a signed token in the HttpOnly cookie `cc_session` (CC-30 section 3). CORS lets only the ChronoCare front end read API responses in a browser, and every state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`) must pass the Origin/Referer check against CSRF (CC-30 section 7). Neither is a login check: CORS does not stop non-browser clients, so every protected route still needs `requireAuth`, `requireRole` and the ownership check.
+- API ↔ database: Prisma's query API, which sends values as parameters. Raw SQL is avoided; if it is ever needed, only Prisma's tagged-template `$queryRaw` / `$executeRaw` (parameterised) may be used, **never** `$queryRawUnsafe`, `$executeRawUnsafe` or SQL built by joining strings. Reviewers check this in every pull request (SEC-IN-02). Bookings and status changes run inside database transactions (NFR-AVL-02).
 - The browser never connects to the database.
 
 **Outside services**
@@ -61,7 +61,7 @@ The design choices below follow from these requirements and constraints.
 
 | Job | Runs (*proposed*) | Requirement |
 | --- | --- | --- |
-| Expire Pending booking holds older than 10 minutes and free the slot | Every minute | CC-3 FR-STAT-02 |
+| Expire Pending booking holds and free the slot (hold time 10 minutes, *proposed*: CC-3 open question 6) | Every minute | CC-3 FR-STAT-02 |
 | Send appointment reminders 24 hours before | Every 15 minutes | CC-4 FR-NOT-05 |
 | Close support requests Resolved more than 7 days ago | Daily | CC-4 FR-SUP-10 |
 | Remove expired and revoked sessions and used tokens | Daily | CC-30 sections 3 and 4 |
@@ -76,11 +76,11 @@ A request passes through the layers in order. Each layer has one job and only ta
 
 | # | Layer | Job | Folder | Example for `POST /api/appointments` |
 | --- | --- | --- | --- | --- |
-| 1 | App setup | Security headers, CORS, JSON body limit, CSRF Origin check, rate limits | `server/src/app.js` | Refuses a request from another website |
+| 1 | App setup | Every request: security headers, CORS, JSON body limit, rate limits. State-changing requests only: Origin/Referer check against CSRF | `server/src/app.js` | Refuses a `POST` sent from another website |
 | 2 | Routes | Match the URL and method, attach the guards | `server/src/routes/` | `router.post('/', requireAuth, requireRole('PATIENT'), bookingController.create)` |
 | 3 | Middleware | `requireAuth` loads the session, user and role from the database; `requireRole` checks the role | `server/src/middleware/` | Refuses a doctor or an expired session |
 | 4 | Controllers | Validate the request with Zod, call one service, send the HTTP answer | `server/src/controllers/` | Checks `timeSlotId` is a number and the reason is at most 500 characters |
-| 5 | Services | Business rules | `server/src/services/` | Slot free and in the future, no overlapping booking, create the appointment and allocation in one transaction, record history, queue the confirmation |
+| 5 | Services | Business rules | `server/src/services/` | Slot free and in the future, no overlapping booking; in **one transaction**: create the appointment, the slot allocation, the history row and the `PENDING` notification row; send the email only after the commit |
 | 6 | Data access | Database queries through one Prisma client | `server/src/lib/prisma.js`, `server/prisma/schema.prisma` | The unique key on `SlotAllocation.timeSlotId` stops a second booking of the same slot |
 
 **Rules that keep the layers separate**
@@ -114,13 +114,12 @@ sequenceDiagram
   R->>A: POST /api/appointments (cookie)
   A->>A: requireAuth, requireRole('PATIENT'), validate
   A->>S: book(patient, slot, service, type)
-  S->>D: Transaction: check slot, create Appointment + SlotAllocation + history
-  D-->>S: Saved (or unique key error = slot taken)
-  S->>D: Create notification (PENDING)
+  S->>D: One transaction: check slot, create Appointment + SlotAllocation + history + Notification (PENDING)
+  D-->>S: All saved together (or nothing saved; unique key error = slot taken)
   S-->>A: Appointment with reference
   A-->>R: 201 Created
   R-->>P: Confirmation screen
-  S--)E: Send email (after the answer; failure recorded, booking kept)
+  S--)E: Send the email after the commit (a failure only marks the notification FAILED; the booking stays)
 ```
 
 The detailed sequence diagrams for each feature are in CC-74, CC-76, CC-28, CC-29 and CC-81.
@@ -168,14 +167,15 @@ Port 4000 is used for the API because Windows reserves port 5000 on some laptops
 
 ### 7.3 Front end: single-page app or server-rendered pages
 
-| Criterion | **React single-page app** | Server-rendered pages (EJS, or Next.js) |
+| Criterion | **React single-page app (Vite)** | Server-rendered pages with Express + EJS | Next.js (React framework) |
 | --- | --- | --- |
-| Separate front-end app (NFR-MNT-03) | ✅ | ❌ (EJS) / ⚠️ (Next.js joins both) |
-| Fast, app-like booking flow on phones (NFR-PERF-03, NFR-RESP-01) | ✅ Only data is reloaded | ⚠️ Full page loads (EJS) |
-| Team knowledge and course stack | ✅ React is the agreed stack | ⚠️ New framework to learn (Next.js) |
-| Search-engine visibility | ⚠️ Lower, but not needed: most screens are behind login | ✅ |
+| Separate front-end app (NFR-MNT-03) | ✅ | ❌ Pages come from the back end | ✅ Possible with a separate REST API, but its own server and API routes make it easy to put back-end logic in the front end by mistake |
+| Fast, app-like booking flow on phones (NFR-PERF-03, NFR-RESP-01) | ✅ Only data is reloaded | ⚠️ Full page loads | ✅ |
+| Team knowledge and course stack | ✅ React is the agreed stack | ⚠️ Different way of building pages | ⚠️ Extra concepts to learn (server components, routing, rendering modes) |
+| Search-engine visibility | ⚠️ Lower, but not needed: most screens are behind login | ✅ | ✅ |
+| What has to run in production | Only static files, served by any web server | The Express server | A Node.js server for the front end as well as the API |
 
-**Choice: React single-page app** with Vite, as agreed in the project stack.
+**Choice: React single-page app with Vite.** Next.js could also be used with our separate API, but its main benefits (server-side rendering and search visibility) do not matter for a mostly login-protected booking app, while it would add a second server to run and blur the front-end / back-end boundary that NFR-MNT-03 asks us to keep. Vite builds plain static files, keeps the React app a pure client of the documented API, and matches the agreed stack.
 
 ### 7.4 Data: relational database or document database
 
@@ -201,7 +201,7 @@ Port 4000 is used for the API because Windows reserves port 5000 on some laptops
 | NFR-RESP-01 to 03 any device | React app in the browser (section 3) |
 | FR-RBAC-03, SEC-AC-01 security on the server | Middleware layer (section 4) and CC-30 |
 | SEC-DATA-01 HTTPS, SEC-IN-04, 05 headers, CORS, CSRF | App setup layer (section 4) and deployment (section 6) |
-| AS-30 load | Section 6 (one server is enough) |
+| AS-30 load | Section 6 (one server expected to be enough; Sprint 5 load test decides) |
 
 ## 9. Open decisions
 
@@ -210,3 +210,5 @@ Port 4000 is used for the API because Windows reserves port 5000 on some laptops
 | 1 | Hosting for the demo / production version | One server or a simple platform service with managed MySQL; or the test machine only | Sprint 4 |
 | 2 | Email provider | Any SMTP provider with a free student tier; settings in `server/.env` | Sprint 3 (first email feature) |
 | 3 | Library for scheduled jobs | A small in-process scheduler (for example `node-cron`) | Sprint 3 (booking holds) |
+| 4 | Move from Node.js 20 (end of life 30 April 2026) to Node.js 24 LTS | Change `.nvmrc`, `engines` in `package.json`, the setup guide (CC-73) and let CI run on 24; check Prisma, Vite and Jest still pass | Separate small ticket, owner Nandun, before Sprint 3 coding |
+| 5 | Booking hold time | 10 minutes (CC-3 FR-STAT-02 open question 6) | CC-16 sign-off |
