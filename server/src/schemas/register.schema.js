@@ -8,12 +8,7 @@ const digitsOnly = (v) => (typeof v === 'string' ? v.replace(/[\s-]/g, '') : v);
 const registerSchema = z
   .object({
     fullName: z.string().trim().min(2, 'Enter your full name').max(150),
-    email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email('Enter an email like name@example.com')
-      .max(255),
+    email: z.string().trim().toLowerCase().email('Enter an email like name@example.com').max(255),
     mobileNumber: z.preprocess(
       digitsOnly,
       z.string().regex(/^(?:\+94|0)7\d{8}$/, 'Enter a Sri Lankan mobile number like 0771234567'),
