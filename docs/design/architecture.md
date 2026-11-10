@@ -4,7 +4,7 @@
 | --- | --- |
 | Jira ticket | CC-25 System architecture diagram and comparison of alternatives |
 | Owner | Ruksha |
-| Reviewer | Nandun |
+| Reviewer | Chavinda |
 | Report section | Chapter 3, 3.2.1 |
 | Diagrams | `docs/design/architecture.drawio` (3 pages) and the PNG exports below |
 | Related | CC-26 database design, CC-30 security design, CC-75 API list, CC-31 project scaffold |
@@ -39,7 +39,7 @@ The design choices below follow from these requirements and constraints.
 | Tier | Technology | Responsibility |
 | --- | --- | --- |
 | **1. Presentation** | React 19 single-page app built with Vite and styled with Tailwind (`client/`) | Screens, forms and navigation for all five actors. Shows only the menus allowed for the user's role (FR-RBAC-05). Calls the API with `fetch`, sending the session cookie. Holds no business rules and no secrets. |
-| **2. Application** | Node.js **24 LTS** with Express 5, Zod and Helmet (`server/`). The scaffold was started on Node.js 20, which reached end of life on 30 April 2026 and no longer gets security fixes; moving the repository to 24 LTS (`.nvmrc`, `engines`, CI, setup guide) is a separate small ticket (section 9) | The REST API under `/api`. Checks who the user is and what they may do, applies every business rule, sends emails and runs scheduled jobs. |
+| **2. Application** | Node.js with Express 5, Zod and Helmet (`server/`). **Today** the repository runs on **Node.js 20** (`.nvmrc` = 20, which CI reads; CC-31). Node.js 20 reached end of life on 30 April 2026, so the **target is Node.js 24 LTS**. The move is tracked as its own Jira ticket (owner Nandun, before Sprint 3 coding) and changes `.nvmrc`, `engines` in `package.json`, CI and the setup guide (CC-73) together (decision 4, section 9) | The REST API under `/api`. Checks who the user is and what they may do, applies every business rule, sends emails and runs scheduled jobs. |
 | **3. Data** | MySQL 8 through the Prisma ORM | Stores all data in 32 tables (CC-26). Enforces unique keys and foreign keys. Backed up daily (NFR-AVL-03). |
 
 **How the tiers talk**
@@ -47,6 +47,16 @@ The design choices below follow from these requirements and constraints.
 - Browser ↔ API: HTTPS requests with JSON bodies. The session is a signed token in the HttpOnly cookie `cc_session` (CC-30 section 3). CORS lets only the ChronoCare front end read API responses in a browser, and every state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`) must pass the Origin/Referer check against CSRF (CC-30 section 7). Neither is a login check: CORS does not stop non-browser clients, so every protected route still needs `requireAuth`, `requireRole` and the ownership check.
 - API ↔ database: Prisma's query API, which sends values as parameters. Raw SQL is avoided; if it is ever needed, only Prisma's tagged-template `$queryRaw` / `$executeRaw` (parameterised) may be used, **never** `$queryRawUnsafe`, `$executeRawUnsafe` or SQL built by joining strings. Reviewers check this in every pull request (SEC-IN-02). Bookings and status changes run inside database transactions (NFR-AVL-02).
 - The browser never connects to the database.
+
+**Session and request security (summary; CC-30 is the full design)**
+
+| Control | Setting | Where it runs | CC-30 |
+| --- | --- | --- | --- |
+| Session cookie `cc_session` | `HttpOnly`, `Secure` in production, `SameSite=Lax`, `path=/api`, 8 hours. Holds a signed token with the session ID only, no role | Login service | 3.2 |
+| Session check | `requireAuth` finds the `UserSession` row and refuses it if revoked, idle over 30 minutes or past 8 hours; the role is read from the database each time | Middleware layer | 3.3 |
+| Logout | The session row is revoked on the server, so a copied cookie stops working (also on password reset, role change, deactivation) | Auth service | 4.5, 4.6 |
+| CORS | One allowed origin, `CLIENT_ORIGIN` (`http://localhost:5173` in development, the site address in production), `credentials: true`, no wildcards | App setup layer | 7 |
+| CSRF | `SameSite=Lax` plus `checkOrigin` on `POST`, `PUT`, `PATCH`, `DELETE`: `Origin` must equal `CLIENT_ORIGIN`; if missing, the parsed `Referer` origin must; otherwise `403` | App setup layer | 7 |
 
 **Outside services**
 
@@ -61,10 +71,19 @@ The design choices below follow from these requirements and constraints.
 
 | Job | Runs (*proposed*) | Requirement |
 | --- | --- | --- |
-| Expire Pending booking holds and free the slot (hold time 10 minutes, *proposed*: CC-3 open question 6) | Every minute | CC-3 FR-STAT-02 |
+| Expire Pending booking holds and free the slot (section 5.1) | Every minute | CC-3 FR-STAT-02, CC-26 8.1 |
 | Send appointment reminders 24 hours before | Every 15 minutes | CC-4 FR-NOT-05 |
 | Close support requests Resolved more than 7 days ago | Daily | CC-4 FR-SUP-10 |
-| Remove expired and revoked sessions and used tokens | Daily | CC-30 sections 3 and 4 |
+| Remove ended sessions and used or expired tokens older than 30 days | Daily | CC-30 4.9 |
+
+**How the jobs run safely**
+
+- **Approach:** a small in-process scheduler (for example `node-cron`, decision 3), started from `server/src/server.js` and not `app.js`, so tests never start the jobs. Each job is a service function tested directly with Jest.
+- **One run at a time:** there is one API process (section 6), and a job skips a tick if its previous run has not finished. If more than one API process is ever used, the job first takes a MySQL named lock (`GET_LOCK`).
+- **Safe to repeat:** a job selects rows by their **state** and changes them with a **conditional update** (for example "set Cancelled only where status is still Pending and the hold has passed"), so running twice changes each row once. A reminder is created only if the appointment has no `APPOINTMENT_REMINDER` notification yet.
+- **Failed or missed runs:** a failure is caught, logged as `JOB_FAILED` with the job name (no personal data) and does not stop the API. Because rows are selected by state, the next run picks up anything missed, even after downtime.
+- **Correct even if a job is late:** the booking service treats a Pending hold older than 10 minutes as a **free** slot, so the job only tidies up rows.
+
 
 ## 4. Inside the API: layers
 
@@ -80,12 +99,23 @@ A request passes through the layers in order. Each layer has one job and only ta
 | 2 | Routes | Match the URL and method, attach the guards | `server/src/routes/` | `router.post('/', requireAuth, requireRole('PATIENT'), bookingController.create)` |
 | 3 | Middleware | `requireAuth` loads the session, user and role from the database; `requireRole` checks the role | `server/src/middleware/` | Refuses a doctor or an expired session |
 | 4 | Controllers | Validate the request with Zod, call one service, send the HTTP answer | `server/src/controllers/` | Checks `timeSlotId` is a number and the reason is at most 500 characters |
-| 5 | Services | Business rules | `server/src/services/` | Slot free and in the future, no overlapping booking; in **one transaction**: create the appointment, the slot allocation, the history row and the `PENDING` notification row; send the email only after the commit |
+| 5 | Services | Business rules | `server/src/services/` | Slot free and in the future, no overlapping booking; hold and confirm each in **one transaction**, email only after the commit (section 5) |
 | 6 | Data access | Database queries through one Prisma client | `server/src/lib/prisma.js`, `server/prisma/schema.prisma` | The unique key on `SlotAllocation.timeSlotId` stops a second booking of the same slot |
+
+**Services and data access: where the line is (NFR-MNT-03)**
+
+| | Services layer | Data-access layer |
+| --- | --- | --- |
+| Decides | **What** should happen: business rules (slot free, not in the past, no overlap, who may do it) | **How** data is stored and read |
+| Contains | Functions in `services/`, one file per feature | The Prisma schema (tables, unique and foreign keys), migrations and the one Prisma client in `lib/prisma.js` |
+| Talks to | Data access only, through Prisma's query API (`prisma.appointment.create(...)`), plus outside services such as email | MySQL only |
+| Never | Writes SQL, opens its own connection, or reads `req` / `res` | Holds business rules or knows about HTTP |
+
+There is no separate "repository" layer between services and Prisma: Prisma already hides SQL, sends values as parameters and gives one typed function per table, so a repository would only repeat each call.
 
 **Rules that keep the layers separate**
 
-1. A controller never uses Prisma, and a service never reads `req` or `res`.
+1. A controller never uses Prisma, and a service never reads `req` or `res`. Only services import `lib/prisma.js`.
 2. Services throw errors with a status (for example "slot no longer free"); `errorHandler` turns them into safe JSON answers without stack traces.
 3. Shared rules (for example "is this the patient's own appointment?") live in one service, so every route uses the same check.
 4. Services can be tested with Jest without starting a server; routes are tested with Supertest (NFR-MNT-02, NFR-MNT-05).
@@ -102,6 +132,22 @@ The CC-31 scaffold already follows this structure: `health.routes.js` → `healt
 
 ## 5. Example request flow: booking an appointment
 
+### 5.1 Status flow: Pending hold, then Confirmed
+
+The requirements say two things: FR-BOOK-04 and assumption A1 say a booking is **Confirmed straight away** (no clinic approval), and FR-STAT-02 says **Pending** is used only while the patient is completing the booking, holding the slot for up to 10 minutes. These fit together as **two steps**, as in CC-26 section 8.1 and the CC-76 booking sequence:
+
+| Step | What the patient does | What the system does | Status |
+| --- | --- | --- | --- |
+| 1. Hold | Picks a slot | One transaction: create the appointment, its `SlotAllocation` (the unique key stops anyone else taking the slot) and a history row | **Pending** |
+| 2. Confirm | Reviews the summary and presses Confirm within 10 minutes | One transaction: conditional update "set Confirmed and `confirmedAt` only where status is still Pending and `createdAt` is less than 10 minutes ago", history row and `PENDING` notification row. Email sent after the commit | **Confirmed** |
+| Expiry | Does not confirm in time | The hold-expiry job (section 3) sets Cancelled with source `SYSTEM` and reason "Booking hold expired", removes the `SlotAllocation`, keeps the history; `confirmedAt` stays empty | **Cancelled** |
+
+- "Confirmed straight away" therefore means: as soon as the **patient** confirms, with no approval by the clinic. Pending is never a waiting-for-the-clinic state.
+- The hold time is measured from `createdAt` (CC-26 has no separate expiry field). If the patient's confirm and the expiry happen at the same moment, the conditional updates mean only one of them wins.
+- The 10-minute hold is **proposed** (CC-3 open question 6) and is confirmed at the requirements freeze, CC-16 (decision 5). If CC-16 drops the hold, step 1 and step 2 become one transaction that creates the appointment as Confirmed, and only the booking service changes.
+
+### 5.2 Sequence
+
 ```mermaid
 sequenceDiagram
   actor P as Patient
@@ -110,14 +156,19 @@ sequenceDiagram
   participant S as Booking service
   participant D as MySQL
   participant E as Email
-  P->>R: Choose a slot and confirm
+  P->>R: Choose a slot
   R->>A: POST /api/appointments (cookie)
   A->>A: requireAuth, requireRole('PATIENT'), validate
-  A->>S: book(patient, slot, service, type)
-  S->>D: One transaction: check slot, create Appointment + SlotAllocation + history + Notification (PENDING)
-  D-->>S: All saved together (or nothing saved; unique key error = slot taken)
-  S-->>A: Appointment with reference
-  A-->>R: 201 Created
+  A->>S: hold(patient, slot, service, type)
+  S->>D: One transaction: check slot, create Appointment (Pending) + SlotAllocation + history
+  D-->>S: Saved (or unique key error = slot taken)
+  A-->>R: 201 Pending, hold ends in 10 minutes
+  P->>R: Confirm on the summary screen
+  R->>A: POST /api/appointments/:id/confirm
+  A->>S: confirm(patient, appointment)
+  S->>D: One transaction: Pending to Confirmed only if still Pending and under 10 minutes, history + Notification (PENDING)
+  D-->>S: 1 row updated (0 rows = hold expired)
+  A-->>R: 200 Confirmed with reference
   R-->>P: Confirmation screen
   S--)E: Send the email after the commit (a failure only marks the notification FAILED; the booking stays)
 ```
@@ -205,10 +256,13 @@ Port 4000 is used for the API because Windows reserves port 5000 on some laptops
 
 ## 9. Open decisions
 
-| # | Decision | Proposal | When |
-| --- | --- | --- | --- |
-| 1 | Hosting for the demo / production version | One server or a simple platform service with managed MySQL; or the test machine only | Sprint 4 |
-| 2 | Email provider | Any SMTP provider with a free student tier; settings in `server/.env` | Sprint 3 (first email feature) |
-| 3 | Library for scheduled jobs | A small in-process scheduler (for example `node-cron`) | Sprint 3 (booking holds) |
-| 4 | Move from Node.js 20 (end of life 30 April 2026) to Node.js 24 LTS | Change `.nvmrc`, `engines` in `package.json`, the setup guide (CC-73) and let CI run on 24; check Prisma, Vite and Jest still pass | Separate small ticket, owner Nandun, before Sprint 3 coding |
-| 5 | Booking hold time | 10 minutes (CC-3 FR-STAT-02 open question 6) | CC-16 sign-off |
+These are recorded here so they are not forgotten; each one has an owner and a deadline, and nothing that depends on it is built before it is decided.
+
+| # | Decision | Proposal | Owner | Decided by |
+| --- | --- | --- | --- | --- |
+| 1 | Hosting for the demo / production version | One server or a simple platform service with managed MySQL; or the test machine only | Nandun | Sprint 4 planning |
+| 2 | Email (SMTP) provider | Any SMTP provider with a free student tier; settings in `server/.env`; in development emails are printed to the console | Nandun | Before the first email feature (Sprint 3) |
+| 3 | Scheduled-job approach | In-process scheduler (`node-cron`) with the safety rules in section 3 | Chavinda | Before booking holds are built (Sprint 3) |
+| 4 | Move from Node.js 20 to Node.js 24 LTS | Change `.nvmrc`, `engines`, CI and the setup guide together; check Prisma, Vite and Jest pass | Nandun (own Jira ticket) | Before Sprint 3 coding |
+| 5 | Pending hold and its length | Two steps with a 10-minute hold (section 5.1) | Team | CC-16 requirements freeze |
+| 6 | Can receptionists change doctors' sessions? CC-3 FR-AVL-07 says yes, CC-4 FR-REC-11 says view only (AS-13) | **View only** until decided (least privilege, CC-30 decision 6). The architecture does not change either way: only the route guard and one row of the CC-30 role matrix | Team | CC-16 requirements freeze |
