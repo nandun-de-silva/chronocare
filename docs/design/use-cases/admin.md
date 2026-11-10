@@ -9,7 +9,7 @@
 | Requirements covered | CC-6 FR-ADM-01 to 19, FR-RPT-01 to 11 |
 | Security rules used | CC-30 security design (role matrix 5.3, account setup 4.7, audit log 8) |
 | Wireframes | `docs/design/wireframes/admin/` |
-| Sequence diagram | `docs/design/use-cases/admin-deactivate-doctor-sequence.drawio` (editable), `.mmd` (Mermaid source, shown below), `.png` (image) |
+| Sequence diagram | `docs/design/use-cases/admin-deactivate-doctor-sequence.drawio` (editable source), `.png` (image) |
 
 | Use case | Name | Narrative below |
 | --- | --- | --- |
@@ -52,8 +52,8 @@ All admin use cases need an administrator who is logged in. The API checks the A
 5. Administrator selects the active services and consultation types the doctor offers.
 6. Administrator selects **Save**.
 7. System checks that all fields are filled in, correctly formatted and not already used by another doctor (SLMC number, email address).
-8. In one step, the system saves the doctor and creates the linked Doctor account **without a password** (the form has no password field).
-9. System sends the doctor a one-time account setup link, so the doctor chooses their own password (include UC-29 Send notification; UC-48 Set up account).
+8. System saves, in **one database transaction**: (a) the doctor record with clinics, services and consultation types; (b) the linked Doctor user account **without a password** (the form has no password field); (c) a one-time account setup token (CC-30 4.7, valid 72 hours, stored only as a hash); (d) a setup-link notification with status Pending; (e) the `ACCOUNT_CREATED` audit row. Either all five are saved or none is.
+9. After the transaction is saved, the system emails the doctor the setup link, so the doctor chooses their own password (include UC-29 Send notification; UC-48 Set up account).
 10. System shows a success message and the new doctor in the list.
 11. Use case ends.
 
@@ -72,32 +72,38 @@ All admin use cases need an administrator who is logged in. The API checks the A
   1. System shows a message under the field saying it is already in use.
   2. Return to step 3.
 - **8a. Saving fails**
-  1. System leaves no half-created doctor or account and shows a clear message saying why.
+  1. Nothing is saved: no half-created doctor, account or token. System shows a clear message saying why.
   2. Use case ends.
-- **U. Administrator updates a doctor** (FR-ADM-05)
+- **9a. The setup email cannot be sent** (CC-4 FR-NOT-10)
+  1. The doctor and account stay created. The notification is marked **Failed** and the doctor list shows "Setup link not sent".
+  2. Administrator selects **Resend setup link**. System cancels the old token, creates a new one and sends a new email (CC-30 4.7).
+  3. Return to step 10.
+- **1a. Administrator updates a doctor** (FR-ADM-05)
   1. Administrator selects **Edit** on a doctor.
   2. System shows the current details, clinics, services and consultation types.
   3. Administrator changes them and selects **Save**.
   4. System runs the same checks as step 7 and saves. The changes appear on the doctor's profile straight away.
   5. Use case ends.
-- **D. Administrator deactivates a doctor** (FR-ADM-07)
+- **1b. Administrator deactivates a doctor** (FR-ADM-07)
   1. Administrator selects **Deactivate** on an active doctor.
   2. System checks whether the doctor has future appointments (status Confirmed or Rescheduled, start time not yet passed). If there are any, UC-40 Handle affected appointments runs first; deactivation continues only when none remain.
   3. System asks: "Deactivate Dr. [name]? The doctor will be hidden from patients and cannot log in."
   4. Administrator selects **Deactivate doctor**.
-  5. In one step, the system checks again that no future appointments remain, marks the doctor and their user account as inactive, ends the doctor's open login sessions straight away (CC-30 SEC-AC-04) and writes `ACCOUNT_DEACTIVATED` to the audit log.
+  5. System saves, in **one database transaction**: it locks the doctor's record, checks again that no future appointments remain, marks **both** the doctor record and the linked user account as inactive, revokes all the doctor's open login sessions (CC-30 3.3, SEC-AC-04), and writes `ACCOUNT_DEACTIVATED` to the audit log. The doctor record, appointments and history are kept, never deleted.
   6. System shows a success message and marks the doctor as deactivated in the list.
   7. Use case ends.
-- **D3a. Administrator selects Keep doctor**
+- **1b.4a. Administrator selects Keep doctor**
   1. System closes the confirmation and changes nothing. Use case ends.
-- **D5a. A new future appointment was booked while the administrator was working**
-  1. System does not deactivate the doctor and shows the new appointments. Return to step D2.
-- **D5b. Saving fails**
-  1. System leaves the doctor active and shows a clear message saying why. Use case ends.
-- **R. Administrator reactivates a doctor** (FR-ADM-07)
+- **1b.5a. A new future appointment was booked while the administrator was working**
+  1. Nothing is saved; the doctor stays active. System shows the new appointments. Return to step 1b.2.
+- **1b.5b. Saving fails**
+  1. Nothing is saved; the doctor stays active. System shows a clear message saying why. Use case ends.
+- **1c. Administrator reactivates a doctor** (FR-ADM-07)
   1. Administrator selects **Reactivate** on a deactivated doctor and confirms.
-  2. System makes the doctor and their account active again and writes `ACCOUNT_REACTIVATED` to the audit log. The doctor appears in search again; cancelled appointments stay cancelled.
+  2. System makes the doctor record and the user account active again and writes `ACCOUNT_REACTIVATED` to the audit log. The doctor appears in search again; cancelled appointments stay cancelled.
   3. Use case ends.
+
+**How the final check stops a booking slipping in (step 1b.5).** A patient could book the doctor between the administrator's last check and the click on **Deactivate doctor**. To stop this, the deactivation transaction locks the doctor's row (`SELECT … FOR UPDATE`), and the booking service reads the doctor's active flag with a shared lock in its own transaction (CC-25 section 5, CC-76). The two can therefore never run at the same time: if the booking is saved first, the re-check finds it (1b.5a); if the deactivation is saved first, the booking sees an inactive doctor and is refused (CC-3 FR-BOOK-08). The lock is written with Prisma's parameterised `$queryRaw` (CC-25 section 3).
 
 ---
 
@@ -130,24 +136,26 @@ All admin use cases need an administrator who is logged in. The API checks the A
 - **3a. Administrator reassigns an appointment** (FR-ADM-08)
   1. System lists active doctors with the same specialisation who have a free slot at the same date and start time (for a clinic being deactivated, only at another active clinic).
   2. Administrator selects one doctor.
-  3. In one step, the system moves the appointment to that doctor's slot and frees the old slot. The reference number, date and time stay the same and the status becomes **Rescheduled**. A status history row and an audit row are written.
-  4. After saving, the system notifies the patient and the old and new doctor (include UC-29 Send notification). A patient who does not accept the new doctor can cancel as usual (FR-RSC-04).
+  3. System saves, in **one database transaction**: the old slot is released and the new doctor's slot is allocated (the unique slot key stops a double booking); the appointment keeps its reference number, date and time and its status becomes **Rescheduled**; a status history row (old and new slot), an audit row and Pending notification rows are written. The change is saved only if the appointment's status has not changed since the list was shown (3d).
+  4. After the transaction is saved, the system notifies **the patient, the previous doctor and the new doctor** (include UC-29 Send notification). A patient who does not accept the new doctor can cancel as usual (FR-RSC-04).
   5. Return to step 4.
 - **3b. No doctor is free for this appointment**
   1. System says no doctor can take it and that it must be cancelled.
   2. Go to 3c.
 - **3c. Administrator cancels an appointment** (FR-ADM-08)
   1. System asks for confirmation.
-  2. In one step, the system sets the status to **Cancelled**, records the administrator as the person who cancelled with the reason "Cancelled by clinic", frees the time slot, and writes a status history row and an audit row.
-  3. After saving, the system notifies the patient and the doctor (include UC-29 Send notification).
+  2. System saves, in **one database transaction**: status **Cancelled**, the administrator recorded as the person who cancelled (source Administrator) with the reason "Cancelled by clinic", the slot released, a status history row, an audit row and Pending notification rows. The change is saved only if the appointment's status has not changed since the list was shown (3d).
+  3. After the transaction is saved, the system notifies **the patient and the currently assigned doctor** (include UC-29 Send notification).
   4. Return to step 4.
-- **3d. Another user changed the appointment at the same moment** (for example the patient cancelled it)
-  1. System saves nothing for that appointment, shows its new status and refreshes the list. Return to step 4.
 - **2a. Administrator leaves before all affected appointments are handled**
-  1. The calling use case does not complete: the doctor, service or clinic stays active, or the schedule change is not saved. Appointments already reassigned or cancelled stay that way.
+  1. The calling use case does not complete: the doctor, service or clinic stays active, or the schedule change is not saved (FR-ADM-08, FR-ADM-19: deactivation or the change completes only when no affected appointments remain). Appointments already reassigned or cancelled stay that way, because each one was a complete, saved change.
   2. Use case ends.
-- **3e. An email cannot be sent**
-  1. The reassignment or cancellation stays saved; the notification is marked as failed (CC-4 FR-NOT-10). Return to step 4.
+- **3d. Another user changed the appointment at the same moment** (for example the patient cancelled it)
+  1. The save is a conditional update ("only if the status is still what was shown"), so nothing is overwritten. System shows the appointment's new status and refreshes the list.
+  2. Return to step 4.
+- **3e. An email cannot be sent** (CC-4 FR-NOT-10)
+  1. The reassignment or cancellation stays saved; the notification is marked **Failed** and can be retried.
+  2. Return to step 4.
 
 ---
 
@@ -162,7 +170,7 @@ All admin use cases need an administrator who is logged in. The API checks the A
 | Description | An administrator adds, updates, deactivates and reactivates healthcare services and sees the list of all services. |
 | Trigger | The administrator opens the service list. |
 | Preconditions | 1. The administrator is logged in. <br> 2. For adding, at least one active specialisation exists. |
-| Postconditions | 1. The service list shows the saved change. <br> 2. Active services appear in patient search and the patient dashboard. Deactivated services do not and cannot be booked. <br> 3. Past appointments and reports keep the service name. |
+| Postconditions | 1. The service list shows the saved change. <br> 2. Active services appear in patient search and the patient dashboard. Deactivated services do not and cannot be booked. <br> 3. Past appointments and reports keep the service name: each appointment stores a copy of the service name and fee when it is booked (`serviceNameSnapshot`, `feeSnapshot` in CC-26), so renaming or deactivating a service never changes existing appointments. |
 | Includes / extends | Extended by UC-40 Handle affected appointments [future appointments affected] |
 | Related requirements | CC-6 FR-ADM-10 to 12, FR-ADM-08 |
 | Related wireframes | Service list, Add / edit service, Deactivate service confirmation |
@@ -186,7 +194,7 @@ All admin use cases need an administrator who is logged in. The API checks the A
   1. Administrator selects **Deactivate** on an active service.
   2. System checks for future appointments for the service. If there are any, UC-40 Handle affected appointments runs first.
   3. System asks for confirmation. Administrator selects **Deactivate service**.
-  4. System checks again that no future appointments remain and deactivates the service. It disappears from search and the patient dashboard and cannot be booked.
+  4. System saves, in one database transaction: checks again that no future appointments remain and marks the service inactive. It disappears from search and the patient dashboard and cannot be booked. If a new future appointment was booked meanwhile, nothing is saved and the system returns to step 3a.2.
   5. Use case ends.
 - **3b. Administrator reactivates a service**
   1. Administrator selects **Reactivate** on a deactivated service.
@@ -237,8 +245,10 @@ All admin use cases need an administrator who is logged in. The API checks the A
   1. Administrator selects **Deactivate** on an active clinic.
   2. System checks for future appointments at the clinic. If there are any, UC-40 Handle affected appointments runs first (reassignment only to a doctor at another active clinic).
   3. System asks for confirmation. Administrator selects **Deactivate clinic**.
-  4. System checks again that no future appointments remain, deactivates the clinic and ends the future sessions of doctors at that clinic.
+  4. System saves, in **one database transaction**: checks again that no future appointments remain, marks the clinic inactive, and marks every **future** session at that clinic inactive (their free slots can no longer be booked). Past sessions, appointments, doctor–clinic links and receptionist assignments are **kept** for history and reports; doctors stay linked to their other clinics.
   5. Use case ends.
+- **3a.4a. A new future appointment was booked meanwhile**
+  1. Nothing is saved; the clinic stays active. Return to step 3a.2.
 - **3b. Administrator reactivates a clinic**
   1. Administrator selects **Reactivate** on a deactivated clinic.
   2. System makes the clinic active again. Ended sessions are not brought back; new sessions are added with UC-44. Use case ends.
@@ -262,7 +272,7 @@ All admin use cases need an administrator who is logged in. The API checks the A
 | Description | An administrator maintains the list of specialisations and the list of consultation types (for example In-person and Video). |
 | Trigger | The administrator opens **Specialisations** or **Consultation types**. |
 | Preconditions | The administrator is logged in. |
-| Postconditions | 1. The list shows the saved change. <br> 2. Deactivated items cannot be chosen for doctors or as search filters; existing doctors and appointments keep them. |
+| Postconditions | 1. The list shows the saved change. <br> 2. Deactivated items cannot be chosen for new doctors, services or bookings, or as search filters. <br> 3. Existing doctors, services and appointments keep their specialisation and consultation type; nothing is deleted. |
 | Includes / extends | None |
 | Related requirements | CC-6 FR-ADM-09 |
 | Related wireframes | Uses the same list and form layout as the Service list (no separate screen) |
@@ -279,9 +289,12 @@ All admin use cases need an administrator who is logged in. The API checks the A
 
 **Alternative flows**
 
-- **3a. Administrator deactivates or reactivates an item**
-  1. Administrator selects **Deactivate** or **Reactivate** and confirms.
-  2. System changes the status. Use case ends.
+- **3a. Administrator deactivates an item** (FR-ADM-09: items can be added, renamed and deactivated)
+  1. Administrator selects **Deactivate** and confirms.
+  2. System marks the item inactive. Use case ends.
+- **3b. Administrator reactivates an item** (not in FR-ADM-09; added to match FR-ADM-07, 12 and 15, to be confirmed at CC-16)
+  1. Administrator selects **Reactivate** and confirms.
+  2. System marks the item active again. Use case ends.
 - **5a. The name is empty or already used**
   1. System shows a message under the name field. Return to step 3.
 
@@ -389,61 +402,17 @@ All admin use cases need an administrator who is logged in. The API checks the A
 
 ## Sequence diagram: deactivate a doctor with future appointments
 
-Covers CC-6 FR-ADM-07 and FR-ADM-08 (UC-39 with UC-40). Source: `admin-deactivate-doctor-sequence.mmd`. Image: `admin-deactivate-doctor-sequence.png`.
+Covers CC-6 FR-ADM-07 and FR-ADM-08 (UC-39 with UC-40). Source: `admin-deactivate-doctor-sequence.drawio`. Image: `admin-deactivate-doctor-sequence.png`.
 
-Each change is saved in one database transaction together with its history, audit and notification rows; emails are sent only after the save, so a failed email never undoes a change (CC-25 section 5, CC-30 section 8). The final check runs again inside the deactivation, in case a patient booked the doctor while the administrator was working.
+How to read it:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Admin as Administrator
-    participant UI as Admin screen
-    participant API as Server
-    participant DB as Database
-    participant Mail as Email Service
+- **Layers follow CC-25 section 4:** the route checks the session and the Administrator role on **every** request (`requireAuth`, `requireRole('ADMIN')`, CC-30 5.2); hiding admin screens is not the protection. The controller calls the admin service, and only the service talks to the database.
+- **Atomic changes:** each reassignment, cancellation and the deactivation itself is one database transaction with its slot change, status, history, audit and notification rows. Reassign and cancel save only if the appointment's status has not changed since it was listed.
+- **Notifications after the commit:** emails are sent only after the transaction is saved, so a failed email never undoes a change; it is marked Failed (CC-4 FR-NOT-10, CC-25 section 5). Reassign notifies the patient, previous doctor and new doctor; cancel notifies the patient and the assigned doctor.
+- **Final check without a race:** the deactivation locks the doctor's row before re-checking, and the booking service reads that row with a shared lock, so a booking and a deactivation cannot overlap (UC-39 step 1b.5).
+- **Account security:** the doctor record and the user account become inactive together, and all the doctor's sessions are revoked in the same transaction (CC-30 SEC-AC-04).
 
-    Admin->>UI: Select Deactivate on a doctor
-    UI->>API: Request deactivation of the doctor
-    API->>DB: Find future appointments (Confirmed or Rescheduled, not started)
-    DB-->>API: Affected appointments
-
-    opt Future appointments exist (UC-40 Handle affected appointments)
-        API-->>UI: Affected appointments list
-        UI-->>Admin: Show appointments to reassign or cancel
-        loop Until no affected appointments remain
-            alt Admin selects Reassign
-                Admin->>UI: Select Reassign
-                UI->>API: Request eligible doctors
-                API->>DB: Find active doctors, same specialisation, with a free slot at the same start time
-                DB-->>API: Eligible doctors
-                API-->>UI: Eligible doctors
-                Admin->>UI: Select new doctor
-                UI->>API: Reassign appointment
-                API->>DB: One transaction: move to the new doctor's slot (same reference, date and time), status Rescheduled, history row, audit row, notification rows (PENDING)
-            else Admin selects Cancel appointment
-                Admin->>UI: Select Cancel appointment and confirm
-                UI->>API: Cancel appointment
-                API->>DB: One transaction: status Cancelled (source ADMIN, reason "Cancelled by clinic"), free the slot, history row, audit row, notification rows (PENDING)
-            end
-            API--)Mail: After the commit: notify patient and doctor(s) (UC-29 Send notification)
-            API-->>UI: Updated list of remaining appointments
-        end
-    end
-
-    UI-->>Admin: Show confirm dialog
-    Admin->>UI: Select Deactivate doctor
-    UI->>API: Confirm deactivation
-
-    API->>DB: One transaction: re-check no future appointments remain
-    alt New future appointment found (booked meanwhile)
-        API-->>UI: Affected appointments list
-        UI-->>Admin: Show the new appointments to handle first
-    else None remain
-        API->>DB: Doctor and user account inactive, revoke the doctor's sessions, audit ACCOUNT_DEACTIVATED
-        API-->>UI: Success
-        UI-->>Admin: Show success message
-    end
-```
+![Sequence diagram: deactivate a doctor with future appointments](admin-deactivate-doctor-sequence.png)
 
 ---
 
@@ -467,4 +436,6 @@ One draw.io page per screen, all three fidelity levels, mobile 360 and desktop 1
 - Patient names appear on the Affected appointments screen only. Reports never show them (FR-RPT-09).
 - A new doctor never gets a password from the administrator: the account is created without one and the doctor sets it through the one-time setup link (CC-30 4.7, CC-9 SEC-ID-05, UC-48).
 - FR-RPT-11 (download) is shown as an alternative flow until its MoSCoW priority is set in CC-12.
-- The CC-13 diagram shows UC-40 extending UC-39 and UC-44. FR-ADM-12 and FR-ADM-15 also need it for services and clinics, so two «extend» arrows (UC-40 → UC-41, UC-40 → UC-42) and an «include» arrow (UC-40 → UC-29) are to be added in CC-13.
+- **CC-13 relationships (proposed change, to be approved in the CC-13 PR):** the diagram already shows UC-40 «extend» UC-39 and UC-44. FR-ADM-12 and FR-ADM-15 need the same for services and clinics, so CC-13 adds UC-40 «extend» UC-41 and UC-40 «extend» UC-42, and UC-40 «include» UC-29 Send notification. In UML the «extend» arrow points **from** the extending use case (UC-40) **to** the base use case, and the «include» arrow points **from** the including use case (UC-40) **to** the included one (UC-29).
+- **Scope:** UC-47 Manage help content stays with the support design (CC-4 FR-SUP-14). UC-48 Set up account is the CC-13 / CC-74 use case referenced in UC-39.
+- **Template:** every narrative follows the CC-77 template; alternative flows are numbered after the step where they start (`1b`, `1b.5a`, `3a`) and each ends with "Use case ends" or "Return to step …".
