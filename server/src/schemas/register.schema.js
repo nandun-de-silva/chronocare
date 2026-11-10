@@ -19,6 +19,7 @@ const registerSchema = z
       z
         .string()
         .regex(/^(\d{9}[VvXx]|\d{12})$/, 'Enter an NIC like 199012345678 or 901234567V')
+        .transform((v) => v.toUpperCase()) // store 901234567v as 901234567V
         .optional(),
     ),
     password: z

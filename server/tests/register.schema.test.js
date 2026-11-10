@@ -15,6 +15,11 @@ describe('registerSchema', () => {
     expect(r.mobileNumber).toBe('0771234567');
   });
 
+  it('stores an old-style NIC in upper case', () => {
+    const r = registerSchema.parse({ ...valid, nicNumber: '901234567v' });
+    expect(r.nicNumber).toBe('901234567V');
+  });
+
   it.each([
     ['a short password', { password: 'short' }],
     ['a wrong email', { email: 'kasun@' }],
