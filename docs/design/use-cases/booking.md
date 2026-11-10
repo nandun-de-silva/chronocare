@@ -8,7 +8,9 @@
 | Document type | Booking use-case narratives |
 | Status | Draft – design review |
 | Related requirements | CC-2, CC-3, CC-4, CC-9, CC-10 |
-| Related design | CC-13 Use-Case Diagram |
+| Related design | CC-13 use case diagram, CC-25 architecture, CC-26 database design, CC-30 security design, CC-77 style guide and templates |
+| Wireframes | `docs/design/wireframes/booking/` (one draw.io file, one PNG per screen) |
+| Sequence diagram | `docs/design/use-cases/booking-sequence.drawio` + `booking-sequence.png` |
 
 ## 1. Purpose
 
@@ -42,7 +44,7 @@ The document records the current design interpretation of the related requiremen
 | Description | Allows a patient to select an available consultation slot, review the appointment details and confirm a booking. Receptionist booking on behalf of a patient is handled separately through UC-34. |
 | Trigger | The patient selects an available appointment slot. |
 | Preconditions | The patient is registered, logged in and has a verified email address for self-booking (CC-9 SEC-ID-01). The selected doctor, service and clinic are active. |
-| Postconditions | On success, the appointment is saved with the status determined by the agreed booking-confirmation process and receives a unique reference number. The patient can view the booking result. The relevant notification is triggered. On failure, no half-finished booking remains and the slot is not incorrectly shown as booked. |
+| Postconditions | On success, the appointment is saved with status Confirmed (after a Pending hold of at most 10 minutes) and has a unique reference number. The patient can view the booking result. The relevant notification is triggered. On failure, no half-finished booking remains and the slot is not incorrectly shown as booked. |
 | Includes/extends | Includes UC-29 Send notification after a successful booking. |
 | Related requirements | CC-3 FR-BOOK-01–09, FR-BOOK-12–13 and FR-STAT-01–03; CC-4 FR-NOT-01, FR-NOT-04 and FR-NOT-10; CC-9 SEC-ID-01 and O1–O2. |
 | Related wireframes | `booking-summary.png`, `booking-confirmation.png` |
@@ -51,16 +53,16 @@ The document records the current design interpretation of the related requiremen
 
 1. The patient opens a doctor's profile or appointment schedule.
 2. The system displays the doctor's available appointment slots.
-3. The patient selects an available date and time.
-4. The system displays the booking summary, including the doctor's name, specialisation, clinic, date, time, consultation type and consultation fee.
+3. The patient selects an available date and time and chooses **Continue to booking**. The system holds the slot by saving a Pending appointment and its slot allocation (FR-STAT-02).
+4. The system displays the booking summary, including the doctor's name, specialisation, clinic, date, time, service, consultation type and consultation fee, with a 10-minute countdown.
 5. The patient optionally enters a reason for the visit, up to 500 characters.
 6. The patient selects **Book appointment**.
 7. The system validates that the patient is eligible to book and that the selected slot is valid.
 8. The system checks that the slot is still available and that the patient has no overlapping active appointment.
 9. The system checks that the slot is within the doctor's active consultation sessions and is not blocked.
-10. The system saves the appointment using the booking-status transition agreed following resolution of the FR-BOOK-04 and FR-STAT-02 conflict.
-11. The system assigns a unique reference number and records the appointment and its status.
-12. The system completes the booking operation.
+10. The system changes the appointment from Pending to Confirmed, only if it is still Pending and the hold has not ended (createdAt + 10 minutes).
+11. The system records the status change and the reference number, and saves the patient and doctor notification records in the same transaction.
+12. The system commits the transaction.
 13. The system displays the booking result, including the appointment reference and relevant appointment details.
 14. The system triggers the booking notification through UC-29.
 
@@ -69,7 +71,9 @@ The document records the current design interpretation of the related requiremen
 - **1a – Patient is not logged in:** The system asks the patient to log in or register. After successful authentication, the patient returns to the booking process at step 2. If the patient does not continue, the use case ends.
 - **1b – Patient email is not verified:** The system explains that email verification is required before booking. The patient must verify the email address before proceeding with self-booking. Use case ends if verification is not completed.
 - **3a – Selected slot is no longer available:** The system informs the patient that the slot is unavailable and displays the remaining available slots. Return to step 2.
-- **6a – Patient leaves the booking before confirmation:** The system does not create a confirmed appointment. If a temporary hold has been created, its release behaviour follows the agreed hold-expiry design. Use case ends.
+- **6a – Patient chooses another time:** The patient selects **Choose another time**. The system cancels the hold straight away (cancellation source PATIENT) and frees the slot. Return to step 2.
+- **6b – The hold ends before the patient books:** The countdown reaches 0. The system shows "Time ran out" and returns the patient to the free slots. The hold expiry job cancels the Pending appointment (cancellation source SYSTEM) and frees the slot. If the patient presses **Book appointment** after this, the system answers 409 HOLD_EXPIRED and nothing is changed. Return to step 2.
+- **6c – Patient closes the browser:** No request is sent. The hold stays until the job ends it, as in 6b. Use case ends.
 - **7a – Patient is not eligible to book:** The system displays an appropriate message and does not create the appointment. Use case ends.
 - **8a – Patient has an overlapping active appointment:** The system informs the patient of the scheduling conflict and does not create the appointment. Use case ends.
 - **9a – Doctor, service or clinic is inactive:** The system rejects the booking and informs the patient that the selected option is unavailable. Return to step 2.
@@ -77,23 +81,17 @@ The document records the current design interpretation of the related requiremen
 - **10a – Saving the booking fails:** The system does not display a successful confirmation. It informs the patient that the booking could not be completed and ensures that no half-finished appointment or slot allocation remains. Use case ends.
 - **14a – Notification fails:** The system records the notification failure. The saved appointment remains valid and the booking is not reversed. Use case ends.
 
-**Pending booking-status and temporary-hold design note**
+**Pending hold: proposed design**
 
-CC-3 FR-STAT-02 requires the Pending status to be used while a patient is completing a booking, with the selected slot held for up to 10 minutes. If the patient does not complete the booking within that period, the hold ends and the slot becomes available again.
+CC-3 FR-STAT-02 says Pending is used while a patient completes a booking and the slot is held for up to 10 minutes. FR-BOOK-04 says the appointment is created as Confirmed when the patient confirms. This document proposes one design that meets both:
 
-This creates a design conflict with CC-3 FR-BOOK-04, which states that the appointment is created with status Confirmed when the patient confirms.
+1. **Continue to booking** saves a Pending appointment and its slot allocation. The UNIQUE `SlotAllocation.timeSlotId` means a second patient can't take the same slot while the first is on the summary screen (409 SLOT_TAKEN).
+2. **Book appointment** changes Pending to Confirmed at that moment, so from the patient's point of view the appointment is Confirmed when they confirm (FR-BOOK-04).
+3. The hold ends at `createdAt + 10 minutes`. The CC-26 `Appointment` table has no `expiresAt` field and none is added. A hold expiry job runs every minute through the booking service (`expireHolds()`). It cancels Pending appointments older than 10 minutes with cancellation source SYSTEM and deletes their slot allocation.
+4. Confirm and expiry are both conditional updates on `status = Pending`, so only one can succeed. The other updates 0 rows and stops without writing history, notifications or releasing the slot.
+5. An expired hold is stored as Cancelled with source SYSTEM. No sixth status is added.
 
-The following is a proposed interpretation of the existing requirements:
-
-1. The patient selects an available slot.
-2. The system temporarily holds the slot with Pending status.
-3. The patient reviews the booking summary and completes the booking.
-4. When the patient confirms, the system changes the appointment to Confirmed.
-5. If the patient does not complete the booking within 10 minutes, the system expires the hold and releases the slot.
-
-This is a proposed design, not a formal amendment to FR-BOOK-04. The team should raise a requirements change request through the agreed change-control process to reconcile FR-BOOK-04 and FR-STAT-02 and update the relevant wording. If CC-16 is the designated change-review ticket, the decision should be recorded there. The expiry implementation must also agree with the CC-26 appointment data model.
-
-The precise point at which a temporary hold is created and released, including whether a hold is released immediately when the patient leaves the booking process, requires confirmation. FR-STAT-02 specifies a maximum hold period but does not, by itself, establish every early-release condition.
+**Change request:** a `change-request` ticket asks the CC-16 review to update the wording of FR-BOOK-04 ("changes the Pending appointment to Confirmed") and to record this as the agreed design (A1). Until it is approved, this is the proposed design and the sequence diagram shows it.
 
 ### 3.2 UC-13 – Reschedule appointment
 
@@ -231,7 +229,7 @@ The precise point at which a temporary hold is created and released, including w
 
 CC-2 FR-RBAC-08 allows receptionists to view and manage clinic appointments and schedules. However, CC-4 FR-REC-11 and assumption A10 explicitly state that receptionists may view schedules and free slots but may not create, change or block sessions or slots.
 
-The current working design follows the CC-4 view-only position for receptionists. Administrator schedule management is represented separately by UC-44. The conflict between CC-2 and CC-4 remains unresolved and must be reviewed by the relevant requirements owners. The current design must not be treated as a final permission decision.
+UC-17 follows the CC-4 view-only position for receptionists, the same as CC-30 (security design), which treats receptionist schedules as view only until AS-13 is decided. Administrator schedule management is represented separately by UC-44. The conflict between CC-2 and CC-4 remains unresolved and must be reviewed by the relevant requirements owners. The current design must not be treated as a final permission decision.
 
 ### 3.5 UC-18 – View doctor dashboard
 
@@ -422,7 +420,7 @@ The following table maps the CC-3 booking requirement groups to the use cases in
 | FR-BOOK-01 | UC-12 | Patient selects a free slot and must meet the login and email-verification requirements. |
 | FR-BOOK-02 | UC-12 | Booking summary displays doctor, specialisation, clinic, date, time, consultation type and fee. |
 | FR-BOOK-03 | UC-12 | Optional reason for visit, up to 500 characters. |
-| FR-BOOK-04 | UC-12 | Booking confirmation and unique reference; the final status transition remains subject to the FR-BOOK-04/FR-STAT-02 decision. |
+| FR-BOOK-04 | UC-12 | Book appointment changes Pending to Confirmed and gives a unique reference; wording update proposed by change request (A1). |
 | FR-BOOK-05 | UC-12, UC-13 | Server-side prevention of double booking and validation of new slots during rescheduling. |
 | FR-BOOK-06 | UC-12, UC-13 | Past or already-started slots are rejected. |
 | FR-BOOK-07 | UC-12, UC-13 | Overlapping active appointments for the same patient are rejected. |
@@ -433,7 +431,7 @@ The following table maps the CC-3 booking requirement groups to the use cases in
 | FR-BOOK-12 | UC-12, UC-13 | Slots outside consultation sessions or within blocked periods are rejected. |
 | FR-BOOK-13 | UC-12, UC-13, UC-14 | Failed booking changes must not leave half-finished records or be presented as successful. |
 | FR-STAT-01 | UC-12, UC-13, UC-14, UC-20 | Appointment status is one of Pending, Confirmed, Rescheduled, Cancelled or Completed. |
-| FR-STAT-02 | UC-12 | Pending is specified during booking completion, with a maximum 10-minute slot hold; the interaction with FR-BOOK-04 remains unresolved. |
+| FR-STAT-02 | UC-12 | Pending hold of 10 minutes from createdAt; the expiry job frees the slot (alternative flow 6b). |
 | FR-STAT-03 | UC-12, UC-13 | Confirmed means booking is complete; Rescheduled means the appointment has moved and is still going ahead. |
 | FR-STAT-04 | UC-14 | Cancellation records the cancelling actor and any supplied reason. |
 | FR-STAT-05 | UC-20 | Doctor or authorised reception staff can mark an appointment Completed after its scheduled time has started. The additional visit-taken-place condition is proposed and pending confirmation. |
@@ -469,8 +467,8 @@ The following rules reflect the current design interpretation of the requirement
 | ID | Business rule |
 |---|---|
 | BR-01 | An appointment has exactly one status: Pending, Confirmed, Rescheduled, Cancelled or Completed. |
-| BR-02 | FR-STAT-02 specifies Pending during the booking-completion process and a temporary slot hold of up to 10 minutes. Its interaction with FR-BOOK-04 remains unresolved. |
-| BR-03 | A Confirmed appointment represents a completed booking, subject to the resolution of the FR-BOOK-04 and FR-STAT-02 conflict. |
+| BR-02 | Pending is used only while the patient is on the booking summary. The hold ends at createdAt + 10 minutes; an expired hold becomes Cancelled with source SYSTEM. |
+| BR-03 | A Confirmed appointment is a completed booking. Confirm and expiry are conditional updates on status Pending, so only one of them can succeed. |
 | BR-04 | A Rescheduled appointment has been moved to a new time and remains active. |
 | BR-05 | A Cancelled appointment cannot be changed again. |
 | BR-06 | **Proposed clarification:** An appointment can only be marked Completed after its scheduled time has started and the consultation or visit has taken place. The requirement explicitly states the scheduled-time condition; the additional visit condition requires confirmation. |
@@ -491,7 +489,7 @@ The following rules reflect the current design interpretation of the requirement
 
 | ID | Assumption or decision | Current treatment |
 |---|---|---|
-| A1 | Pending hold versus immediate confirmation | FR-STAT-02 specifies a 10-minute Pending hold, while FR-BOOK-04 specifies Confirmed when the patient confirms. The proposed design is documented in UC-12. A requirements change request is needed to reconcile the wording through the agreed change-control process. |
+| A1 | Pending hold versus immediate confirmation | **Proposed design:** keep the 10-minute Pending hold (UC-12 design note, sequence diagram). A `change-request` ticket asks CC-16 to update the FR-BOOK-04 wording. |
 | A2 | Two-hour reschedule and cancellation limit | The current narratives provisionally use a two-hour restriction. Its status as an approved requirement must be verified with the CC-3 requirement owner before it is treated as mandatory. |
 | A3 | Receptionist schedule permissions | CC-4 FR-REC-11 and A10 specify view-only access, while CC-2 FR-RBAC-08 permits schedule management. The current working design follows the CC-4 view-only position pending review. |
 | A4 | Online payment | FR-BOOK-11 identifies online payment as optional. Payment handling is outside the current CC-76 booking flow. Payment at the clinic should only be treated as the agreed process if confirmed by the relevant requirements owner. |
@@ -508,9 +506,8 @@ The following rules reflect the current design interpretation of the requirement
 
 - CC-3 FR-BOOK-04 describes creating a Confirmed appointment when the patient confirms.
 - CC-3 FR-STAT-02 describes a Pending appointment and a temporary slot hold lasting up to 10 minutes.
-- The proposed Pending-to-Confirmed flow is documented in UC-12.
-- The team must agree whether Pending is a genuine booking stage, a temporary technical hold, or whether immediate confirmation is the intended behaviour.
-- The decision must be reflected consistently in the use-case narrative, sequence diagram, appointment data model and relevant requirements.
+- **Proposed:** keep the hold. It is what stops two patients booking the same slot while one is still on the summary screen, and FR-BOOK-04 still holds because the appointment becomes Confirmed when the patient presses Book appointment.
+- The narrative, sequence diagram and CC-26 data model now agree (createdAt + 10 minutes, no new field). The FR-BOOK-04 wording goes to CC-16 as a change request.
 
 **Receptionist schedule permissions**
 
@@ -540,41 +537,29 @@ The following rules reflect the current design interpretation of the requirement
 
 ## 7. Design artefacts
 
-The following design artefacts support the use cases in this document. Their contents must remain consistent with the approved requirements and any decisions recorded in section 6.
+**Booking sequence diagram:** `docs/design/use-cases/booking-sequence.drawio` (source) and `booking-sequence.png` (image).
 
-**Booking sequence diagram**
+It shows UC-12 with the Pending hold:
 
-The booking sequence diagram should illustrate the successful booking process, including:
+- `requireAuth`, `requireRole(PATIENT)` and the email-verified check (403 EMAIL_NOT_VERIFIED, CC-30 4.3, SEC-ID-01).
+- The hold: Appointment (Pending) + SlotAllocation + status history in one transaction.
+- A second patient trying the same slot: the UNIQUE `timeSlotId` makes the insert fail and they get 409.
+- **alt** confirm in time: conditional update Pending → Confirmed, then notifications saved, commit, and emails sent after the commit.
+- **alt** time runs out: the React countdown reaches 0, and the hold expiry job calls the booking service (`expireHolds()`), which cancels the hold and frees the slot.
+- The CC-25 layers: React → Express API (routes + controllers) → booking service → MySQL (Prisma). Nothing skips the service.
 
-- Patient selection of a doctor, service, clinic and available slot.
-- Validation of patient eligibility and slot availability.
-- Server-side handling of two patients attempting to book the same slot, with only one successfully securing it.
-- The agreed booking-status transition and any temporary Pending hold.
-- Appointment persistence and reference-number generation.
-- Notification triggering after a successful booking.
-- Notification failure being recorded without reversing a successfully saved booking.
+**Booking wireframes:** `docs/design/wireframes/booking/booking-wireframes.drawio`, made from the CC-77 template with one page per screen, plus one PNG per screen. Each screen is drawn at Low, Mid and High fidelity, for mobile 360 px and desktop 1280 px.
 
-The sequence diagram must not present the Pending-to-Confirmed transition as final until the FR-BOOK-04 and FR-STAT-02 conflict has been resolved.
+| Screen | PNG | Use case |
+|---|---|---|
+| Booking summary | `booking-summary.png` | UC-12 |
+| Booking confirmation | `booking-confirmation.png` | UC-12 |
+| Reschedule appointment | `reschedule-appointment.png` | UC-13 |
+| Cancel appointment | `cancel-appointment.png` | UC-14 |
+| Doctor dashboard | `doctor-dashboard.png` | UC-18 (opens UC-19 to UC-21) |
+| Availability calendar | `availability-calendar.png` | UC-17 |
 
-**Booking wireframes**
-
-The booking wireframes should represent:
-
-- Booking summary.
-- Booking confirmation.
-- Appointment rescheduling.
-- Appointment cancellation.
-- Doctor dashboard.
-- Availability calendar for mobile and desktop layouts.
-
-**Additional screen coverage**
-
-- UC-19 appointment details may be represented as a view or state within the doctor dashboard wireframe.
-- UC-20 completion may be represented as an appointment action within the doctor dashboard.
-- UC-21 consultation notes currently have no separately specified wireframe in the CC-76 screen list.
-- UC-22 consultation information currently has no separately specified wireframe in the CC-76 screen list.
-
-The team should confirm whether separate wireframes for UC-21 and UC-22 are required within CC-76 or whether they are intentionally outside its wireframe scope.
+UC-19 to UC-22 start from the doctor dashboard and reuse its layout. They have no separate screen in CC-76.
 
 ## 8. Related documents
 
@@ -589,7 +574,7 @@ The team should confirm whether separate wireframes for UC-21 and UC-22 are requ
 | CC-13 Use-case diagram | Source of the use-case IDs and names used in this document. |
 | CC-16 Requirements change review | Potential location for recording the booking-status conflict resolution, subject to confirmation of the team's change-control process. |
 | CC-26 Database design | Defines the appointment data model. |
-| CC-29 Notification design | Defines notification behaviour referenced by these use cases. |
+| CC-81 Support and notification design | Defines notification behaviour referenced by these use cases (UC-29). |
 | CC-30 Security design | Defines security and access-control design constraints. |
 
 ## 9. Document status
@@ -600,9 +585,9 @@ This document records the current design interpretation of the CC-3 and related 
 
 The following items require coordination with the relevant ticket owners:
 
-1. Reconcile CC-3 FR-BOOK-04 and FR-STAT-02 through the appropriate requirements change process.
+1. Approve the FR-BOOK-04 wording change for the Pending hold (change request, A1).
 2. Confirm the receptionist schedule permission conflict between CC-2 FR-RBAC-08 and CC-4 FR-REC-11/A10.
-3. Confirm the Pending-hold creation and expiry approach against the CC-26 appointment schema.
+3. Pending hold uses createdAt + 10 minutes, so no CC-26 change is needed.
 4. Confirm whether the two-hour rescheduling and cancellation restriction is an approved requirement.
 5. Confirm the additional consultation-or-visit-taken-place condition for UC-20.
 6. Confirm whether FR-RSC-03 requires retention of the original appointment reference number.
