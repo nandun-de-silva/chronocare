@@ -16,15 +16,39 @@ describe('passwordProblem', () => {
     expect(passwordProblem('123456789987654321', user)).toMatch(/too common/);
   });
 
-  it('loads the full list, not only a starter list (SEC-PW-02)', () => {
+  describe('the blocklist file (SEC-PW-02, CC-30 4.1)', () => {
     const fs = require('fs');
     const path = require('path');
     const lines = fs
       .readFileSync(path.join(__dirname, '../src/security/common-passwords.txt'), 'utf8')
       .split(/\r?\n/)
       .filter((line) => line && !line.startsWith('#'));
-    expect(lines.length).toBeGreaterThan(10000);
-    expect(lines.every((line) => line.length >= 15 && line.length <= 64)).toBe(true);
+
+    it('has at least 100,000 passwords, as CC-30 requires', () => {
+      expect(lines.length).toBeGreaterThanOrEqual(100000);
+    });
+
+    it('has no duplicate entries', () => {
+      expect(new Set(lines).size).toBe(lines.length);
+    });
+
+    it('stores every entry in lower case without extra spaces', () => {
+      expect(lines.every((line) => line === line.trim().toLowerCase())).toBe(true);
+    });
+
+    it('lists its sources in the header', () => {
+      const header = fs
+        .readFileSync(path.join(__dirname, '../src/security/common-passwords.txt'), 'utf8')
+        .split(/\r?\n/)
+        .filter((line) => line.startsWith('#'))
+        .join('\n');
+      expect(header).toMatch(/NCSC/);
+      expect(header).toMatch(/xato/);
+    });
+  });
+
+  it('still rejects the earlier starter entries', () => {
+    expect(passwordProblem('passwordpassword', user)).toMatch(/too common/);
   });
 
   it('rejects a password that contains the email name', () => {
