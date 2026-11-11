@@ -205,6 +205,9 @@ export default function RegisterPage() {
 
         <fieldset className="rounded-lg border border-slate-300 p-4">
           <legend className="px-1 font-semibold">Appointment preferences (optional)</legend>
+          {/* FR-REG-05: the API already accepts preferredClinicId and preferredConsultationTypeId.
+              Their drop-downs are added when a public clinics and consultation-types list
+              exists (doctor search, CC-79); until then only the contact method is shown. */}
           <label htmlFor="preferredContactMethod" className="block text-sm font-medium">
             Preferred contact method
           </label>
