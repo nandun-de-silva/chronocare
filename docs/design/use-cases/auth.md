@@ -12,7 +12,7 @@
 | Wireframes | `docs/design/wireframes/auth/` (Low, Mid and High fidelity, mobile and desktop) |
 | Sequence diagram | `login-sequence.png` (source `login-sequence.drawio`), section 10 |
 
-Values marked *proposed* (for example lock-out after 5 failed logins for 15 minutes) are confirmed at the requirements review (CC-16). All error messages follow CC-9 SEC-PW-04: they never reveal whether an email address is registered.
+The lock-out (5 failed logins, 15 minutes), the session limits (30 minutes idle, 8 hours in total) and the 15-character password minimum were agreed at the requirements review on 6 Nov 2026 (CC-16). Values marked *design choice* (rate limits, 72-hour setup link) are set in the CC-30 security design, not by a requirement, and can change by a change ticket. All error messages follow CC-9 SEC-PW-04: they never reveal whether an email address is registered.
 
 ---
 
@@ -119,7 +119,7 @@ Values marked *proposed* (for example lock-out after 5 failed logins for 15 minu
 **Main flow**
 
 1. User enters their email address and password and selects **Log in** (FR-LOG-01).
-2. System checks the request rate (10 per 15 minutes per IP, *proposed*, SEC-PW-06) and the request origin (CSRF).
+2. System checks the request rate (10 per 15 minutes per IP, *design choice*, CC-30 decision 10, SEC-PW-06) and the request origin (CSRF).
 3. System finds the account by email and checks the password.
 4. System resets the failed-login count, records the login time, creates a **new** session (SEC-SES-04) and writes `LOGIN_SUCCESS`.
 5. System sets the `cc_session` cookie, which holds a signed token with the session ID only, not the role (CC-30 3.2).
@@ -131,7 +131,7 @@ Values marked *proposed* (for example lock-out after 5 failed logins for 15 minu
 - **3a. The email or password is wrong, the account is deactivated, or no password has been set yet**
   1. System adds 1 to the failed-login count (if the account exists), writes `LOGIN_FAILED`, and shows "Incorrect email or password" (FR-LOG-02, FR-LOG-03, SEC-PW-04). The response takes the same time in every case.
   2. Return to step 1.
-- **3b. Fifth failed login in a row** (*proposed*)
+- **3b. Fifth failed login in a row** (agreed at CC-16)
   1. System locks password logins for that account for 15 minutes, writes `ACCOUNT_LOCKED`, emails the owner, and shows the **same** generic message (SEC-PW-05).
   2. Use case ends. The user can still reset their password (UC-05).
 - **2a. Too many login requests from the same IP address**
@@ -170,7 +170,7 @@ Values marked *proposed* (for example lock-out after 5 failed logins for 15 minu
 
 **Alternative flows**
 
-- **2a. The session has already expired** (30 minutes idle or 8 hours in total, *proposed*, SEC-SES-01)
+- **2a. The session has already expired** (30 minutes idle or 8 hours in total, agreed at CC-16, SEC-SES-01)
   1. System clears the cookie and shows the **Log in** page with "Your session has ended. Please log in again."
   2. Use case ends.
 - **Afterwards: an old copy of the cookie is used**
@@ -307,7 +307,7 @@ Values marked *proposed* (for example lock-out after 5 failed logins for 15 minu
 | Other actors | Email service |
 | Description | A user whose account was created by someone else chooses their own password through a one-time link. |
 | Trigger | The user opens the setup link sent when an administrator created their account (UC-06) or a receptionist registered them as a walk-in patient (CC-4 FR-REC-06). |
-| Preconditions | 1. The account exists with an empty (`NULL`) password. <br> 2. A setup token was issued (purpose `ACCOUNT_SETUP`, valid 72 hours, *proposed*). |
+| Preconditions | 1. The account exists with an empty (`NULL`) password. <br> 2. A setup token was issued (purpose `ACCOUNT_SETUP`, valid 72 hours, *design choice*). |
 | Postconditions | 1. The user's own password hash is stored and the token is marked used. <br> 2. The user can log in (UC-03). |
 | Includes / extends | Started by UC-06 (staff) or reception walk-in registration (CC-4). |
 | Related requirements | CC-9 SEC-ID-05, SEC-PW-01 to 03; CC-2 FR-USR-01; CC-4 FR-REC-06 |
@@ -362,7 +362,7 @@ Values marked *proposed* (for example lock-out after 5 failed logins for 15 minu
 
 - **3a. Patient selects Keep my account**
   1. System closes the dialog and nothing changes. Use case ends.
-- **5a. The patient has upcoming appointments** (*proposed*, to confirm at CC-16)
+- **5a. The patient has upcoming appointments** (*design choice*: CC-16 did not cover this case; it follows the agreed deactivation rule, AS-14)
   1. The administrator cancels them before closing the account, so the doctor and the patient are notified (CC-4 FR-NOT-03) and the slots are freed (CC-3 FR-RSC-05).
 
 ---
