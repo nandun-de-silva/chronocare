@@ -1,5 +1,5 @@
 // Per-IP rate limits for the authentication routes (CC-9 SEC-PW-06, CC-30 section 7).
-// CC-32 adds the registration limit; CC-33 adds login and the other auth routes here.
+// CC-32 added the registration limit and CC-33 the login limit. Sprint 3 adds the reset ones.
 // Store: in memory, which is enough while the API runs as one process (CC-30 decision 10).
 const { rateLimit } = require('express-rate-limit');
 const env = require('../config/env');
@@ -8,6 +8,7 @@ const { httpError } = require('../lib/http-error');
 // Values from the CC-30 rate-limit table (a design choice, decision 10).
 const LIMITS = {
   register: { windowMs: 60 * 60 * 1000, limit: 5 }, // 5 per hour per IP
+  login: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
 };
 
 // Builds a limiter. Too many requests -> 429 with our usual JSON error shape.
@@ -28,5 +29,6 @@ function createLimiter({ windowMs, limit, skipInTests = true }) {
 }
 
 const registerLimiter = createLimiter(LIMITS.register);
+const loginLimiter = createLimiter(LIMITS.login);
 
-module.exports = { LIMITS, createLimiter, registerLimiter };
+module.exports = { LIMITS, createLimiter, registerLimiter, loginLimiter };

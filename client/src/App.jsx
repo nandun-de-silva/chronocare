@@ -1,11 +1,16 @@
 // The list of pages. Every page sits inside Layout (header + footer).
 // Each feature adds its own pages here, for example:
 //   <Route path="doctors" element={<DoctorListPage />} />   (CC-79, Hiruni)
+// A page for some roles only is wrapped in RequireRole (CC-34), for example:
+//   <Route path="my-appointments" element={<RequireRole roles={['PATIENT']}><MyAppointments /></RequireRole>} />
 import { Route, Routes } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
+import RequireRole from './auth/RequireRole.jsx';
 import HomePage from './pages/HomePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -14,6 +19,15 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route
+          path="admin"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AdminPage />
+            </RequireRole>
+          }
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

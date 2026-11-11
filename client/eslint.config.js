@@ -25,6 +25,8 @@ export default [
       ...react.configs['jsx-runtime'].rules,
       ...reactHooks.configs.recommended.rules,
       'react/prop-types': 'off',
+      // No raw HTML from data: React escapes text, dangerouslySetInnerHTML would not (SEC-IN-03, CC-34).
+      'react/no-danger': 'error',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
