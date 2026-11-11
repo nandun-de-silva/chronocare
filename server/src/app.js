@@ -3,6 +3,7 @@
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 
 const env = require('./config/env');
 const routes = require('./routes');
@@ -23,6 +24,7 @@ app.use(
   }),
 );
 app.use(express.json({ limit: '100kb' })); // read JSON request bodies, refuse huge ones
+app.use(cookieParser()); // read the cc_session login cookie (CC-30 3.2)
 
 app.use('/api', checkOrigin); // CSRF check on every request that changes data (SEC-IN-05)
 app.use('/api', routes); // every API route starts with /api

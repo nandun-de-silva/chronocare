@@ -10,6 +10,8 @@ const schema = z.object({
   CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
   DATABASE_URL: z.string().min(1, 'is missing - copy server/.env.example to server/.env'),
   PASSWORD_PEPPER: z.string().min(32, 'must be at least 32 characters (see .env.example)'),
+  // Signs the cc_session cookie (CC-30 3.2). Different from the pepper.
+  JWT_SECRET: z.string().min(32, 'must be at least 32 characters (see .env.example)'),
 });
 
 const parsed = schema.safeParse(process.env);
