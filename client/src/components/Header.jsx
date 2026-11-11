@@ -30,6 +30,11 @@ export default function Header() {
           </NavLink>
           {user ? (
             <>
+              {user.role === 'ADMIN' && (
+                <NavLink to="/admin" className={linkClass}>
+                  Admin
+                </NavLink>
+              )}
               <span className="px-3 py-2 text-sm text-white">Hi, {user.fullName}</span>
               <button
                 type="button"

@@ -2,7 +2,7 @@
 // The API answers every failure with the same message, so this page never says
 // whether the email exists or the account is locked (SEC-PW-04).
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
@@ -14,6 +14,9 @@ const DASHBOARD = { PATIENT: '/', DOCTOR: '/', RECEPTIONIST: '/', ADMIN: '/' };
 export default function LoginPage() {
   const { user, refresh, logout } = useAuth();
   const navigate = useNavigate();
+  // sessionEnded: set by AuthProvider when the server ended the session (CC-74 UC-04 2a).
+  // from: the protected page the user tried to open (RequireRole), to return to it.
+  const { sessionEnded, from } = useLocation().state || {};
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -32,7 +35,17 @@ export default function LoginPage() {
       const data = await res.json();
       if (res.ok) {
         await refresh();
-        navigate(DASHBOARD[data.role] || '/');
+        // The one navigation after login. Go back to the page the user wanted, but
+        // only a page inside this app ("/..." and not "//other-site"), never /login.
+        const safeFrom =
+          typeof from === 'string' &&
+          from.startsWith('/') &&
+          !from.startsWith('//') &&
+          !from.startsWith('/login')
+            ? from
+            : null;
+        // replace: the Back button does not return to the login form.
+        navigate(safeFrom || DASHBOARD[data.role] || '/', { replace: true });
         return;
       }
       setForm((f) => ({ ...f, password: '' })); // never keep a wrong password on screen
@@ -73,6 +86,15 @@ export default function LoginPage() {
           Create an account
         </Link>
       </p>
+
+      {sessionEnded && !error && (
+        <p
+          role="status"
+          className="mt-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+        >
+          Your session has ended. Please log in again.
+        </p>
+      )}
 
       {error && (
         <p

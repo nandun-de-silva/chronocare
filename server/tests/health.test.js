@@ -37,10 +37,17 @@ describe('GET /api/health', () => {
 });
 
 describe('Unknown routes', () => {
-  it('return 404 in the standard error format', async () => {
-    const res = await request(app).get('/api/does-not-exist');
+  it('return 404 in the standard error format outside the API', async () => {
+    const res = await request(app).get('/does-not-exist');
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+  });
+
+  it('answer 401 inside the API without a login, so routes cannot be discovered (CC-34)', async () => {
+    const res = await request(app).get('/api/does-not-exist');
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('NOT_AUTHENTICATED');
   });
 });
