@@ -1,6 +1,6 @@
 // Patient registration screen (CC-32, UC-01). Wireframe: CC-74 register.png.
 // The API checks every rule; this page shows its answers next to the right field.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const EMPTY = {
   fullName: '',
@@ -44,6 +44,25 @@ export default function RegisterPage() {
   const [sending, setSending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [doneMessage, setDoneMessage] = useState('');
+  // The privacy notice the patient reads before agreeing (CC-9 PRV-01).
+  const [notice, setNotice] = useState(null);
+  const [noticeError, setNoticeError] = useState('');
+
+  async function loadNotice() {
+    setNoticeError('');
+    try {
+      const res = await fetch('/api/privacy-notice/current');
+      if (!res.ok) throw new Error('not loaded');
+      setNotice(await res.json());
+    } catch {
+      setNotice(null);
+      setNoticeError('The privacy notice cannot be loaded, so you cannot register right now.');
+    }
+  }
+
+  useEffect(() => {
+    loadNotice();
+  }, []);
 
   function update(event) {
     const { name, type, value, checked } = event.target;
@@ -57,7 +76,7 @@ export default function RegisterPage() {
     setFormError('');
 
     // Optional fields left empty are not sent at all.
-    const body = { ...form };
+    const body = { ...form, privacyNoticeVersion: notice?.version };
     if (!body.nicNumber) delete body.nicNumber;
     if (!body.passportNumber) delete body.passportNumber;
     if (!body.preferredContactMethod) delete body.preferredContactMethod;
@@ -73,6 +92,11 @@ export default function RegisterPage() {
       if (res.ok) {
         setDoneMessage(data.message);
         return;
+      }
+      if (data.error?.code === 'NOTICE_CHANGED') {
+        // A new notice came into force while the form was open: show it and ask again.
+        setForm((f) => ({ ...f, privacyConsent: false }));
+        loadNotice();
       }
       const fields = data.error?.fields || {};
       setErrors(Object.fromEntries(Object.entries(fields).map(([name, list]) => [name, list[0]])));
@@ -199,12 +223,33 @@ export default function RegisterPage() {
         </fieldset>
 
         <div>
+          <h2 id="privacy-heading" className="text-sm font-semibold">
+            Privacy notice{notice && ` (version ${notice.version})`}
+          </h2>
+          {notice ? (
+            <div
+              role="region"
+              aria-labelledby="privacy-heading"
+              tabIndex={0}
+              className="mt-1 max-h-40 overflow-y-auto whitespace-pre-line rounded border border-slate-300 bg-slate-50 p-3 text-sm text-slate-700"
+            >
+              {notice.content}
+            </div>
+          ) : (
+            <p className={`mt-1 text-sm ${noticeError ? 'text-red-700' : 'text-slate-500'}`}>
+              {noticeError || 'Loading the privacy notice…'}
+            </p>
+          )}
+        </div>
+
+        <div>
           <label className="flex items-start gap-2 text-sm">
             <input
               type="checkbox"
               name="privacyConsent"
               checked={form.privacyConsent}
               onChange={update}
+              disabled={!notice}
               className="mt-1"
               aria-describedby="privacyConsent-note"
             />
@@ -222,7 +267,7 @@ export default function RegisterPage() {
 
         <button
           type="submit"
-          disabled={sending}
+          disabled={sending || !notice}
           className="w-full rounded bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
         >
           {sending ? 'Creating account…' : 'Create account'}

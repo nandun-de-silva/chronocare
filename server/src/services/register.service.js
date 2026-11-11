@@ -3,6 +3,7 @@ const prisma = require('../lib/prisma');
 const { hashPassword } = require('../lib/password');
 const { passwordProblem } = require('../lib/password-rules');
 const { httpError } = require('../lib/http-error');
+const { getCurrentNotice } = require('./privacy.service');
 
 // Success and duplicates get exactly the same answer (CC-30 4.2 step 5, SEC-PW-04).
 // It must not say an email was sent: sending email comes with the Sprint 3 email
@@ -19,6 +20,20 @@ async function registerPatient(input, { ip } = {}) {
   const problem = passwordProblem(input.password, input);
   if (problem) {
     throw httpError(400, 'VALIDATION_ERROR', problem, { password: [problem] });
+  }
+
+  // Consent only counts for the notice the patient actually read (PRV-01). Checked
+  // before the duplicate checks, so the answer never depends on whether the email exists.
+  const notice = await getCurrentNotice();
+  if (!notice) {
+    throw new Error('No privacy notice in the database. Run the seed script.');
+  }
+  if (notice.version !== input.privacyNoticeVersion) {
+    throw httpError(
+      409,
+      'NOTICE_CHANGED',
+      'The privacy notice has changed. Please read the new version and agree again.',
+    );
   }
 
   // Hash before the duplicate checks, so a duplicate takes as long as a new account.
@@ -61,12 +76,8 @@ async function registerPatient(input, { ip } = {}) {
     // One transaction: either everything is saved, or nothing is.
     await prisma.$transaction(async (tx) => {
       const role = await tx.role.findUnique({ where: { code: 'PATIENT' } });
-      const notice = await tx.privacyNotice.findFirst({
-        where: { effectiveAt: { lte: new Date() } },
-        orderBy: { effectiveAt: 'desc' },
-      });
-      if (!role || !notice) {
-        throw new Error('Patient role or privacy notice missing. Run the seed script.');
+      if (!role) {
+        throw new Error('Patient role missing. Run the seed script.');
       }
 
       const user = await tx.user.create({

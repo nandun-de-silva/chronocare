@@ -6,6 +6,7 @@ const valid = {
   mobileNumber: '077 123-4567',
   nicNumber: '199012345678',
   password: 'blue tea at four o clock',
+  privacyNoticeVersion: 'TEST-1.0',
   privacyConsent: true,
 };
 

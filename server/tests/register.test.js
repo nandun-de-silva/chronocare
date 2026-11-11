@@ -5,13 +5,13 @@ const request = require('supertest');
 jest.mock('../src/lib/prisma', () => {
   const tx = {
     role: { findUnique: jest.fn() },
-    privacyNotice: { findFirst: jest.fn() },
     user: { create: jest.fn() },
     auditLog: { create: jest.fn() },
   };
   return {
     user: { findUnique: jest.fn() },
     patient: { findUnique: jest.fn() },
+    privacyNotice: { findFirst: jest.fn() },
     auditLog: { create: jest.fn() },
     $transaction: jest.fn((work) => work(tx)),
     tx,
@@ -33,6 +33,7 @@ const form = {
   mobileNumber: '077 123 4567',
   nicNumber: '199012345678',
   password: 'blue tea at four o clock',
+  privacyNoticeVersion: 'TEST-1.0',
   privacyConsent: true,
 };
 
@@ -44,7 +45,12 @@ beforeEach(() => {
   prisma.user.findUnique.mockResolvedValue(null);
   prisma.patient.findUnique.mockResolvedValue(null);
   prisma.tx.role.findUnique.mockResolvedValue({ id: 4, code: 'PATIENT' });
-  prisma.tx.privacyNotice.findFirst.mockResolvedValue({ id: 1 });
+  prisma.privacyNotice.findFirst.mockResolvedValue({
+    id: 1,
+    version: 'TEST-1.0',
+    content: 'Fictional notice for tests.',
+    effectiveAt: new Date('2026-01-01'),
+  });
   prisma.tx.user.create.mockResolvedValue({ id: 10 });
 });
 
@@ -110,6 +116,20 @@ describe('POST /api/auth/register', () => {
     expect(prisma.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: 'REGISTRATION_DUPLICATE_ID', recordId: '8' }),
     });
+  });
+
+  it('refuses consent to an old notice version and creates nothing (PRV-01)', async () => {
+    const res = await register({ ...form, privacyNoticeVersion: 'TEST-0.9' });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('NOTICE_CHANGED');
+    expect(prisma.user.findUnique).not.toHaveBeenCalled(); // answer does not depend on the email
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('refuses a registration that does not say which notice was read', async () => {
+    const { status } = await register({ ...form, privacyNoticeVersion: undefined });
+    expect(status).toBe(400);
   });
 
   it('gives the same answer when two registrations arrive at the same moment', async () => {

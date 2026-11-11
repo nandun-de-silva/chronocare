@@ -41,6 +41,11 @@ const registerSchema = z
     preferredClinicId: z.number().int().positive().optional(),
     preferredConsultationTypeId: z.number().int().positive().optional(),
     preferredContactMethod: z.enum(['EMAIL', 'SMS', 'PHONE']).optional(),
+    // The version the patient was shown; the server checks it is still the current one.
+    privacyNoticeVersion: z
+      .string({ required_error: 'Read the privacy notice before you register' })
+      .min(1)
+      .max(30),
     privacyConsent: z.literal(true, {
       errorMap: () => ({ message: 'You must agree to the privacy notice to register' }),
     }),
