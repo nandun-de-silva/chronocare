@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
+// About 11,000 breached passwords of 15 to 64 characters (sources in the file header).
 // Loaded once when the server starts; checked in memory, no outside service.
 const COMMON = new Set(
   fs

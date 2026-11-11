@@ -11,6 +11,22 @@ describe('passwordProblem', () => {
     expect(passwordProblem('PasswordPassword', user)).toMatch(/too common/);
   });
 
+  it('rejects passwords from the NCSC breached-password list', () => {
+    expect(passwordProblem('1q2w3e4r5t6y7u8i9o0p', user)).toMatch(/too common/);
+    expect(passwordProblem('123456789987654321', user)).toMatch(/too common/);
+  });
+
+  it('loads the full list, not only a starter list (SEC-PW-02)', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const lines = fs
+      .readFileSync(path.join(__dirname, '../src/security/common-passwords.txt'), 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line && !line.startsWith('#'));
+    expect(lines.length).toBeGreaterThan(10000);
+    expect(lines.every((line) => line.length >= 15 && line.length <= 64)).toBe(true);
+  });
+
   it('rejects a password that contains the email name', () => {
     expect(passwordProblem('my kasun.silva password', user)).toMatch(/email/);
   });
