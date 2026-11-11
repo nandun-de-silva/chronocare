@@ -7,6 +7,7 @@ const EMPTY = {
   email: '',
   mobileNumber: '',
   nicNumber: '',
+  passportNumber: '',
   password: '',
   preferredContactMethod: '',
   privacyConsent: false,
@@ -58,6 +59,7 @@ export default function RegisterPage() {
     // Optional fields left empty are not sent at all.
     const body = { ...form };
     if (!body.nicNumber) delete body.nicNumber;
+    if (!body.passportNumber) delete body.passportNumber;
     if (!body.preferredContactMethod) delete body.preferredContactMethod;
 
     try {
@@ -143,11 +145,20 @@ export default function RegisterPage() {
         />
         <Field
           id="nicNumber"
-          label="NIC number (optional)"
+          label="NIC number"
           placeholder="e.g. 199012345678"
           value={form.nicNumber}
           onChange={update}
           error={errors.nicNumber}
+          hint="Enter your NIC, or your passport number if you do not have an NIC. One of them is needed."
+        />
+        <Field
+          id="passportNumber"
+          label="Passport number (if you do not have an NIC)"
+          placeholder="e.g. N1234567"
+          value={form.passportNumber}
+          onChange={update}
+          error={errors.passportNumber}
         />
         <Field
           id="password"

@@ -89,6 +89,22 @@ describe('POST /api/auth/register', () => {
     });
   });
 
+  it('gives the same answer for a duplicate passport and audits it', async () => {
+    // Only the passport lookup finds a patient, so this proves the passport check on its own.
+    prisma.patient.findUnique.mockImplementation(({ where }) =>
+      Promise.resolve(where.passportNumber ? { id: 8 } : null),
+    );
+
+    const res = await register({ ...form, passportNumber: 'N1234567' });
+
+    expect(res.status).toBe(202);
+    expect(res.body).toEqual(SAME_RESPONSE);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: 'REGISTRATION_DUPLICATE_ID', recordId: '8' }),
+    });
+  });
+
   it('gives the same answer when two registrations arrive at the same moment', async () => {
     prisma.tx.user.create.mockRejectedValue(Object.assign(new Error('unique'), { code: 'P2002' }));
 

@@ -5,6 +5,9 @@ const { z } = require('zod');
 // Remove spaces and dashes people type, e.g. "077 123-4567".
 const digitsOnly = (v) => (typeof v === 'string' ? v.replace(/[\s-]/g, '') : v);
 
+// Passport numbers: remove spaces and use capitals, e.g. "n 1234567" -> "N1234567".
+const cleanId = (v) => (typeof v === 'string' ? v.replace(/\s/g, '').toUpperCase() : v);
+
 const registerSchema = z
   .object({
     fullName: z.string().trim().min(2, 'Enter your full name').max(150),
@@ -13,13 +16,22 @@ const registerSchema = z
       digitsOnly,
       z.string().regex(/^(?:\+94|0)7\d{8}$/, 'Enter a Sri Lankan mobile number like 0771234567'),
     ),
-    // Only collected if the team agrees AS-02; optional until then.
+    // AS-02 (agreed at CC-16): NIC for citizens, passport for non-citizens.
+    // At least one of the two is required (the refine rule at the end).
     nicNumber: z.preprocess(
       digitsOnly,
       z
         .string()
         .regex(/^(\d{9}[VvXx]|\d{12})$/, 'Enter an NIC like 199012345678 or 901234567V')
         .transform((v) => v.toUpperCase()) // store 901234567v as 901234567V
+        .optional(),
+    ),
+    // Formats differ by country, so only letters and digits, 6 to 20 characters.
+    passportNumber: z.preprocess(
+      cleanId,
+      z
+        .string()
+        .regex(/^[A-Z0-9]{6,20}$/, 'Enter a passport number using letters and numbers only')
         .optional(),
     ),
     password: z
@@ -33,6 +45,10 @@ const registerSchema = z
       errorMap: () => ({ message: 'You must agree to the privacy notice to register' }),
     }),
   })
-  .strict(); // any extra field (for example "role") is refused, FR-REG-06
+  .strict() // any extra field (for example "role") is refused, FR-REG-06
+  .refine((d) => d.nicNumber || d.passportNumber, {
+    message: 'Enter your NIC number, or your passport number if you do not have an NIC',
+    path: ['nicNumber'], // the error is shown under the NIC box
+  });
 
 module.exports = { registerSchema };

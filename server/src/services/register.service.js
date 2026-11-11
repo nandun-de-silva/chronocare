@@ -18,25 +18,33 @@ async function registerPatient(input, { ip } = {}) {
   // Hash before the duplicate checks, so a duplicate takes as long as a new account.
   const passwordHash = await hashPassword(input.password);
 
-  const [emailTaken, nicTaken] = await Promise.all([
+  const [emailTaken, nicTaken, passportTaken] = await Promise.all([
     prisma.user.findUnique({ where: { email: input.email }, select: { id: true } }),
     input.nicNumber
       ? prisma.patient.findUnique({ where: { nicNumber: input.nicNumber }, select: { id: true } })
       : null,
+    input.passportNumber
+      ? prisma.patient.findUnique({
+          where: { passportNumber: input.passportNumber },
+          select: { id: true },
+        })
+      : null,
   ]);
+  // NIC or passport already used by another patient (FR-DUP-02).
+  const idTaken = nicTaken || passportTaken;
 
   if (emailTaken) {
     // Sprint 3: send the neutral notice to the owner of that account.
     return SAME_RESPONSE;
   }
 
-  if (nicTaken) {
+  if (idTaken) {
     // Sprint 3: email the entered address "contact the clinic". The other owner is not told.
     await prisma.auditLog.create({
       data: {
         action: 'REGISTRATION_DUPLICATE_ID',
         recordType: 'Patient',
-        recordId: String(nicTaken.id),
+        recordId: String(idTaken.id),
         ipAddress: ip,
       },
     });
@@ -65,6 +73,7 @@ async function registerPatient(input, { ip } = {}) {
             create: {
               mobileNumber: input.mobileNumber,
               nicNumber: input.nicNumber,
+              passportNumber: input.passportNumber,
               preferredClinicId: input.preferredClinicId,
               preferredConsultationTypeId: input.preferredConsultationTypeId,
               preferredContactMethod: input.preferredContactMethod,
