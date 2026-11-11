@@ -343,7 +343,7 @@ The lock-out (5 failed logins, 15 minutes), the session limits (30 minutes idle,
 | Description | A patient withdraws consent by asking for their account to be closed; an administrator then erases or anonymises their personal data. |
 | Trigger | The patient selects **Request account closure** on their profile. |
 | Preconditions | 1. The patient is logged in and viewing their own profile (FR-RBAC-06). |
-| Postconditions | 1. The request is recorded and the patient is told it was sent. <br> 2. After the administrator closes the account: personal fields are erased or replaced, free-text fields cleared, sessions revoked, `isActive = false`; appointment records the clinic must keep are kept, pseudonymised, for the agreed retention period (*proposed* 7 years) and then anonymised (CC-30 section 6). |
+| Postconditions | 1. The request is recorded and the patient is told it was sent. <br> 2. After the administrator closes the account: personal fields are erased or replaced, free-text fields cleared, sessions revoked, `isActive = false`; appointment records the clinic must keep are kept, pseudonymised, for the retention period (7 years, a team decision agreed at CC-16) and then anonymised (CC-30 section 6). |
 | Includes / extends | None. |
 | Related requirements | CC-9 PRV-03, PRV-04; CC-10 NFR-DATA-02; CC-2 FR-RBAC-06 |
 | Related wireframes | `close-account.png` |
