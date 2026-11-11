@@ -31,12 +31,17 @@ async function requireAuth(req, res, next) {
 function requireRole(...roles) {
   return async (req, res, next) => {
     if (req.user && roles.includes(req.user.role)) return next();
-    await audit.record('ACCESS_DENIED', {
-      userId: req.user?.userId ?? null,
-      recordType: 'Route',
-      recordId: `${req.method} ${req.originalUrl.split('?')[0]}`.slice(0, 100),
-      ip: req.ip,
-    });
+    try {
+      await audit.record('ACCESS_DENIED', {
+        userId: req.user?.userId ?? null,
+        recordType: 'Route',
+        recordId: `${req.method} ${req.originalUrl.split('?')[0]}`.slice(0, 100),
+        ip: req.ip,
+      });
+    } catch {
+      // The audit is best-effort (lib/audit.js). If it fails, the request must still
+      // be refused with 403, never turned into a 500 or let through.
+    }
     return next(httpError(403, 'ACCESS_DENIED', 'Access denied.'));
   };
 }

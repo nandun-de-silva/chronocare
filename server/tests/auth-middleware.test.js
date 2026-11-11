@@ -11,6 +11,7 @@ jest.mock('../src/lib/prisma', () => ({
 
 const app = require('../src/app');
 const prisma = require('../src/lib/prisma');
+const audit = require('../src/lib/audit');
 const { requireAuth } = require('../src/middleware/auth');
 const errorHandler = require('../src/middleware/errorHandler');
 const { hashToken } = require('../src/lib/session');
@@ -128,6 +129,18 @@ describe('requireRole', () => {
       });
     },
   );
+
+  it('still refuses with 403 when the audit write fails', async () => {
+    prisma.userSession.findUnique.mockResolvedValue(sessionFor('PATIENT'));
+    const spy = jest.spyOn(audit, 'record').mockRejectedValueOnce(new Error('database down'));
+
+    const res = await status();
+
+    expect(spy).toHaveBeenCalledWith('ACCESS_DENIED', expect.any(Object));
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ACCESS_DENIED');
+    spy.mockRestore();
+  });
 
   it('reads the role from the database on every request, not from the cookie', async () => {
     // Same cookie twice; an administrator changes the role in between (SEC-AC-04).
