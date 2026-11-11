@@ -1,0 +1,45 @@
+// Administrator page (CC-34): the first page only an Administrator can open.
+// The admin dashboard (users, reports, audit log) is built here in later sprints.
+// It shows GET /api/admin/system-status, which the API also limits to ADMIN.
+import { useEffect, useState } from 'react';
+
+import { apiFetch } from '../api/client';
+
+export default function AdminPage() {
+  const [status, setStatus] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    apiFetch('/admin/system-status')
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then(setStatus)
+      .catch(() => setError('The system status could not be loaded.'));
+  }, []);
+
+  return (
+    <section className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold">Administration</h1>
+        <p className="mt-2 text-slate-600">
+          Only administrators can open this page. User management, reports and the audit log are
+          added here in later sprints.
+        </p>
+      </div>
+
+      <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm" aria-live="polite">
+        <h2 className="font-semibold">System status</h2>
+        {error && <p className="mt-1 text-red-700">{error}</p>}
+        {!error && !status && <p className="mt-1 text-slate-500">Loading…</p>}
+        {status && (
+          <ul className="mt-1 space-y-1">
+            <li>
+              Audit-log write failures since the API started: {status.auditFailures}
+              {status.auditFailures > 0 && ' (check the server log for AUDIT_WRITE_FAILED)'}
+            </li>
+            <li>API running for: {Math.round(status.uptimeSeconds / 60)} minutes</li>
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}

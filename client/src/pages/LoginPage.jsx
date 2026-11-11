@@ -14,8 +14,9 @@ const DASHBOARD = { PATIENT: '/', DOCTOR: '/', RECEPTIONIST: '/', ADMIN: '/' };
 export default function LoginPage() {
   const { user, refresh, logout } = useAuth();
   const navigate = useNavigate();
-  // Set by AuthProvider when the server ended the session (CC-74 UC-04 2a).
-  const sessionEnded = useLocation().state?.sessionEnded;
+  // sessionEnded: set by AuthProvider when the server ended the session (CC-74 UC-04 2a).
+  // from: the protected page the user tried to open (RequireRole), to return to it.
+  const { sessionEnded, from } = useLocation().state || {};
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -34,7 +35,7 @@ export default function LoginPage() {
       const data = await res.json();
       if (res.ok) {
         await refresh();
-        navigate(DASHBOARD[data.role] || '/');
+        navigate(from || DASHBOARD[data.role] || '/');
         return;
       }
       setForm((f) => ({ ...f, password: '' })); // never keep a wrong password on screen
