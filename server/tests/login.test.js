@@ -339,9 +339,9 @@ describe('POST /api/auth/logout', () => {
     });
   });
 
-  it('is harmless without a session', async () => {
+  it('answers 401 without a session and changes nothing (protected route, CC-34)', async () => {
     const res = await api('post', '/api/auth/logout');
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(401);
     expect(prisma.userSession.updateMany).not.toHaveBeenCalled();
   });
 

@@ -6,7 +6,8 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 
 const env = require('./config/env');
-const routes = require('./routes');
+const { publicRouter, protectedRouter } = require('./routes');
+const { requireAuth } = require('./middleware/auth');
 const checkOrigin = require('./middleware/checkOrigin');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -27,7 +28,10 @@ app.use(express.json({ limit: '100kb' })); // read JSON request bodies, refuse h
 app.use(cookieParser()); // read the cc_session login cookie (CC-30 3.2)
 
 app.use('/api', checkOrigin); // CSRF check on every request that changes data (SEC-IN-05)
-app.use('/api', routes); // every API route starts with /api
+app.use('/api', publicRouter); // the few routes anyone may call (CC-30 5.2)
+// Everything else needs a valid session (SEC-AC-01). An unknown /api address also
+// answers 401 without a login, so the API does not reveal which routes exist.
+app.use('/api', requireAuth, protectedRouter);
 
 app.use(notFound); // no route matched: 404
 app.use(errorHandler); // something threw an error: safe 500

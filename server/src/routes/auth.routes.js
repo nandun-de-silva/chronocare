@@ -1,3 +1,5 @@
+// Public authentication routes (no login needed). The routes for a logged-in user
+// (me, logout) are in session.routes.js, on the protected router (CC-34).
 const { Router } = require('express');
 const validate = require('../middleware/validate');
 const { registerLimiter, loginLimiter } = require('../middleware/rateLimit');
@@ -15,10 +17,5 @@ router.post('/register', registerLimiter, validate(registerSchema), authControll
 
 // POST /api/auth/login - public, at most 10 per 15 minutes per IP (SEC-PW-06).
 router.post('/login', loginLimiter, validate(loginSchema), authController.login);
-
-// POST /api/auth/logout and GET /api/auth/me read the cc_session cookie themselves.
-// CC-34 adds requireAuth for the other protected routes.
-router.post('/logout', authController.logout);
-router.get('/me', authController.me);
 
 module.exports = router;

@@ -131,8 +131,8 @@ async function queueLockEmail(userId, now) {
   });
 }
 
+// session = { sessionId, user } from requireAuth, so it always exists here (CC-34).
 async function logout(session, { ip } = {}) {
-  if (!session) return; // no valid session: nothing to end, the cookie is still cleared
   await revokeSession(session.sessionId);
   await audit.record('LOGOUT', {
     userId: session.user.userId,
