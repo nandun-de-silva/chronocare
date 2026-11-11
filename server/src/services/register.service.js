@@ -5,8 +5,14 @@ const { passwordProblem } = require('../lib/password-rules');
 const { httpError } = require('../lib/http-error');
 
 // Success and duplicates get exactly the same answer (CC-30 4.2 step 5, SEC-PW-04).
+// It must not say an email was sent: sending email comes with the Sprint 3 email
+// verification ticket, which changes this text to "we have sent you a link".
+// Until a patient verifies, User.emailVerifiedAt stays empty and booking is refused
+// (SEC-ID-01, CC-30 4.3).
 const SAME_RESPONSE = {
-  message: 'If this email can be used, we have sent you a link. Check your inbox.',
+  message:
+    'Thank you. If these details can be used, your account has been created. ' +
+    'Before you can book, you will need to verify your email address.',
 };
 
 async function registerPatient(input, { ip } = {}) {

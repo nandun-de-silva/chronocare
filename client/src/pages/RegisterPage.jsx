@@ -91,7 +91,7 @@ export default function RegisterPage() {
         className="mx-auto max-w-md space-y-3 rounded-lg bg-white p-6 shadow"
         aria-live="polite"
       >
-        <h1 className="text-2xl font-bold">Check your email</h1>
+        <h1 className="text-2xl font-bold">Registration received</h1>
         <p className="text-slate-600">{doneMessage}</p>
       </section>
     );

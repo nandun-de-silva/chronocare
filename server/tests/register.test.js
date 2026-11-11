@@ -22,7 +22,9 @@ const app = require('../src/app');
 const prisma = require('../src/lib/prisma');
 
 const SAME_RESPONSE = {
-  message: 'If this email can be used, we have sent you a link. Check your inbox.',
+  message:
+    'Thank you. If these details can be used, your account has been created. ' +
+    'Before you can book, you will need to verify your email address.',
 };
 
 const form = {
@@ -47,6 +49,11 @@ beforeEach(() => {
 });
 
 describe('POST /api/auth/register', () => {
+  it('does not claim that an email was sent (no email is sent until Sprint 3)', async () => {
+    const res = await register(form);
+    expect(res.body.message).not.toMatch(/sent|inbox/i);
+  });
+
   it('creates a patient with a hashed password, consent and an audit entry', async () => {
     const res = await register(form);
 
