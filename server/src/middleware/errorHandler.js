@@ -19,6 +19,11 @@ function errorHandler(err, req, res, next) {
         : err.message,
   };
 
+  // Preserve validation field details from develop.
+  if (status < 500 && err.fields) {
+    error.fields = err.fields;
+  }
+
   // Only expose affected appointment details for this recognised conflict.
   if (
     status < 500 &&
