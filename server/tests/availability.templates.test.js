@@ -1,4 +1,3 @@
-
 'use strict';
 
 jest.mock('../src/lib/prisma', () => ({
@@ -83,9 +82,7 @@ describe('Recurring availability templates', () => {
 
   describe('createScheduleTemplate', () => {
     it('creates a weekly template and generates sessions for matching dates', async () => {
-      const result = await availabilityService.createScheduleTemplate(
-        validTemplateInput
-      );
+      const result = await availabilityService.createScheduleTemplate(validTemplateInput);
 
       expect(tx.scheduleTemplate.create).toHaveBeenCalledWith({
         data: {
@@ -119,13 +116,9 @@ describe('Recurring availability templates', () => {
         isActive: true,
       });
 
-      expect(createdSessionCalls[1][0].data.startsAt).toEqual(
-        new Date('2026-11-18T03:30:00.000Z')
-      );
+      expect(createdSessionCalls[1][0].data.startsAt).toEqual(new Date('2026-11-18T03:30:00.000Z'));
 
-      expect(createdSessionCalls[2][0].data.startsAt).toEqual(
-        new Date('2026-11-25T03:30:00.000Z')
-      );
+      expect(createdSessionCalls[2][0].data.startsAt).toEqual(new Date('2026-11-25T03:30:00.000Z'));
 
       expect(tx.timeSlot.createMany.mock.calls[0][0].data).toHaveLength(2);
 
@@ -139,7 +132,7 @@ describe('Recurring availability templates', () => {
         availabilityService.createScheduleTemplate({
           ...validTemplateInput,
           weekday: 7,
-        })
+        }),
       ).rejects.toMatchObject({
         name: 'AvailabilityServiceError',
         status: 400,
@@ -154,7 +147,7 @@ describe('Recurring availability templates', () => {
           ...validTemplateInput,
           validFrom: '2026-11-25',
           validUntil: '2026-11-11',
-        })
+        }),
       ).rejects.toMatchObject({
         name: 'AvailabilityServiceError',
         status: 400,
@@ -169,7 +162,7 @@ describe('Recurring availability templates', () => {
           ...validTemplateInput,
           validFrom: '2026-11-12',
           validUntil: '2026-11-13',
-        })
+        }),
       ).rejects.toMatchObject({
         name: 'AvailabilityServiceError',
         status: 400,
@@ -179,17 +172,15 @@ describe('Recurring availability templates', () => {
     });
 
     it('rejects a recurring schedule if one generated date overlaps an existing session', async () => {
-      tx.session.findFirst
-        .mockResolvedValueOnce(null)
-        .mockResolvedValueOnce({
-          id: 999,
-          clinicId: 20,
-          startsAt: new Date('2026-11-18T03:45:00.000Z'),
-          endsAt: new Date('2026-11-18T04:15:00.000Z'),
-        });
+      tx.session.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({
+        id: 999,
+        clinicId: 20,
+        startsAt: new Date('2026-11-18T03:45:00.000Z'),
+        endsAt: new Date('2026-11-18T04:15:00.000Z'),
+      });
 
       await expect(
-        availabilityService.createScheduleTemplate(validTemplateInput)
+        availabilityService.createScheduleTemplate(validTemplateInput),
       ).rejects.toMatchObject({
         status: 409,
         code: 'SESSION_OVERLAP',
@@ -210,7 +201,7 @@ describe('Recurring availability templates', () => {
           ...validTemplateInput,
           startsAt: '07:00',
           endsAt: '08:00',
-        })
+        }),
       ).rejects.toMatchObject({
         status: 400,
         code: 'INVALID_RECURRING_SESSION',
@@ -224,7 +215,7 @@ describe('Recurring availability templates', () => {
       tx.doctorClinic.findUnique.mockResolvedValue(null);
 
       await expect(
-        availabilityService.createScheduleTemplate(validTemplateInput)
+        availabilityService.createScheduleTemplate(validTemplateInput),
       ).rejects.toMatchObject({
         status: 403,
         code: 'DOCTOR_CLINIC_ASSIGNMENT_REQUIRED',
@@ -257,10 +248,7 @@ describe('Recurring availability templates', () => {
           doctorId: 1,
           isActive: true,
         },
-        orderBy: [
-          { weekday: 'asc' },
-          { startsAt: 'asc' },
-        ],
+        orderBy: [{ weekday: 'asc' }, { startsAt: 'asc' }],
         include: {
           sessions: {
             orderBy: {
@@ -294,7 +282,7 @@ describe('Recurring availability templates', () => {
             doctorId: 1,
             clinicId: 10,
           },
-        })
+        }),
       );
     });
 
@@ -302,7 +290,7 @@ describe('Recurring availability templates', () => {
       await expect(
         availabilityService.listScheduleTemplates({
           doctorId: 0,
-        })
+        }),
       ).rejects.toMatchObject({
         status: 400,
       });

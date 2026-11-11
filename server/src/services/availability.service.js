@@ -1,13 +1,8 @@
-
 'use strict';
 
 const prisma = require('../lib/prisma');
 
-const {
-  parseDateOnly,
-  parseColomboDateTime,
-  getColomboWeekday,
-} = require('../utils/colombo-time');
+const { parseDateOnly, parseColomboDateTime, getColomboWeekday } = require('../utils/colombo-time');
 
 const {
   validateSessionRules,
@@ -31,9 +26,7 @@ class AvailabilityServiceError extends Error {
 
 function validatePositiveId(value, fieldName) {
   if (!Number.isInteger(value) || value <= 0) {
-    throw new AvailabilityServiceError(
-      `${fieldName} must be a positive integer.`
-    );
+    throw new AvailabilityServiceError(`${fieldName} must be a positive integer.`);
   }
 }
 
@@ -46,9 +39,7 @@ function validateDateRange(from, to) {
   }
 
   if (from > to) {
-    throw new AvailabilityServiceError(
-      'The start date must not be after the end date.'
-    );
+    throw new AvailabilityServiceError('The start date must not be after the end date.');
   }
 }
 
@@ -66,7 +57,7 @@ function buildSessionDates(date, startTime, endTime) {
 function validateWeekday(weekday) {
   if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) {
     throw new AvailabilityServiceError(
-      'Weekday must be an integer from 0 (Sunday) to 6 (Saturday).'
+      'Weekday must be an integer from 0 (Sunday) to 6 (Saturday).',
     );
   }
 }
@@ -84,7 +75,7 @@ async function validateDoctorAndClinic(tx, doctorId, clinicId) {
     throw new AvailabilityServiceError(
       'The doctor does not exist or is inactive.',
       404,
-      'DOCTOR_NOT_AVAILABLE'
+      'DOCTOR_NOT_AVAILABLE',
     );
   }
 
@@ -100,7 +91,7 @@ async function validateDoctorAndClinic(tx, doctorId, clinicId) {
     throw new AvailabilityServiceError(
       'The clinic does not exist or is inactive.',
       404,
-      'CLINIC_NOT_AVAILABLE'
+      'CLINIC_NOT_AVAILABLE',
     );
   }
 
@@ -118,7 +109,7 @@ async function validateDoctorAndClinic(tx, doctorId, clinicId) {
     throw new AvailabilityServiceError(
       'The doctor is not assigned to this clinic.',
       403,
-      'DOCTOR_CLINIC_ASSIGNMENT_REQUIRED'
+      'DOCTOR_CLINIC_ASSIGNMENT_REQUIRED',
     );
   }
 }
@@ -139,10 +130,7 @@ async function validateNoSessionOverlap(tx, session) {
     },
   });
 
-  if (
-    overlappingSession &&
-    intervalsOverlap(session, overlappingSession)
-  ) {
+  if (overlappingSession && intervalsOverlap(session, overlappingSession)) {
     throw new AvailabilityServiceError(
       'The doctor already has an overlapping session.',
       409,
@@ -150,26 +138,17 @@ async function validateNoSessionOverlap(tx, session) {
       {
         conflictingSessionId: overlappingSession.id,
         conflictingClinicId: overlappingSession.clinicId,
-      }
+      },
     );
   }
 }
 
-async function createSession({
-  doctorId,
-  clinicId,
-  date,
-  startsAt,
-  endsAt,
-  slotLength,
-}) {
+async function createSession({ doctorId, clinicId, date, startsAt, endsAt, slotLength }) {
   validatePositiveId(doctorId, 'Doctor ID');
   validatePositiveId(clinicId, 'Clinic ID');
 
   if (typeof date !== 'string') {
-    throw new AvailabilityServiceError(
-      'Session date must use YYYY-MM-DD format.'
-    );
+    throw new AvailabilityServiceError('Session date must use YYYY-MM-DD format.');
   }
 
   const sessionDates = buildSessionDates(date, startsAt, endsAt);
@@ -195,17 +174,14 @@ async function createSession({
       },
     });
 
-    const validationErrors = validateSessionRules(
-      session,
-      openingHour
-    );
+    const validationErrors = validateSessionRules(session, openingHour);
 
     if (validationErrors.length > 0) {
       throw new AvailabilityServiceError(
         'The session does not satisfy the scheduling rules.',
         400,
         'INVALID_SESSION',
-        validationErrors
+        validationErrors,
       );
     }
 
@@ -250,12 +226,7 @@ async function createSession({
   });
 }
 
-async function listDoctorSessions({
-  doctorId,
-  from,
-  to,
-  clinicId,
-}) {
+async function listDoctorSessions({ doctorId, from, to, clinicId }) {
   validatePositiveId(doctorId, 'Doctor ID');
 
   if (clinicId !== undefined) {
@@ -266,10 +237,7 @@ async function listDoctorSessions({
 
   const startOfRange = parseColomboDateTime(from, '00:00');
 
-  const dayAfterEnd = new Date(
-    parseColomboDateTime(to, '00:00').getTime() +
-    24 * 60 * 60 * 1000
-  );
+  const dayAfterEnd = new Date(parseColomboDateTime(to, '00:00').getTime() + 24 * 60 * 60 * 1000);
 
   const where = {
     doctorId,
@@ -322,19 +290,13 @@ async function createScheduleTemplate({
   let matchingDates;
 
   try {
-    matchingDates = getDatesForWeekday(
-      validFrom,
-      validUntil,
-      weekday
-    );
+    matchingDates = getDatesForWeekday(validFrom, validUntil, weekday);
   } catch (error) {
     throw new AvailabilityServiceError(error.message);
   }
 
   if (matchingDates.length === 0) {
-    throw new AvailabilityServiceError(
-      'The selected date range contains no matching weekday.'
-    );
+    throw new AvailabilityServiceError('The selected date range contains no matching weekday.');
   }
 
   let templateStart;
@@ -362,11 +324,7 @@ async function createScheduleTemplate({
     const sessionsToCreate = [];
 
     for (const date of matchingDates) {
-      const sessionDates = buildSessionDates(
-        date,
-        startsAt,
-        endsAt
-      );
+      const sessionDates = buildSessionDates(date, startsAt, endsAt);
 
       const session = {
         doctorId,
@@ -375,10 +333,7 @@ async function createScheduleTemplate({
         slotLength,
       };
 
-      const validationErrors = validateSessionRules(
-        session,
-        openingHour
-      );
+      const validationErrors = validateSessionRules(session, openingHour);
 
       if (validationErrors.length > 0) {
         throw new AvailabilityServiceError(
@@ -388,7 +343,7 @@ async function createScheduleTemplate({
           {
             date,
             errors: validationErrors,
-          }
+          },
         );
       }
 
@@ -452,11 +407,7 @@ async function createScheduleTemplate({
   });
 }
 
-async function listScheduleTemplates({
-  doctorId,
-  clinicId,
-  includeInactive = false,
-}) {
+async function listScheduleTemplates({ doctorId, clinicId, includeInactive = false }) {
   validatePositiveId(doctorId, 'Doctor ID');
 
   if (clinicId !== undefined) {
@@ -477,10 +428,7 @@ async function listScheduleTemplates({
 
   return prisma.scheduleTemplate.findMany({
     where,
-    orderBy: [
-      { weekday: 'asc' },
-      { startsAt: 'asc' },
-    ],
+    orderBy: [{ weekday: 'asc' }, { startsAt: 'asc' }],
     include: {
       sessions: {
         orderBy: {
@@ -506,14 +454,7 @@ async function listScheduleTemplates({
  * If any affected slot has an active allocation, the entire operation
  * is rejected before a block or slot update is written.
  */
-async function createAvailabilityBlock({
-  doctorId,
-  clinicId,
-  date,
-  startsAt,
-  endsAt,
-  reason,
-}) {
+async function createAvailabilityBlock({ doctorId, clinicId, date, startsAt, endsAt, reason }) {
   validatePositiveId(doctorId, 'Doctor ID');
 
   if (clinicId !== undefined && clinicId !== null) {
@@ -521,17 +462,13 @@ async function createAvailabilityBlock({
   }
 
   if (typeof date !== 'string') {
-    throw new AvailabilityServiceError(
-      'Block date must use YYYY-MM-DD format.'
-    );
+    throw new AvailabilityServiceError('Block date must use YYYY-MM-DD format.');
   }
 
   const blockDates = buildSessionDates(date, startsAt, endsAt);
 
   if (blockDates.endsAt <= blockDates.startsAt) {
-    throw new AvailabilityServiceError(
-      'The block end time must be after the start time.'
-    );
+    throw new AvailabilityServiceError('The block end time must be after the start time.');
   }
 
   if (
@@ -540,7 +477,7 @@ async function createAvailabilityBlock({
     (typeof reason !== 'string' || reason.length > 255)
   ) {
     throw new AvailabilityServiceError(
-      'Block reason must be a string of no more than 255 characters.'
+      'Block reason must be a string of no more than 255 characters.',
     );
   }
 
@@ -559,7 +496,7 @@ async function createAvailabilityBlock({
       throw new AvailabilityServiceError(
         'The doctor does not exist or is inactive.',
         404,
-        'DOCTOR_NOT_AVAILABLE'
+        'DOCTOR_NOT_AVAILABLE',
       );
     }
 
@@ -621,7 +558,7 @@ async function createAvailabilityBlock({
         {
           affectedAppointments,
           affectedAppointmentCount: affectedAppointments.length,
-        }
+        },
       );
     }
 
@@ -660,12 +597,7 @@ async function createAvailabilityBlock({
   });
 }
 
-async function listAvailabilityBlocks({
-  doctorId,
-  from,
-  to,
-  clinicId,
-}) {
+async function listAvailabilityBlocks({ doctorId, from, to, clinicId }) {
   validatePositiveId(doctorId, 'Doctor ID');
   validateDateRange(from, to);
 
@@ -675,10 +607,7 @@ async function listAvailabilityBlocks({
 
   const startOfRange = parseColomboDateTime(from, '00:00');
 
-  const dayAfterEnd = new Date(
-    parseColomboDateTime(to, '00:00').getTime() +
-    24 * 60 * 60 * 1000
-  );
+  const dayAfterEnd = new Date(parseColomboDateTime(to, '00:00').getTime() + 24 * 60 * 60 * 1000);
 
   const where = {
     doctorId,
@@ -692,10 +621,7 @@ async function listAvailabilityBlocks({
 
   // A clinic calendar must include both clinic-specific and doctor-wide blocks.
   if (clinicId !== undefined && clinicId !== null) {
-    where.OR = [
-      { clinicId },
-      { clinicId: null },
-    ];
+    where.OR = [{ clinicId }, { clinicId: null }];
   }
 
   return prisma.availabilityBlock.findMany({

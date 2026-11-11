@@ -1,4 +1,3 @@
-
 'use strict';
 
 jest.mock('../src/lib/prisma', () => ({
@@ -78,9 +77,7 @@ describe('Availability service', () => {
 
   describe('createSession', () => {
     it('creates a session and generates its time slots', async () => {
-      const result = await availabilityService.createSession(
-        validSessionInput
-      );
+      const result = await availabilityService.createSession(validSessionInput);
 
       expect(tx.doctor.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -162,7 +159,7 @@ describe('Availability service', () => {
         availabilityService.createSession({
           ...validSessionInput,
           doctorId: 0,
-        })
+        }),
       ).rejects.toMatchObject({
         name: 'AvailabilityServiceError',
         status: 400,
@@ -177,9 +174,7 @@ describe('Availability service', () => {
         isActive: false,
       });
 
-      await expect(
-        availabilityService.createSession(validSessionInput)
-      ).rejects.toMatchObject({
+      await expect(availabilityService.createSession(validSessionInput)).rejects.toMatchObject({
         status: 404,
         code: 'DOCTOR_NOT_AVAILABLE',
       });
@@ -191,9 +186,7 @@ describe('Availability service', () => {
     it('rejects a doctor who is not assigned to the clinic', async () => {
       tx.doctorClinic.findUnique.mockResolvedValue(null);
 
-      await expect(
-        availabilityService.createSession(validSessionInput)
-      ).rejects.toMatchObject({
+      await expect(availabilityService.createSession(validSessionInput)).rejects.toMatchObject({
         status: 403,
         code: 'DOCTOR_CLINIC_ASSIGNMENT_REQUIRED',
       });
@@ -207,7 +200,7 @@ describe('Availability service', () => {
           ...validSessionInput,
           startsAt: '07:00',
           endsAt: '09:00',
-        })
+        }),
       ).rejects.toMatchObject({
         status: 400,
         code: 'INVALID_SESSION',
@@ -224,9 +217,7 @@ describe('Availability service', () => {
         endsAt: new Date('2026-11-11T06:00:00.000Z'),
       });
 
-      await expect(
-        availabilityService.createSession(validSessionInput)
-      ).rejects.toMatchObject({
+      await expect(availabilityService.createSession(validSessionInput)).rejects.toMatchObject({
         status: 409,
         code: 'SESSION_OVERLAP',
         details: {
@@ -245,9 +236,7 @@ describe('Availability service', () => {
         isActive: false,
       });
 
-      await expect(
-        availabilityService.createSession(validSessionInput)
-      ).rejects.toMatchObject({
+      await expect(availabilityService.createSession(validSessionInput)).rejects.toMatchObject({
         status: 404,
         code: 'CLINIC_NOT_AVAILABLE',
       });
@@ -258,9 +247,7 @@ describe('Availability service', () => {
     it('rejects a session when the clinic opening hours are missing', async () => {
       tx.clinicOpeningHour.findUnique.mockResolvedValue(null);
 
-      await expect(
-        availabilityService.createSession(validSessionInput)
-      ).rejects.toMatchObject({
+      await expect(availabilityService.createSession(validSessionInput)).rejects.toMatchObject({
         status: 400,
         code: 'INVALID_SESSION',
       });
@@ -333,7 +320,7 @@ describe('Availability service', () => {
             doctorId: 1,
             clinicId: 10,
           }),
-        })
+        }),
       );
     });
 
@@ -343,7 +330,7 @@ describe('Availability service', () => {
           doctorId: 1,
           from: '2026-11-20',
           to: '2026-11-10',
-        })
+        }),
       ).rejects.toMatchObject({
         status: 400,
       });
@@ -357,7 +344,7 @@ describe('Availability service', () => {
           doctorId: -1,
           from: '2026-11-11',
           to: '2026-11-15',
-        })
+        }),
       ).rejects.toMatchObject({
         status: 400,
       });

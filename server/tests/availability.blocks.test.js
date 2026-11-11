@@ -1,4 +1,3 @@
-
 'use strict';
 
 jest.mock('../src/lib/prisma', () => ({
@@ -80,9 +79,7 @@ describe('Availability blocks', () => {
 
   describe('createAvailabilityBlock', () => {
     it('creates a clinic-specific block and deactivates affected free slots', async () => {
-      const result = await availabilityService.createAvailabilityBlock(
-        validBlockInput
-      );
+      const result = await availabilityService.createAvailabilityBlock(validBlockInput);
 
       expect(tx.timeSlot.findMany).toHaveBeenCalledWith({
         where: {
@@ -163,7 +160,7 @@ describe('Availability blocks', () => {
       ]);
 
       await expect(
-        availabilityService.createAvailabilityBlock(validBlockInput)
+        availabilityService.createAvailabilityBlock(validBlockInput),
       ).rejects.toMatchObject({
         status: 409,
         code: 'BOOKED_SLOTS_AFFECTED',
@@ -209,7 +206,7 @@ describe('Availability blocks', () => {
       ]);
 
       await expect(
-        availabilityService.createAvailabilityBlock(validBlockInput)
+        availabilityService.createAvailabilityBlock(validBlockInput),
       ).rejects.toMatchObject({
         status: 409,
         code: 'BOOKED_SLOTS_AFFECTED',
@@ -250,7 +247,7 @@ describe('Availability blocks', () => {
               isActive: true,
             },
           }),
-        })
+        }),
       );
 
       expect(tx.clinic.findUnique).not.toHaveBeenCalled();
@@ -263,7 +260,7 @@ describe('Availability blocks', () => {
           ...validBlockInput,
           startsAt: '10:00',
           endsAt: '09:00',
-        })
+        }),
       ).rejects.toMatchObject({
         status: 400,
       });
@@ -278,7 +275,7 @@ describe('Availability blocks', () => {
       });
 
       await expect(
-        availabilityService.createAvailabilityBlock(validBlockInput)
+        availabilityService.createAvailabilityBlock(validBlockInput),
       ).rejects.toMatchObject({
         status: 404,
         code: 'DOCTOR_NOT_AVAILABLE',
@@ -292,7 +289,7 @@ describe('Availability blocks', () => {
       tx.doctorClinic.findUnique.mockResolvedValue(null);
 
       await expect(
-        availabilityService.createAvailabilityBlock(validBlockInput)
+        availabilityService.createAvailabilityBlock(validBlockInput),
       ).rejects.toMatchObject({
         status: 403,
         code: 'DOCTOR_CLINIC_ASSIGNMENT_REQUIRED',
@@ -307,7 +304,7 @@ describe('Availability blocks', () => {
         availabilityService.createAvailabilityBlock({
           ...validBlockInput,
           reason: 'x'.repeat(256),
-        })
+        }),
       ).rejects.toMatchObject({
         status: 400,
       });
@@ -367,12 +364,9 @@ describe('Availability blocks', () => {
         expect.objectContaining({
           where: expect.objectContaining({
             doctorId: 1,
-            OR: [
-              { clinicId: 10 },
-              { clinicId: null },
-            ],
+            OR: [{ clinicId: 10 }, { clinicId: null }],
           }),
-        })
+        }),
       );
     });
 
@@ -382,7 +376,7 @@ describe('Availability blocks', () => {
           doctorId: 1,
           from: '2026-11-12',
           to: '2026-11-11',
-        })
+        }),
       ).rejects.toMatchObject({
         status: 400,
       });

@@ -1,4 +1,3 @@
-
 'use strict';
 
 const errorHandler = require('../src/middleware/errorHandler');
@@ -40,9 +39,7 @@ describe('Error handler middleware', () => {
       ],
     };
 
-    const error = new Error(
-      'The block cannot be created because an affected slot is booked.'
-    );
+    const error = new Error('The block cannot be created because an affected slot is booked.');
 
     error.status = 409;
     error.code = 'BOOKED_SLOTS_AFFECTED';
@@ -54,8 +51,7 @@ describe('Error handler middleware', () => {
     expect(res.json).toHaveBeenCalledWith({
       error: {
         code: 'BOOKED_SLOTS_AFFECTED',
-        message:
-          'The block cannot be created because an affected slot is booked.',
+        message: 'The block cannot be created because an affected slot is booked.',
         details,
       },
     });

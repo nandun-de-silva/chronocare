@@ -1,4 +1,3 @@
-
 'use strict';
 
 // ChronoCare stores DateTime values in UTC but accepts and displays
@@ -53,13 +52,7 @@ function parseColomboDateTime(dateValue, timeValue) {
   const { hours, minutes } = parseTime(timeValue);
 
   const utcMilliseconds =
-    Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate(),
-      hours,
-      minutes
-    ) -
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hours, minutes) -
     COLOMBO_OFFSET_MINUTES * MILLISECONDS_PER_MINUTE;
 
   return new Date(utcMilliseconds);
@@ -74,9 +67,7 @@ function formatColomboDateTime(value) {
     throw new RangeError('A valid Date is required.');
   }
 
-  const colomboDate = new Date(
-    value.getTime() + COLOMBO_OFFSET_MINUTES * MILLISECONDS_PER_MINUTE
-  );
+  const colomboDate = new Date(value.getTime() + COLOMBO_OFFSET_MINUTES * MILLISECONDS_PER_MINUTE);
 
   return [
     colomboDate.getUTCFullYear(),
@@ -100,9 +91,7 @@ function formatColomboDate(value) {
     throw new RangeError('A valid Date is required.');
   }
 
-  const colomboDate = new Date(
-    value.getTime() + COLOMBO_OFFSET_MINUTES * MILLISECONDS_PER_MINUTE
-  );
+  const colomboDate = new Date(value.getTime() + COLOMBO_OFFSET_MINUTES * MILLISECONDS_PER_MINUTE);
 
   return [
     colomboDate.getUTCFullYear(),
@@ -122,9 +111,7 @@ function getColomboWeekday(value) {
     throw new RangeError('A valid Date is required.');
   }
 
-  const colomboDate = new Date(
-    value.getTime() + COLOMBO_OFFSET_MINUTES * MILLISECONDS_PER_MINUTE
-  );
+  const colomboDate = new Date(value.getTime() + COLOMBO_OFFSET_MINUTES * MILLISECONDS_PER_MINUTE);
 
   return colomboDate.getUTCDay();
 }

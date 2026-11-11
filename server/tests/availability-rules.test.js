@@ -1,4 +1,3 @@
-
 'use strict';
 
 const { parseColomboDateTime } = require('../src/utils/colombo-time');
@@ -36,26 +35,26 @@ describe('Availability business rules', () => {
       };
 
       expect(validateSessionRules(session, openingHour)).toContain(
-        'Session must fall entirely within clinic opening hours.'
+        'Session must fall entirely within clinic opening hours.',
       );
     });
 
     it('rejects a session on a closed clinic day', () => {
-      expect(
-        validateSessionRules(validSession, { ...openingHour, isClosed: true })
-      ).toContain('The clinic is closed on this weekday.');
+      expect(validateSessionRules(validSession, { ...openingHour, isClosed: true })).toContain(
+        'The clinic is closed on this weekday.',
+      );
     });
 
     it('rejects missing opening hours', () => {
       expect(validateSessionRules(validSession, null)).toContain(
-        'Clinic opening hours are not configured for this weekday.'
+        'Clinic opening hours are not configured for this weekday.',
       );
     });
 
     it('rejects a session with the wrong weekday opening-hour record', () => {
-      expect(
-        validateSessionRules(validSession, { ...openingHour, weekday: 2 })
-      ).toContain('Clinic opening hours do not match the session weekday.');
+      expect(validateSessionRules(validSession, { ...openingHour, weekday: 2 })).toContain(
+        'Clinic opening hours do not match the session weekday.',
+      );
     });
 
     it('rejects a session whose start is after its end', () => {
@@ -65,7 +64,7 @@ describe('Availability business rules', () => {
       };
 
       expect(validateSessionRules(session, openingHour)).toContain(
-        'Session start must be before session end.'
+        'Session start must be before session end.',
       );
     });
 
@@ -77,7 +76,7 @@ describe('Availability business rules', () => {
       };
 
       expect(validateSessionRules(session, openingHour)).toContain(
-        'A consultation session must start and end on the same Colombo calendar date.'
+        'A consultation session must start and end on the same Colombo calendar date.',
       );
     });
 
@@ -88,14 +87,14 @@ describe('Availability business rules', () => {
       };
 
       expect(validateSessionRules(session, openingHour)).toContain(
-        'Session duration must be evenly divisible by the slot length.'
+        'Session duration must be evenly divisible by the slot length.',
       );
     });
 
     it('rejects a non-positive slot length', () => {
-      expect(
-        validateSessionRules({ ...validSession, slotLength: 0 }, openingHour)
-      ).toContain('Slot length must be a positive whole number of minutes.');
+      expect(validateSessionRules({ ...validSession, slotLength: 0 }, openingHour)).toContain(
+        'Slot length must be a positive whole number of minutes.',
+      );
     });
   });
 
@@ -118,14 +117,12 @@ describe('Availability business rules', () => {
         generateTimeSlots({
           ...validSession,
           endsAt: parseColomboDateTime('2026-11-11', '10:40'),
-        })
+        }),
       ).toThrow(RangeError);
     });
 
     it('rejects a zero slot length', () => {
-      expect(() =>
-        generateTimeSlots({ ...validSession, slotLength: 0 })
-      ).toThrow(RangeError);
+      expect(() => generateTimeSlots({ ...validSession, slotLength: 0 })).toThrow(RangeError);
     });
   });
 
@@ -176,17 +173,15 @@ describe('Availability business rules', () => {
       expect(() =>
         intervalsOverlap(
           { startsAt: new Date('invalid'), endsAt: new Date() },
-          { startsAt: new Date(), endsAt: new Date() }
-        )
+          { startsAt: new Date(), endsAt: new Date() },
+        ),
       ).toThrow(RangeError);
     });
   });
 
   describe('getDatesForWeekday', () => {
     it('returns all matching Wednesdays within an inclusive date range', () => {
-      expect(
-        getDatesForWeekday('2026-11-11', '2026-11-25', 3)
-      ).toEqual([
+      expect(getDatesForWeekday('2026-11-11', '2026-11-25', 3)).toEqual([
         '2026-11-11',
         '2026-11-18',
         '2026-11-25',
@@ -194,27 +189,19 @@ describe('Availability business rules', () => {
     });
 
     it('returns an empty array when no matching weekday exists', () => {
-      expect(
-        getDatesForWeekday('2026-11-11', '2026-11-11', 4)
-      ).toEqual([]);
+      expect(getDatesForWeekday('2026-11-11', '2026-11-11', 4)).toEqual([]);
     });
 
     it('rejects an invalid weekday', () => {
-      expect(() =>
-        getDatesForWeekday('2026-11-11', '2026-11-25', 7)
-      ).toThrow(RangeError);
+      expect(() => getDatesForWeekday('2026-11-11', '2026-11-25', 7)).toThrow(RangeError);
     });
 
     it('rejects a reversed date range', () => {
-      expect(() =>
-        getDatesForWeekday('2026-11-25', '2026-11-11', 3)
-      ).toThrow(RangeError);
+      expect(() => getDatesForWeekday('2026-11-25', '2026-11-11', 3)).toThrow(RangeError);
     });
 
     it('rejects invalid calendar dates', () => {
-      expect(() =>
-        getDatesForWeekday('2026-02-30', '2026-03-31', 3)
-      ).toThrow(RangeError);
+      expect(() => getDatesForWeekday('2026-02-30', '2026-03-31', 3)).toThrow(RangeError);
     });
   });
 });

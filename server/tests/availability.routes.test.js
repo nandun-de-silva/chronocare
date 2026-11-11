@@ -1,33 +1,24 @@
-
 'use strict';
 
 const express = require('express');
 const request = require('supertest');
 
 const errorHandler = require('../src/middleware/errorHandler');
-const {
-  AvailabilityServiceError,
-} = require('../src/services/availability.service');
-const {
-  createAvailabilityRouter,
-} = require('../src/routes/availability.routes');
+const { AvailabilityServiceError } = require('../src/services/availability.service');
+const { createAvailabilityRouter } = require('../src/routes/availability.routes');
 
 function createMockService() {
   return {
     AvailabilityServiceError,
 
-    listDoctorSessions: jest.fn().mockResolvedValue([
-      { id: 10, doctorId: 3 },
-    ]),
+    listDoctorSessions: jest.fn().mockResolvedValue([{ id: 10, doctorId: 3 }]),
 
     createSession: jest.fn().mockResolvedValue({
       id: 11,
       doctorId: 3,
     }),
 
-    listScheduleTemplates: jest.fn().mockResolvedValue([
-      { id: 20, doctorId: 3 },
-    ]),
+    listScheduleTemplates: jest.fn().mockResolvedValue([{ id: 20, doctorId: 3 }]),
 
     createScheduleTemplate: jest.fn().mockResolvedValue({
       template: { id: 21, doctorId: 3 },
@@ -35,9 +26,7 @@ function createMockService() {
       sessions: [],
     }),
 
-    listAvailabilityBlocks: jest.fn().mockResolvedValue([
-      { id: 30, doctorId: 3 },
-    ]),
+    listAvailabilityBlocks: jest.fn().mockResolvedValue([{ id: 30, doctorId: 3 }]),
 
     createAvailabilityBlock: jest.fn().mockResolvedValue({
       id: 31,
@@ -124,16 +113,12 @@ describe('Availability API routes', () => {
       const { app, service } = createTestApp();
 
       const response = await request(app)
-        .get(
-          '/api/doctors/me/sessions?from=2026-11-01&to=2026-11-30'
-        )
+        .get('/api/doctors/me/sessions?from=2026-11-01&to=2026-11-30')
         .set(authorization);
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
-      expect(response.body.data).toEqual([
-        { id: 10, doctorId: 3 },
-      ]);
+      expect(response.body.data).toEqual([{ id: 10, doctorId: 3 }]);
 
       expect(service.listDoctorSessions).toHaveBeenCalledWith({
         doctorId: 3,
@@ -191,16 +176,13 @@ describe('Availability API routes', () => {
         canManage: false,
       });
 
-      const response = await request(app)
-        .post('/api/doctors/me/sessions')
-        .set(authorization)
-        .send({
-          clinicId: 5,
-          date: '2026-11-16',
-          startsAt: '09:00',
-          endsAt: '12:00',
-          slotLength: 30,
-        });
+      const response = await request(app).post('/api/doctors/me/sessions').set(authorization).send({
+        clinicId: 5,
+        date: '2026-11-16',
+        startsAt: '09:00',
+        endsAt: '12:00',
+        slotLength: 30,
+      });
 
       expect(response.status).toBe(403);
       expect(service.createSession).not.toHaveBeenCalled();
@@ -212,16 +194,12 @@ describe('Availability API routes', () => {
       const { app, service } = createTestApp();
 
       const response = await request(app)
-        .get(
-          '/api/doctors/me/schedule-templates?clinicId=5&includeInactive=true'
-        )
+        .get('/api/doctors/me/schedule-templates?clinicId=5&includeInactive=true')
         .set(authorization);
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
-      expect(response.body.data).toEqual([
-        { id: 20, doctorId: 3 },
-      ]);
+      expect(response.body.data).toEqual([{ id: 20, doctorId: 3 }]);
 
       expect(service.listScheduleTemplates).toHaveBeenCalledWith({
         doctorId: 3,
@@ -234,9 +212,7 @@ describe('Availability API routes', () => {
       const { app, service } = createTestApp();
 
       const response = await request(app)
-        .get(
-          '/api/doctors/me/schedule-templates?includeInactive=yes'
-        )
+        .get('/api/doctors/me/schedule-templates?includeInactive=yes')
         .set(authorization);
 
       expect(response.status).toBe(400);
@@ -279,16 +255,12 @@ describe('Availability API routes', () => {
       const { app, service } = createTestApp();
 
       const response = await request(app)
-        .get(
-          '/api/doctors/me/availability-blocks?from=2026-11-01&to=2026-11-30&clinicId=5'
-        )
+        .get('/api/doctors/me/availability-blocks?from=2026-11-01&to=2026-11-30&clinicId=5')
         .set(authorization);
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
-      expect(response.body.data).toEqual([
-        { id: 30, doctorId: 3 },
-      ]);
+      expect(response.body.data).toEqual([{ id: 30, doctorId: 3 }]);
 
       expect(service.listAvailabilityBlocks).toHaveBeenCalledWith({
         doctorId: 3,
@@ -360,12 +332,10 @@ describe('Availability API routes', () => {
           409,
           'BOOKED_SLOTS_AFFECTED',
           {
-            affectedAppointments: [
-              { reference: 'CC-APT-100' },
-            ],
+            affectedAppointments: [{ reference: 'CC-APT-100' }],
             affectedAppointmentCount: 1,
-          }
-        )
+          },
+        ),
       );
 
       const { app } = createTestApp({ service });
@@ -382,13 +352,9 @@ describe('Availability API routes', () => {
         });
 
       expect(response.status).toBe(409);
-      expect(response.body.error.code).toBe(
-        'BOOKED_SLOTS_AFFECTED'
-      );
+      expect(response.body.error.code).toBe('BOOKED_SLOTS_AFFECTED');
       expect(response.body.error.details).toEqual({
-        affectedAppointments: [
-          { reference: 'CC-APT-100' },
-        ],
+        affectedAppointments: [{ reference: 'CC-APT-100' }],
         affectedAppointmentCount: 1,
       });
     });
@@ -398,10 +364,9 @@ describe('Availability API routes', () => {
     test('rejects requests without valid test authentication', async () => {
       const { app, service } = createTestApp();
 
-      const response = await request(app)
-        .get(
-          '/api/doctors/me/sessions?from=2026-11-01&to=2026-11-30'
-        );
+      const response = await request(app).get(
+        '/api/doctors/me/sessions?from=2026-11-01&to=2026-11-30',
+      );
 
       expect(response.status).toBe(401);
       expect(service.listDoctorSessions).not.toHaveBeenCalled();
@@ -413,15 +378,11 @@ describe('Availability API routes', () => {
       });
 
       const response = await request(app)
-        .get(
-          '/api/doctors/me/sessions?from=2026-11-01&to=2026-11-30'
-        )
+        .get('/api/doctors/me/sessions?from=2026-11-01&to=2026-11-30')
         .set(authorization);
 
       expect(response.status).toBe(403);
-      expect(response.body.error.code).toBe(
-        'DOCTOR_PROFILE_REQUIRED'
-      );
+      expect(response.body.error.code).toBe('DOCTOR_PROFILE_REQUIRED');
       expect(service.listDoctorSessions).not.toHaveBeenCalled();
     });
 
@@ -431,9 +392,7 @@ describe('Availability API routes', () => {
       });
 
       const response = await request(app)
-        .get(
-          '/api/doctors/me/sessions?from=2026-11-01&to=2026-11-30'
-        )
+        .get('/api/doctors/me/sessions?from=2026-11-01&to=2026-11-30')
         .set(authorization);
 
       expect(response.status).toBe(403);

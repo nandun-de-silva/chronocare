@@ -1,29 +1,19 @@
-
 'use strict';
 
 const availabilityService = require('../services/availability.service');
 
-function createAvailabilityController({
-  service = availabilityService,
-  resolveDoctorId,
-}) {
+function createAvailabilityController({ service = availabilityService, resolveDoctorId }) {
   if (typeof resolveDoctorId !== 'function') {
     throw new TypeError('resolveDoctorId must be supplied.');
   }
 
   function createRequestError(message, code = 'BAD_REQUEST') {
-    return new service.AvailabilityServiceError(
-      message,
-      400,
-      code
-    );
+    return new service.AvailabilityServiceError(message, 400, code);
   }
 
   function requireString(value, fieldName) {
     if (typeof value !== 'string' || value.trim() === '') {
-      throw createRequestError(
-        `${fieldName} is required and must be a non-empty string.`
-      );
+      throw createRequestError(`${fieldName} is required and must be a non-empty string.`);
     }
 
     return value.trim();
@@ -31,9 +21,7 @@ function createAvailabilityController({
 
   function requirePositiveInteger(value, fieldName) {
     if (!Number.isInteger(value) || value <= 0) {
-      throw createRequestError(
-        `${fieldName} must be a positive integer.`
-      );
+      throw createRequestError(`${fieldName} must be a positive integer.`);
     }
 
     return value;
@@ -45,9 +33,7 @@ function createAvailabilityController({
     }
 
     if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) {
-      throw createRequestError(
-        `${fieldName} must be a positive integer.`
-      );
+      throw createRequestError(`${fieldName} must be a positive integer.`);
     }
 
     return Number(value);
@@ -66,9 +52,7 @@ function createAvailabilityController({
       return false;
     }
 
-    throw createRequestError(
-      'includeInactive must be either true or false.'
-    );
+    throw createRequestError('includeInactive must be either true or false.');
   }
 
   function requireDateRange(query) {
@@ -85,7 +69,7 @@ function createAvailabilityController({
       throw new service.AvailabilityServiceError(
         'The authenticated account is not linked to a valid doctor profile.',
         403,
-        'DOCTOR_PROFILE_REQUIRED'
+        'DOCTOR_PROFILE_REQUIRED',
       );
     }
 
@@ -96,10 +80,7 @@ function createAvailabilityController({
     try {
       const doctorId = await getDoctorId(req);
       const { from, to } = requireDateRange(req.query);
-      const clinicId = parseQueryId(
-        req.query.clinicId,
-        'clinicId'
-      );
+      const clinicId = parseQueryId(req.query.clinicId, 'clinicId');
 
       const data = await service.listDoctorSessions({
         doctorId,
@@ -124,17 +105,11 @@ function createAvailabilityController({
 
       const data = await service.createSession({
         doctorId,
-        clinicId: requirePositiveInteger(
-          body.clinicId,
-          'clinicId'
-        ),
+        clinicId: requirePositiveInteger(body.clinicId, 'clinicId'),
         date: requireString(body.date, 'date'),
         startsAt: requireString(body.startsAt, 'startsAt'),
         endsAt: requireString(body.endsAt, 'endsAt'),
-        slotLength: requirePositiveInteger(
-          body.slotLength,
-          'slotLength'
-        ),
+        slotLength: requirePositiveInteger(body.slotLength, 'slotLength'),
       });
 
       res.status(201).json({
@@ -149,13 +124,8 @@ function createAvailabilityController({
   async function listScheduleTemplates(req, res, next) {
     try {
       const doctorId = await getDoctorId(req);
-      const clinicId = parseQueryId(
-        req.query.clinicId,
-        'clinicId'
-      );
-      const includeInactive = parseIncludeInactive(
-        req.query.includeInactive
-      );
+      const clinicId = parseQueryId(req.query.clinicId, 'clinicId');
+      const includeInactive = parseIncludeInactive(req.query.includeInactive);
 
       const data = await service.listScheduleTemplates({
         doctorId,
@@ -179,17 +149,11 @@ function createAvailabilityController({
 
       const data = await service.createScheduleTemplate({
         doctorId,
-        clinicId: requirePositiveInteger(
-          body.clinicId,
-          'clinicId'
-        ),
+        clinicId: requirePositiveInteger(body.clinicId, 'clinicId'),
         weekday: body.weekday,
         startsAt: requireString(body.startsAt, 'startsAt'),
         endsAt: requireString(body.endsAt, 'endsAt'),
-        slotLength: requirePositiveInteger(
-          body.slotLength,
-          'slotLength'
-        ),
+        slotLength: requirePositiveInteger(body.slotLength, 'slotLength'),
         validFrom: requireString(body.validFrom, 'validFrom'),
         validUntil: requireString(body.validUntil, 'validUntil'),
       });
@@ -207,10 +171,7 @@ function createAvailabilityController({
     try {
       const doctorId = await getDoctorId(req);
       const { from, to } = requireDateRange(req.query);
-      const clinicId = parseQueryId(
-        req.query.clinicId,
-        'clinicId'
-      );
+      const clinicId = parseQueryId(req.query.clinicId, 'clinicId');
 
       const data = await service.listAvailabilityBlocks({
         doctorId,
@@ -236,10 +197,7 @@ function createAvailabilityController({
       let clinicId;
 
       if (body.clinicId !== undefined && body.clinicId !== null) {
-        clinicId = requirePositiveInteger(
-          body.clinicId,
-          'clinicId'
-        );
+        clinicId = requirePositiveInteger(body.clinicId, 'clinicId');
       } else if (body.clinicId === null) {
         clinicId = null;
       }

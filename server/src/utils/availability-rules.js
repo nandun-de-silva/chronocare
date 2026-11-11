@@ -1,4 +1,3 @@
-
 'use strict';
 
 const {
@@ -37,8 +36,7 @@ function validateSessionRules(session, openingHour) {
 
   if (Number.isInteger(session.slotLength) && session.slotLength > 0) {
     const durationMinutes =
-      (session.endsAt.getTime() - session.startsAt.getTime()) /
-      MILLISECONDS_PER_MINUTE;
+      (session.endsAt.getTime() - session.startsAt.getTime()) / MILLISECONDS_PER_MINUTE;
 
     if (durationMinutes % session.slotLength !== 0) {
       errors.push('Session duration must be evenly divisible by the slot length.');
@@ -78,10 +76,7 @@ function validateSessionRules(session, openingHour) {
 
   if (opensAtMinutes >= closesAtMinutes) {
     errors.push('Clinic opening hours must have a start time before the closing time.');
-  } else if (
-    startsAtMinutes < opensAtMinutes ||
-    endsAtMinutes > closesAtMinutes
-  ) {
+  } else if (startsAtMinutes < opensAtMinutes || endsAtMinutes > closesAtMinutes) {
     errors.push('Session must fall entirely within clinic opening hours.');
   }
 
@@ -102,8 +97,7 @@ function generateTimeSlots(session) {
   }
 
   const durationMinutes =
-    (session.endsAt.getTime() - session.startsAt.getTime()) /
-    MILLISECONDS_PER_MINUTE;
+    (session.endsAt.getTime() - session.startsAt.getTime()) / MILLISECONDS_PER_MINUTE;
 
   if (durationMinutes % session.slotLength !== 0) {
     throw new RangeError('Session duration must be evenly divisible by the slot length.');
