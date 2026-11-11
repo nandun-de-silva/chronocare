@@ -2,7 +2,7 @@
 // The API answers every failure with the same message, so this page never says
 // whether the email exists or the account is locked (SEC-PW-04).
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
@@ -14,6 +14,8 @@ const DASHBOARD = { PATIENT: '/', DOCTOR: '/', RECEPTIONIST: '/', ADMIN: '/' };
 export default function LoginPage() {
   const { user, refresh, logout } = useAuth();
   const navigate = useNavigate();
+  // Set by AuthProvider when the server ended the session (CC-74 UC-04 2a).
+  const sessionEnded = useLocation().state?.sessionEnded;
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -73,6 +75,15 @@ export default function LoginPage() {
           Create an account
         </Link>
       </p>
+
+      {sessionEnded && !error && (
+        <p
+          role="status"
+          className="mt-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+        >
+          Your session has ended. Please log in again.
+        </p>
+      )}
 
       {error && (
         <p

@@ -99,13 +99,14 @@ describe('requireAuth', () => {
 });
 
 describe('requireRole', () => {
-  it('lets an administrator in', async () => {
+  it('lets an administrator in and marks the answer as session activity', async () => {
     prisma.userSession.findUnique.mockResolvedValue(sessionFor('ADMIN'));
 
     const res = await status();
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('auditFailures');
+    expect(res.headers['x-session-active']).toBe('1');
   });
 
   it.each(['PATIENT', 'DOCTOR', 'RECEPTIONIST'])(

@@ -18,6 +18,8 @@ async function requireAuth(req, res, next) {
     // the database on this request, never from the cookie (SEC-AC-04).
     req.user = current.user;
     req.sessionId = current.sessionId;
+    // Tells the React app this request counted as activity, so its idle timer restarts.
+    res.set('X-Session-Active', '1');
     return next();
   } catch (err) {
     return next(err);
