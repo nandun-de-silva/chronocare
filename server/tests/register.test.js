@@ -37,7 +37,9 @@ const form = {
   privacyConsent: true,
 };
 
-const register = (body) => request(app).post('/api/auth/register').send(body);
+// The React app always sends the CSRF header (client/src/api/client.js), so the tests do too.
+const register = (body) =>
+  request(app).post('/api/auth/register').set('X-ChronoCare-Request', '1').send(body);
 
 beforeEach(() => {
   jest.clearAllMocks();

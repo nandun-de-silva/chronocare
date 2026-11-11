@@ -1,6 +1,7 @@
 // Patient registration screen (CC-32, UC-01). Wireframe: CC-74 register.png.
 // The API checks every rule; this page shows its answers next to the right field.
 import { useEffect, useState } from 'react';
+import { apiFetch } from '../api/client';
 
 const EMPTY = {
   fullName: '',
@@ -51,7 +52,7 @@ export default function RegisterPage() {
   async function loadNotice() {
     setNoticeError('');
     try {
-      const res = await fetch('/api/privacy-notice/current');
+      const res = await apiFetch('/privacy-notice/current');
       if (!res.ok) throw new Error('not loaded');
       setNotice(await res.json());
     } catch {
@@ -82,11 +83,7 @@ export default function RegisterPage() {
     if (!body.preferredContactMethod) delete body.preferredContactMethod;
 
     try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
+      const res = await apiFetch('/auth/register', { method: 'POST', body });
       const data = await res.json();
 
       if (res.ok) {
@@ -256,10 +253,7 @@ export default function RegisterPage() {
               className="mt-1"
               aria-describedby="privacyConsent-note"
             />
-            <span>
-              I have read the privacy notice and agree to ChronoCare using my data as it describes.
-              (required)
-            </span>
+            <span>I confirm that I have read the privacy notice above. (required)</span>
           </label>
           {errors.privacyConsent && (
             <p id="privacyConsent-note" className="mt-1 text-sm text-red-700">

@@ -47,7 +47,7 @@ const registerSchema = z
       .min(1)
       .max(30),
     privacyConsent: z.literal(true, {
-      errorMap: () => ({ message: 'You must agree to the privacy notice to register' }),
+      errorMap: () => ({ message: 'Confirm that you have read the privacy notice to register' }),
     }),
   })
   .strict() // any extra field (for example "role") is refused, FR-REG-06
