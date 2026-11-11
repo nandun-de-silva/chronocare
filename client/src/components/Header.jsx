@@ -1,10 +1,20 @@
 // Top bar with the logo and the menu. New menu links are added in <div className="flex gap-1">.
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+
+import { useAuth } from '../auth/auth-context';
 
 const linkClass = ({ isActive }) =>
   `rounded px-3 py-2 text-sm font-medium text-white ${isActive ? 'bg-brand-700' : 'hover:bg-brand-700'}`;
 
 export default function Header() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await logout();
+    navigate('/login');
+  }
+
   return (
     <header className="bg-brand-600">
       <nav
@@ -18,9 +28,27 @@ export default function Header() {
           <NavLink to="/" end className={linkClass}>
             Home
           </NavLink>
-          <NavLink to="/register" className={linkClass}>
-            Register
-          </NavLink>
+          {user ? (
+            <>
+              <span className="px-3 py-2 text-sm text-white">Hi, {user.fullName}</span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className={linkClass}>
+                Log in
+              </NavLink>
+              <NavLink to="/register" className={linkClass}>
+                Register
+              </NavLink>
+            </>
+          )}
         </div>
       </nav>
     </header>
