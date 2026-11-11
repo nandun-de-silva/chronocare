@@ -1,12 +1,25 @@
-// Every API route is listed here, on one of two routers (CC-30 5.2, SEC-AC-01):
-//   publicRouter    - the short list of routes anyone may call (no login)
-//   protectedRouter - everything else. app.js mounts it behind requireAuth, so every
-//                     route on it needs a valid session, even if its own file forgets.
-// The route safety test (tests/route-safety.test.js) reads these tables.
-// To add a feature, add its router to PROTECTED, for example
-//   ['/availability', require('./availability.routes')],   (CC-35)
-// and give its routes requireRole(...). Add to PUBLIC only after a team decision.
+'use strict';
+
+// Every API route is listed here, on one of two routers:
+// publicRouter: routes accessible without login.
+// protectedRouter: routes requiring CC-34 authentication.
+//
+// app.js applies requireAuth globally to protectedRouter.
+
 const { Router } = require('express');
+const { requireRole } = require('../middleware/auth');
+
+const { createAvailabilityRouter } = require('./availability.routes');
+
+const requireDoctor = requireRole('DOCTOR');
+
+// Production CC-35 integration.
+// The doctor ID is resolved exclusively from the authenticated user.
+const availabilityRouter = createAvailabilityRouter({
+  authorizeAvailabilityViewer: requireDoctor,
+  authorizeAvailabilityManager: requireDoctor,
+  resolveDoctorId: (req) => req.user?.doctorId ?? null,
+});
 
 const PUBLIC = [
   ['/health', require('./health.routes')],
@@ -17,9 +30,10 @@ const PUBLIC = [
 const PROTECTED = [
   ['/auth', require('./session.routes')],
   ['/admin', require('./admin.routes')],
+  ['', availabilityRouter],
 ];
 
-// The only public routes allowed. The safety test fails if the public routers have any other.
+// The only public routes allowed.
 const PUBLIC_ROUTES = [
   'GET /health',
   'GET /privacy-notice/current',
@@ -29,7 +43,11 @@ const PUBLIC_ROUTES = [
 
 function build(mounts) {
   const router = Router();
-  for (const [path, sub] of mounts) router.use(path, sub);
+
+  for (const [path, sub] of mounts) {
+    router.use(path || '/', sub);
+  }
+
   return router;
 }
 
