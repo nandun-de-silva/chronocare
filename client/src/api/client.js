@@ -8,13 +8,17 @@ export const API_ACTIVITY = 'chronocare:api-activity';
 export const SESSION_ENDED = 'chronocare:session-ended';
 
 export async function apiFetch(path, { body, headers, ...options } = {}) {
+  // Headers keeps what the caller passed (a plain object or a Headers object) and
+  // ignores upper or lower case, so a caller's Content-Type is never duplicated.
+  const allHeaders = new Headers(headers);
+  allHeaders.set('X-ChronoCare-Request', '1'); // always sent, the CSRF check needs it
+  if (body !== undefined && !allHeaders.has('Content-Type')) {
+    allHeaders.set('Content-Type', 'application/json');
+  }
+
   const res = await fetch(`/api${path}`, {
     ...options,
-    headers: {
-      'X-ChronoCare-Request': '1',
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...headers,
-    },
+    headers: allHeaders,
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
 

@@ -50,7 +50,9 @@ export default function AuthProvider({ children }) {
       if (!userRef.current) return; // nobody was logged in: nothing has ended
       userRef.current = null;
       setUser(null);
-      navigate('/login', { state: { sessionEnded: true } });
+      // Remember the page they were on, so logging in again takes them back to it.
+      const from = window.location.pathname + window.location.search;
+      navigate('/login', { state: { sessionEnded: true, from } });
     };
     window.addEventListener(API_ACTIVITY, onActivity);
     window.addEventListener(SESSION_ENDED, onEnded);

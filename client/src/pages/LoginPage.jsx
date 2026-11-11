@@ -35,7 +35,17 @@ export default function LoginPage() {
       const data = await res.json();
       if (res.ok) {
         await refresh();
-        navigate(from || DASHBOARD[data.role] || '/');
+        // The one navigation after login. Go back to the page the user wanted, but
+        // only a page inside this app ("/..." and not "//other-site"), never /login.
+        const safeFrom =
+          typeof from === 'string' &&
+          from.startsWith('/') &&
+          !from.startsWith('//') &&
+          !from.startsWith('/login')
+            ? from
+            : null;
+        // replace: the Back button does not return to the login form.
+        navigate(safeFrom || DASHBOARD[data.role] || '/', { replace: true });
         return;
       }
       setForm((f) => ({ ...f, password: '' })); // never keep a wrong password on screen

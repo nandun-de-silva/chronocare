@@ -15,7 +15,7 @@ export default function RequireRole({ roles, children }) {
   }
   if (!user) {
     // Not logged in: go to the login page, and come back here afterwards.
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
   if (!roles.includes(user.role)) {
     return (
