@@ -1,0 +1,257 @@
+erDiagram
+    Role {
+        int id PK
+        string code UK
+        string name UK
+    }
+    User {
+        int id PK
+        int roleId FK
+        string fullName
+        string email UK
+        string passwordHash
+        boolean isActive
+        boolean remindersEnabled
+        boolean emailCopyEnabled
+    }
+    Patient {
+        int id PK
+        int userId FK,UK
+        string nicNumber UK
+        string passportNumber UK
+        int preferredClinicId FK
+        int preferredConsultationTypeId FK
+        string preferredContactMethod
+    }
+    Specialisation {
+        int id PK
+        string name UK
+    }
+    Doctor {
+        int id PK
+        int userId FK,UK
+        int specialisationId FK
+        string slmcNumber UK
+    }
+    Clinic {
+        int id PK
+        string name UK
+        string city
+        boolean isActive
+    }
+    DoctorClinic {
+        int id PK
+        int doctorId FK
+        int clinicId FK
+    }
+    ReceptionistClinic {
+        int id PK
+        int userId FK
+        int clinicId FK
+        boolean isActive
+    }
+    ClinicOpeningHour {
+        int id PK
+        int clinicId FK
+        int weekday
+    }
+    Service {
+        int id PK
+        int specialisationId FK
+        string name UK
+        int usualDuration
+    }
+    DoctorService {
+        int id PK
+        int doctorId FK
+        int serviceId FK
+    }
+    ConsultationType {
+        int id PK
+        string name UK
+    }
+    DoctorConsultationType {
+        int id PK
+        int doctorId FK
+        int consultationTypeId FK
+    }
+    ScheduleTemplate {
+        int id PK
+        int doctorId FK
+        int clinicId FK
+        int weekday
+        boolean isActive
+    }
+    Session {
+        int id PK
+        int doctorId FK
+        int clinicId FK
+        int scheduleTemplateId FK
+        datetime startsAt
+        datetime endsAt
+    }
+    TimeSlot {
+        int id PK
+        int sessionId FK
+        datetime startsAt
+        datetime endsAt
+    }
+    AvailabilityBlock {
+        int id PK
+        int doctorId FK
+        int clinicId FK
+        datetime startsAt
+        datetime endsAt
+    }
+    Appointment {
+        int id PK
+        string reference UK
+        int patientId FK
+        int timeSlotId FK
+        int serviceId FK
+        int consultationTypeId FK
+        int cancelledByUserId FK
+        string status
+        string cancellationSource
+    }
+    SlotAllocation {
+        int id PK
+        int appointmentId FK,UK
+        int timeSlotId FK,UK
+    }
+    AppointmentStatusHistory {
+        int id PK
+        int appointmentId FK
+        int previousTimeSlotId FK
+        int newTimeSlotId FK
+        int changedByUserId FK
+    }
+    PatientArrival {
+        int id PK
+        int appointmentId FK,UK
+        int patientId FK
+        int recordedByUserId FK
+    }
+    ConsultationNote {
+        int id PK
+        int appointmentId FK,UK
+        int doctorId FK
+    }
+    Feedback {
+        int id PK
+        int appointmentId FK,UK
+        int patientId FK
+        int rating
+    }
+    Notification {
+        int id PK
+        int userId FK
+        int appointmentId FK
+        string channel
+        string status
+    }
+    SupportRequest {
+        int id PK
+        string reference UK
+        int userId FK
+        string type
+        int clinicId FK
+        int appointmentId FK
+        int escalatedByUserId FK
+        string status
+    }
+    FaqEntry {
+        int id PK
+        int updatedByUserId FK
+        string question
+        int sortOrder
+    }
+    SupportReply {
+        int id PK
+        int supportRequestId FK
+        int authorUserId FK
+    }
+    UserSession {
+        int id PK
+        int userId FK
+        string tokenHash UK
+        datetime expiresAt
+    }
+    AccountToken {
+        int id PK
+        int userId FK
+        string tokenHash UK
+        string purpose
+    }
+    AuditLog {
+        bigint id PK
+        int userId FK
+        string action
+        string recordType
+        string recordId
+    }
+    PrivacyNotice {
+        int id PK
+        string version UK
+    }
+    PrivacyConsent {
+        int id PK
+        int userId FK
+        int privacyNoticeId FK
+    }
+    Role ||--o{ User : has
+    User ||--o| Patient : has
+    User ||--o| Doctor : has
+    Specialisation ||--o{ Doctor : classifies
+    Doctor ||--o{ DoctorClinic : assigned_to
+    Clinic ||--o{ DoctorClinic : has
+    User ||--o{ ReceptionistClinic : assigned_to
+    Clinic ||--o{ ReceptionistClinic : has
+    Clinic ||--o{ ClinicOpeningHour : defines
+    Specialisation ||--o{ Service : categorises
+    Doctor ||--o{ DoctorService : provides
+    Service ||--o{ DoctorService : offered_by
+    Doctor ||--o{ DoctorConsultationType : supports
+    ConsultationType ||--o{ DoctorConsultationType : available_as
+    Doctor ||--o{ ScheduleTemplate : owns
+    Clinic ||--o{ ScheduleTemplate : hosts
+    Doctor ||--o{ Session : conducts
+    Clinic ||--o{ Session : hosts
+    ScheduleTemplate o|--o{ Session : generates
+    Session ||--o{ TimeSlot : contains
+    Doctor ||--o{ AvailabilityBlock : has
+    Clinic o|--o{ AvailabilityBlock : applies_to
+    Patient ||--o{ Appointment : books
+    TimeSlot ||--o{ Appointment : referenced_by
+    Service ||--o{ Appointment : selected_for
+    ConsultationType ||--o{ Appointment : uses
+    User o|--o{ Appointment : cancels
+    Appointment ||--o| SlotAllocation : allocated_by
+    TimeSlot ||--o| SlotAllocation : reserved_by
+    Appointment ||--o{ AppointmentStatusHistory : records
+    TimeSlot o|--o{ AppointmentStatusHistory : previous_slot
+    TimeSlot o|--o{ AppointmentStatusHistory : new_slot
+    User o|--o{ AppointmentStatusHistory : changes
+    Appointment ||--o| PatientArrival : has
+    Patient ||--o{ PatientArrival : records
+    User o|--o{ PatientArrival : records
+    Appointment ||--o| ConsultationNote : has
+    Doctor ||--o{ ConsultationNote : writes
+    User ||--o{ Notification : receives
+    User ||--o{ SupportRequest : submits
+    Clinic o|--o{ SupportRequest : relates_to
+    SupportRequest ||--o{ SupportReply : contains
+    User ||--o{ SupportReply : authors
+    User ||--o{ UserSession : has
+    User ||--o{ AccountToken : receives
+    User o|--o{ AuditLog : performs
+    User ||--o{ PrivacyConsent : gives
+    PrivacyNotice ||--o{ PrivacyConsent : accepted_in
+    Clinic o|--o{ Patient : preferred_by
+    ConsultationType o|--o{ Patient : preferred_by
+    Appointment ||--o| Feedback : rated_in
+    Patient ||--o{ Feedback : gives
+    Appointment o|--o{ Notification : about
+    Appointment o|--o{ SupportRequest : linked_to
+    User o|--o{ SupportRequest : escalates
+    User o|--o{ FaqEntry : updates

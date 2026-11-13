@@ -18,6 +18,9 @@ export default function Header() {
           <NavLink to="/" end className={linkClass}>
             Home
           </NavLink>
+          <NavLink to="/register" className={linkClass}>
+            Register
+          </NavLink>
         </div>
       </nav>
     </header>

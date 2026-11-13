@@ -13,6 +13,7 @@ function errorHandler(err, req, res, next) {
     error: {
       code: err.code || (status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST'),
       message: status >= 500 ? 'Something went wrong. Please try again later.' : err.message,
+      ...(status < 500 && err.fields ? { fields: err.fields } : {}),
     },
   });
 }
