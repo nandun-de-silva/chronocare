@@ -1,1 +1,545 @@
-<mxfile host="app.diagrams.net" type="device"><diagram id="overview" name="Overview"><mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="boundary" value="ChronoCare – Use Case Overview" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=16;spacingTop=8;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="230" y="40" width="660" height="860" as="geometry" /></mxCell><mxCell id="n_A" value="&lt;b&gt;Accounts and Security&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;UC-01 – UC-07, UC-48 – UC-49 · register, set up account, log in/out, reset password, close account, users, audit log&lt;/font&gt;" style="shape=folder;fontStyle=0;tabWidth=110;tabHeight=18;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;verticalAlign=middle;spacingTop=14;" vertex="1" parent="1"><mxGeometry x="430" y="270" width="260" height="80" as="geometry" /></mxCell><mxCell id="n_B" value="&lt;b&gt;Search and Profiles&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;UC-08 – UC-11 · search, doctor profile, patient profile, dashboard&lt;/font&gt;" style="shape=folder;fontStyle=0;tabWidth=110;tabHeight=18;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;verticalAlign=middle;spacingTop=14;" vertex="1" parent="1"><mxGeometry x="280" y="610" width="260" height="80" as="geometry" /></mxCell><mxCell id="n_C" value="&lt;b&gt;Appointments&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;UC-12 – UC-22 · book, reschedule, cancel, availability, consultations&lt;/font&gt;" style="shape=folder;fontStyle=0;tabWidth=110;tabHeight=18;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;verticalAlign=middle;spacingTop=14;" vertex="1" parent="1"><mxGeometry x="580" y="100" width="260" height="80" as="geometry" /></mxCell><mxCell id="n_D" value="&lt;b&gt;Support and Reception&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;UC-23 – UC-38 · support requests, notifications, reception desk&lt;/font&gt;" style="shape=folder;fontStyle=0;tabWidth=110;tabHeight=18;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;verticalAlign=middle;spacingTop=14;" vertex="1" parent="1"><mxGeometry x="430" y="440" width="260" height="80" as="geometry" /></mxCell><mxCell id="n_E" value="&lt;b&gt;Administration and Reports&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;UC-39 – UC-47 · doctors, services, clinics, schedules, reports&lt;/font&gt;" style="shape=folder;fontStyle=0;tabWidth=110;tabHeight=18;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;verticalAlign=middle;spacingTop=14;" vertex="1" parent="1"><mxGeometry x="580" y="780" width="260" height="80" as="geometry" /></mxCell><mxCell id="n_Visitor" value="Visitor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="450" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Patient" value="Patient" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="280" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Doctor" value="Doctor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="110" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Receptionist" value="Receptionist" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="980" y="280" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Administrator" value="Administrator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="980" y="620" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Email_Service" value="«system»&lt;br&gt;Email Service" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="980" y="450" width="30" height="60" as="geometry" /></mxCell><mxCell id="e1" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Visitor" target="n_A"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e2" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Visitor" target="n_B"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e3" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Visitor" target="n_D"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e4" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_A"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e5" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_B"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e6" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_C"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e7" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_D"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e8" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_A"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e9" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_C"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e10" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_A"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e11" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_C"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e12" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_D"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e13" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_A"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e14" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_D"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e15" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_E"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e16" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_A"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e17" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_C"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e18" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_D"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e20" value="" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_Visitor"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="legend" value="&lt;b&gt;Key&lt;/b&gt;&lt;br&gt;Solid line = actor takes part in the use case&lt;br&gt;Dashed arrow «include» = always happens (points to the included use case)&lt;br&gt;Dashed arrow «extend» = optional / conditional (points to the base use case)&lt;br&gt;Hollow triangle = generalisation (child actor inherits the parent's use cases)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="230" y="930" width="470" height="90" as="geometry" /></mxCell><mxCell id="e21" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_D"><mxGeometry relative="1" as="geometry" /></mxCell></root></mxGraphModel></diagram><diagram id="accounts" name="Accounts"><mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="boundary" value="ChronoCare – Accounts and Security (CC-74)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=16;spacingTop=8;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="340" y="40" width="560" height="512" as="geometry" /></mxCell><mxCell id="n_01" value="&lt;b&gt;UC-01&lt;/b&gt;&lt;br&gt;Register account" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="650" y="452" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_02" value="&lt;b&gt;UC-02&lt;/b&gt;&lt;br&gt;Verify email" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="650" y="364" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_03" value="&lt;b&gt;UC-03&lt;/b&gt;&lt;br&gt;Log in" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="390" y="364" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_04" value="&lt;b&gt;UC-04&lt;/b&gt;&lt;br&gt;Log out" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="650" y="188" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_05" value="&lt;b&gt;UC-05&lt;/b&gt;&lt;br&gt;Reset password" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="650" y="276" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_06" value="&lt;b&gt;UC-06&lt;/b&gt;&lt;br&gt;Manage user accounts" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="390" y="100" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_07" value="&lt;b&gt;UC-07&lt;/b&gt;&lt;br&gt;View audit log" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="390" y="188" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_Visitor" value="Visitor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="620" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Patient" value="Patient" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="485" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Doctor" value="Doctor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="215" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Receptionist" value="Receptionist" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="350" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Administrator" value="Administrator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="80" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Registered_User" value="Registered User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="200" y="350" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Email_Service" value="«system»&lt;br&gt;Email Service" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="990" y="350" width="30" height="60" as="geometry" /></mxCell><mxCell id="e1" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Visitor" target="n_01"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e2" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_02"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e3" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Registered_User" target="n_03"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e4" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Registered_User" target="n_04"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e5" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Registered_User" target="n_05"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e6" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_06"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e7" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_07"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e8" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_02"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e9" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_05"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e10" value="" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_Visitor"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e11" value="" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_Registered_User"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e12" value="" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_Registered_User"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e13" value="" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_Registered_User"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e14" value="" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_Registered_User"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="legend" value="&lt;b&gt;Key&lt;/b&gt;&lt;br&gt;Solid line = actor takes part in the use case&lt;br&gt;Dashed arrow «include» = always happens (points to the included use case)&lt;br&gt;Dashed arrow «extend» = optional / conditional (points to the base use case)&lt;br&gt;Hollow triangle = generalisation (child actor inherits the parent's use cases)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="340" y="740" width="470" height="90" as="geometry" /></mxCell><mxCell id="n_48" value="&lt;b&gt;UC-48&lt;/b&gt;&lt;br&gt;Set up account" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="650" y="100" width="200" height="60" as="geometry" /></mxCell><mxCell id="e16" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Registered_User" target="n_48"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e17" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_48"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="n_49" value="&lt;b&gt;UC-49&lt;/b&gt;&lt;br&gt;Close account" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="390" y="452" width="200" height="60" as="geometry" /></mxCell><mxCell id="e18" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_49"><mxGeometry relative="1" as="geometry" /></mxCell></root></mxGraphModel></diagram><diagram id="search" name="Search"><mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="boundary" value="ChronoCare – Search and Profiles (CC-28)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=16;spacingTop=8;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="230" y="40" width="440" height="476.8" as="geometry" /></mxCell><mxCell id="n_10" value="&lt;b&gt;UC-10&lt;/b&gt;&lt;br&gt;Manage patient profile" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="100" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_11" value="&lt;b&gt;UC-11&lt;/b&gt;&lt;br&gt;View patient dashboard" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="188" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_08" value="&lt;b&gt;UC-08&lt;/b&gt;&lt;br&gt;Search doctors and services" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="329" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_09" value="&lt;b&gt;UC-09&lt;/b&gt;&lt;br&gt;View doctor profile" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="417" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_Visitor" value="Visitor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="373" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Patient" value="Patient" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="144" width="30" height="60" as="geometry" /></mxCell><mxCell id="e1" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Visitor" target="n_08"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e2" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Visitor" target="n_09"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e3" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_10"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e4" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_11"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e5" value="" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_Visitor"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="legend" value="&lt;b&gt;Key&lt;/b&gt;&lt;br&gt;Solid line = actor takes part in the use case&lt;br&gt;Dashed arrow «include» = always happens (points to the included use case)&lt;br&gt;Dashed arrow «extend» = optional / conditional (points to the base use case)&lt;br&gt;Hollow triangle = generalisation (child actor inherits the parent's use cases)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="230" y="547" width="470" height="90" as="geometry" /></mxCell></root></mxGraphModel></diagram><diagram id="appointments" name="Appointments"><mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="boundary" value="ChronoCare – Appointments (CC-76)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=16;spacingTop=8;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="230" y="40" width="560" height="1092.8" as="geometry" /></mxCell><mxCell id="n_12" value="&lt;b&gt;UC-12&lt;/b&gt;&lt;br&gt;Book appointment" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="188" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_13" value="&lt;b&gt;UC-13&lt;/b&gt;&lt;br&gt;Reschedule appointment" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="364" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_14" value="&lt;b&gt;UC-14&lt;/b&gt;&lt;br&gt;Cancel appointment" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="452" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_17" value="&lt;b&gt;UC-17&lt;/b&gt;&lt;br&gt;Manage availability" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="593" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_18" value="&lt;b&gt;UC-18&lt;/b&gt;&lt;br&gt;View doctor dashboard" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="681" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_19" value="&lt;b&gt;UC-19&lt;/b&gt;&lt;br&gt;View appointment details" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="769" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_21" value="&lt;b&gt;UC-21&lt;/b&gt;&lt;br&gt;Add consultation notes" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="857" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_22" value="&lt;b&gt;UC-22&lt;/b&gt;&lt;br&gt;Update consultation information" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="945" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_20" value="&lt;b&gt;UC-20&lt;/b&gt;&lt;br&gt;Complete appointment" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="1033" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_29" value="&lt;b&gt;UC-29&lt;/b&gt;&lt;br&gt;Send notification" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="364" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_Patient" value="Patient" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="276" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Doctor" value="Doctor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="813" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Receptionist" value="Receptionist" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="1138" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Email_Service" value="«system»&lt;br&gt;Email Service" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="880" y="364" width="30" height="60" as="geometry" /></mxCell><mxCell id="e1" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_12"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e2" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_13"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e3" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_14"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e6" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_17"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e7" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_18"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e8" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_19"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e9" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_20"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e10" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_21"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e11" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_22"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e12" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_20"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e14" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_29"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e16" value="«include»" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_12" target="n_29"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e17" value="«include»" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_13" target="n_29"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-18" as="offset" /></mxGeometry></mxCell><mxCell id="e18" value="«include»" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_14" target="n_29"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="legend" value="&lt;b&gt;Key&lt;/b&gt;&lt;br&gt;Solid line = actor takes part in the use case&lt;br&gt;Dashed arrow «include» = always happens (points to the included use case)&lt;br&gt;Dashed arrow «extend» = optional / conditional (points to the base use case)&lt;br&gt;Hollow triangle = generalisation (child actor inherits the parent's use cases)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="230" y="1258" width="470" height="90" as="geometry" /></mxCell><mxCell id="note_wont" value="&lt;b&gt;Not in this version&lt;/b&gt;&lt;br&gt;UC-15 Pay online and UC-16 Add appointment to calendar were removed: both are &lt;b&gt;Won't have&lt;/b&gt; in CC-12 (FR-BOOK-10, FR-BOOK-11). The fee is paid at the clinic (AS-20)." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="540" y="100" width="220" height="110" as="geometry" /></mxCell></root></mxGraphModel></diagram><diagram id="support-and-reception" name="Support and Reception"><mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="boundary" value="ChronoCare – Support, Notifications and Reception (CC-81)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=16;spacingTop=8;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="230" y="40" width="820" height="688" as="geometry" /></mxCell><mxCell id="n_23" value="&lt;b&gt;UC-23&lt;/b&gt;&lt;br&gt;Submit support request" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="364" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_24" value="&lt;b&gt;UC-24&lt;/b&gt;&lt;br&gt;Reply to support request" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="276" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_25" value="&lt;b&gt;UC-25&lt;/b&gt;&lt;br&gt;Give feedback" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="452" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_26" value="&lt;b&gt;UC-26&lt;/b&gt;&lt;br&gt;View help page" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="628" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_27" value="&lt;b&gt;UC-27&lt;/b&gt;&lt;br&gt;View notifications" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="188" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_28" value="&lt;b&gt;UC-28&lt;/b&gt;&lt;br&gt;Set notification preferences" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="540" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_29" value="&lt;b&gt;UC-29&lt;/b&gt;&lt;br&gt;Send notification" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="628" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_30" value="&lt;b&gt;UC-30&lt;/b&gt;&lt;br&gt;Send appointment reminder" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="540" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_31" value="&lt;b&gt;UC-31&lt;/b&gt;&lt;br&gt;View clinic day list" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="800" y="452" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_32" value="&lt;b&gt;UC-32&lt;/b&gt;&lt;br&gt;Search patient" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="188" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_33" value="&lt;b&gt;UC-33&lt;/b&gt;&lt;br&gt;Register walk-in patient" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="100" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_34" value="&lt;b&gt;UC-34&lt;/b&gt;&lt;br&gt;Book for a patient" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="100" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_35" value="&lt;b&gt;UC-35&lt;/b&gt;&lt;br&gt;Reschedule or cancel for a patient" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="800" y="100" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_36" value="&lt;b&gt;UC-36&lt;/b&gt;&lt;br&gt;Mark patient arrived" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="452" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_37" value="&lt;b&gt;UC-37&lt;/b&gt;&lt;br&gt;View doctor schedules" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="800" y="628" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_38" value="&lt;b&gt;UC-38&lt;/b&gt;&lt;br&gt;Escalate support request" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="364" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_Visitor" value="Visitor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="485" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Patient" value="Patient" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="350" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Doctor" value="Doctor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="80" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Administrator" value="Administrator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="215" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Receptionist" value="Receptionist" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1140" y="350" width="30" height="60" as="geometry" /></mxCell><mxCell id="n_Email_Service" value="«system»&lt;br&gt;Email Service" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="1140" y="485" width="30" height="60" as="geometry" /></mxCell><mxCell id="e1" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Visitor" target="n_26"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e2" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_23"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e3" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_24"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e4" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_25"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e5" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_27"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e6" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_28"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e7" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Doctor" target="n_27"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e8" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_24"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e9" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_27"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e10" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_24"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e11" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_27"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e12" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_31"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e13" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_32"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e14" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_34"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e15" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_35"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e16" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_36"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e17" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_37"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e18" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Receptionist" target="n_38"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e19" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_29"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e20" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Email_Service" target="n_30"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e21" value="" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Patient" target="n_Visitor"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e22" value="«include»" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_34" target="n_32"><mxGeometry relative="1" as="geometry"><mxPoint x="48" y="0" as="offset" /></mxGeometry></mxCell><mxCell id="e23" value="«extend»&lt;br&gt;[patient has no account]" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_33" target="n_34"><mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-36" as="offset" /></mxGeometry></mxCell><mxCell id="e24" value="«extend»" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_38" target="n_24"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="legend" value="&lt;b&gt;Key&lt;/b&gt;&lt;br&gt;Solid line = actor takes part in the use case&lt;br&gt;Dashed arrow «include» = always happens (points to the included use case)&lt;br&gt;Dashed arrow «extend» = optional / conditional (points to the base use case)&lt;br&gt;Hollow triangle = generalisation (child actor inherits the parent's use cases)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="230" y="758" width="470" height="90" as="geometry" /></mxCell><mxCell id="note" value="⚠ To confirm at the 6 Nov review (CC-4 Q2, CC-11 AS-13): can reception staff &lt;b&gt;edit&lt;/b&gt; doctor schedules, or only view them (UC-37)?" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="720" y="758" width="380" height="90" as="geometry" /></mxCell></root></mxGraphModel></diagram><diagram id="administration" name="Administration"><mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="boundary" value="ChronoCare – Administration and Reports (CC-29)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;fontSize=16;spacingTop=8;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="230" y="40" width="720" height="868.3999999999999" as="geometry" /></mxCell><mxCell id="n_39" value="&lt;b&gt;UC-39&lt;/b&gt;&lt;br&gt;Manage doctors" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="100" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_44" value="&lt;b&gt;UC-44&lt;/b&gt;&lt;br&gt;Manage doctor schedules" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="346" y="201" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_41" value="&lt;b&gt;UC-41&lt;/b&gt;&lt;br&gt;Manage services" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="385" y="302" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_42" value="&lt;b&gt;UC-42&lt;/b&gt;&lt;br&gt;Manage clinics" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="404" y="404" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_43" value="&lt;b&gt;UC-43&lt;/b&gt;&lt;br&gt;Manage specialisations and consultation types" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="404" y="505" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_47" value="&lt;b&gt;UC-47&lt;/b&gt;&lt;br&gt;Manage help content (FAQ)" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="385" y="606" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_45" value="&lt;b&gt;UC-45&lt;/b&gt;&lt;br&gt;Generate reports" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="346" y="707" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_46" value="&lt;b&gt;UC-46&lt;/b&gt;&lt;br&gt;Download report" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="808" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_40" value="&lt;b&gt;UC-40&lt;/b&gt;&lt;br&gt;Handle affected appointments" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="700" y="150" width="200" height="60" as="geometry" /></mxCell><mxCell id="n_Administrator" value="Administrator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;labelBackgroundColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="60" y="454" width="30" height="60" as="geometry" /></mxCell><mxCell id="e1" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_39"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e2" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_41"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e3" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_42"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e4" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_43"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e5" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_44"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e6" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_45"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e7" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_46"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e8" value="" style="endArrow=none;html=1;rounded=0;strokeColor=#333333;" edge="1" parent="1" source="n_Administrator" target="n_47"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e9" value="«extend»&lt;br&gt;[future appointments affected]" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_40" target="n_39"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e10" value="«extend»&lt;br&gt;[future appointments affected]" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_40" target="n_44"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e11" value="«extend»" style="endArrow=open;endSize=12;dashed=1;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n_46" target="n_45"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="legend" value="&lt;b&gt;Key&lt;/b&gt;&lt;br&gt;Solid line = actor takes part in the use case&lt;br&gt;Dashed arrow «include» = always happens (points to the included use case)&lt;br&gt;Dashed arrow «extend» = optional / conditional (points to the base use case)&lt;br&gt;Hollow triangle = generalisation (child actor inherits the parent's use cases)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="230" y="938" width="470" height="90" as="geometry" /></mxCell><mxCell id="note" value="⚠ If the 6 Nov review allows reception staff to edit schedules, add the Receptionist actor with a line to UC-44." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;" vertex="1" parent="1"><mxGeometry x="720" y="938" width="380" height="90" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="app.diagrams.net">
+  <diagram id="overview" name="Overview">
+    <mxGraphModel dx="3045" dy="1264" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="boundary" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#263238;strokeWidth=2;fillColor=none;verticalAlign=top;spacingTop=12;fontStyle=1;fontSize=20;" value="ChronoCare System" vertex="1">
+          <mxGeometry height="1250" width="1260" x="339" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="heading01" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#455A64;" value="Accounts and Security" vertex="1">
+          <mxGeometry height="25" width="350" x="365" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="heading02" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#455A64;" value="Search and Profiles" vertex="1">
+          <mxGeometry height="25" width="350" x="365" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="heading03" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#455A64;" value="Appointments" vertex="1">
+          <mxGeometry height="25" width="350" x="365" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="heading04" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#455A64;" value="Support and Reception" vertex="1">
+          <mxGeometry height="25" width="350" x="360" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="heading05" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#455A64;" value="Administration and Reports" vertex="1">
+          <mxGeometry height="25" width="350" x="360" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="heading06" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=15;fontColor=#A33B35;" value="Email Notifications and Reception" vertex="1">
+          <mxGeometry height="25" width="400" x="360" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="uc01" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-01&#xa;Register Account" vertex="1">
+          <mxGeometry height="65" width="155" x="390" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="uc02" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-02&#xa;Log In" vertex="1">
+          <mxGeometry height="65" width="155" x="620" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="uc03" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-03&#xa;Log Out" vertex="1">
+          <mxGeometry height="65" width="155" x="850" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="uc04" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-04&#xa;Reset Password" vertex="1">
+          <mxGeometry height="65" width="155" x="1080" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="uc05" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-05&#xa;Manage Own Account" vertex="1">
+          <mxGeometry height="65" width="175" x="1310" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="uc08" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" value="UC-08&#xa;Search Doctors" vertex="1">
+          <mxGeometry height="65" width="155" x="390" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="uc09" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" value="UC-09&#xa;View Doctor Profile" vertex="1">
+          <mxGeometry height="65" width="155" x="620" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="uc10" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" value="UC-10&#xa;Manage Patient Profile" vertex="1">
+          <mxGeometry height="65" width="175" x="850" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="uc11" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" value="UC-11&#xa;View Dashboard" vertex="1">
+          <mxGeometry height="65" width="155" x="1100" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="uc12" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;" value="UC-12&#xa;Book Appointment" vertex="1">
+          <mxGeometry height="65" width="155" x="390" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="uc13" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;" value="UC-13&#xa;Reschedule Appointment" vertex="1">
+          <mxGeometry height="65" width="175" x="620" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="uc14" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;" value="UC-14&#xa;Cancel Appointment" vertex="1">
+          <mxGeometry height="65" width="165" x="870" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="uc15" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;" value="UC-15&#xa;Check Availability" vertex="1">
+          <mxGeometry height="65" width="155" x="1110" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="uc16" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;" value="UC-16&#xa;View Appointments" vertex="1">
+          <mxGeometry height="65" width="155" x="1340" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="uc17" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=12;" value="UC-17&#xa;Manage Availability" vertex="1">
+          <mxGeometry height="65" width="165" x="620" y="645" as="geometry" />
+        </mxCell>
+        <mxCell id="uc18" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=12;" value="UC-18&#xa;View Appointment Dashboard" vertex="1">
+          <mxGeometry height="65" width="190" x="1010" y="645" as="geometry" />
+        </mxCell>
+        <mxCell id="uc23" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=12;" value="UC-23&#xa;Submit Support Request" vertex="1">
+          <mxGeometry height="65" width="175" x="390" y="795" as="geometry" />
+        </mxCell>
+        <mxCell id="uc24" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=12;" value="UC-24&#xa;View Support Requests" vertex="1">
+          <mxGeometry height="65" width="175" x="630" y="795" as="geometry" />
+        </mxCell>
+        <mxCell id="uc25" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=12;" value="UC-25&#xa;Respond to Support Request" vertex="1">
+          <mxGeometry height="65" width="185" x="870" y="795" as="geometry" />
+        </mxCell>
+        <mxCell id="uc26" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=12;" value="UC-26&#xa;Manage Support Requests" vertex="1">
+          <mxGeometry height="65" width="180" x="1120" y="795" as="geometry" />
+        </mxCell>
+        <mxCell id="uc27" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=12;" value="UC-27&#xa;Receive Notifications" vertex="1">
+          <mxGeometry height="65" width="175" x="1360" y="795" as="geometry" />
+        </mxCell>
+        <mxCell id="uc28" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;" value="UC-28&#xa;Send Email Notification" vertex="1">
+          <mxGeometry height="65" width="175" x="390" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="uc29" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;" value="UC-29&#xa;Create Reception Booking" vertex="1">
+          <mxGeometry height="65" width="175" x="630" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="uc30" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;" value="UC-30&#xa;Manage Reception Bookings" vertex="1">
+          <mxGeometry height="65" width="185" x="870" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="uc31" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;" value="UC-31&#xa;Find Patient Record" vertex="1">
+          <mxGeometry height="65" width="175" x="1120" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="uc32" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#F8CECC;strokeColor=#B85450;fontSize=12;" value="UC-32&#xa;View Reception Schedule" vertex="1">
+          <mxGeometry height="65" width="175" x="1360" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="uc39" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-39&#xa;Manage Doctors" vertex="1">
+          <mxGeometry height="65" width="155" x="390" y="990" as="geometry" />
+        </mxCell>
+        <mxCell id="uc40" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-40&#xa;Manage Services" vertex="1">
+          <mxGeometry height="65" width="155" x="620" y="990" as="geometry" />
+        </mxCell>
+        <mxCell id="uc41" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-41&#xa;Manage Clinics" vertex="1">
+          <mxGeometry height="65" width="155" x="850" y="990" as="geometry" />
+        </mxCell>
+        <mxCell id="uc42" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-42&#xa;Manage Clinic Schedules" vertex="1">
+          <mxGeometry height="65" width="175" x="1080" y="990" as="geometry" />
+        </mxCell>
+        <mxCell id="uc43" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-43&#xa;Generate Reports" vertex="1">
+          <mxGeometry height="65" width="155" x="1330" y="990" as="geometry" />
+        </mxCell>
+        <mxCell id="uc44" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-44&#xa;View Reports" vertex="1">
+          <mxGeometry height="65" width="155" x="390" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="uc45" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-45&#xa;Manage System Users" vertex="1">
+          <mxGeometry height="65" width="175" x="620" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="uc46" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-46&#xa;Deactivate Doctor Account" vertex="1">
+          <mxGeometry height="65" width="185" x="870" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="uc47" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-47&#xa;View Administrative Dashboard" vertex="1">
+          <mxGeometry height="65" width="190" x="1120" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="uc48" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=12;" value="UC-48&#xa;View Audit Records" vertex="1">
+          <mxGeometry height="65" width="155" x="1370" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="visitor" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;" value="Visitor" vertex="1">
+          <mxGeometry height="100" width="50" x="80" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="patient" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;" value="Patient" vertex="1">
+          <mxGeometry height="100" width="50" x="80" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="doctor" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;" value="Doctor" vertex="1">
+          <mxGeometry height="100" width="50" x="1710" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="receptionist" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;" value="Receptionist" vertex="1">
+          <mxGeometry height="100" width="50" x="1710" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="administrator" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;" value="Administrator" vertex="1">
+          <mxGeometry height="100" width="50" x="1710" y="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="email" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;" value="Email Service" vertex="1">
+          <mxGeometry height="100" width="50" x="80" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="a01" edge="1" parent="1" source="visitor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc01">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a02" edge="1" parent="1" source="visitor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc02">
+          <mxGeometry relative="1" x="-0.1904" as="geometry">
+            <Array as="points">
+              <mxPoint x="375" y="185" />
+              <mxPoint x="375" y="130" />
+              <mxPoint x="697.5" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a03" edge="1" parent="1" source="visitor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc08">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="185" />
+              <mxPoint x="190" y="357.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a04" edge="1" parent="1" source="visitor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc09">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="697.5" y="220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a05" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc05">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a06" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc10">
+          <mxGeometry relative="1" x="-0.1624" as="geometry">
+            <Array as="points">
+              <mxPoint x="561" y="440" />
+              <mxPoint x="561" y="280" />
+              <mxPoint x="851" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a07" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc12">
+          <mxGeometry relative="1" x="0.017" as="geometry">
+            <Array as="points">
+              <mxPoint x="260" y="440" />
+              <mxPoint x="260" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a08" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a09" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a10" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a11" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a12" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc27">
+          <mxGeometry relative="1" x="-0.0003" as="geometry">
+            <Array as="points">
+              <mxPoint x="1330" y="440" />
+              <mxPoint x="1330" y="780" />
+              <mxPoint x="1447.5" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a13" edge="1" parent="1" source="doctor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc05">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a14" edge="1" parent="1" source="doctor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc17">
+          <mxGeometry relative="1" x="0.043" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="450" />
+              <mxPoint x="800" y="677.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a15" edge="1" parent="1" source="doctor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a16" edge="1" parent="1" source="doctor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a17" edge="1" parent="1" source="receptionist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc29">
+          <mxGeometry relative="1" x="-0.0301" as="geometry">
+            <Array as="points">
+              <mxPoint x="717.5" y="870" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a18" edge="1" parent="1" source="receptionist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc30">
+          <mxGeometry relative="1" x="-0.0384" as="geometry">
+            <Array as="points">
+              <mxPoint x="962.5" y="870" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a19" edge="1" parent="1" source="receptionist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc31">
+          <mxGeometry relative="1" x="0.1612" as="geometry">
+            <Array as="points">
+              <mxPoint x="1735" y="780" />
+              <mxPoint x="1550" y="780" />
+              <mxPoint x="1550" y="870" />
+              <mxPoint x="1207.5" y="870" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a20" edge="1" parent="1" source="receptionist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a21" edge="1" parent="1" source="receptionist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc24">
+          <mxGeometry relative="1" x="-0.1089" as="geometry">
+            <Array as="points">
+              <mxPoint x="1320" y="870" />
+              <mxPoint x="1320" y="780" />
+              <mxPoint x="717.5" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a22" edge="1" parent="1" source="receptionist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc25">
+          <mxGeometry relative="1" x="-0.1878" as="geometry">
+            <Array as="points">
+              <mxPoint x="1735" y="780" />
+              <mxPoint x="962.5" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a23" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc39">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="467.5" y="1090" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a24" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc40">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="697.5" y="1090" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a25" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc41">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="927.5" y="1090" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a26" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc42">
+          <mxGeometry relative="1" x="-0.0788" as="geometry">
+            <Array as="points">
+              <mxPoint x="1735" y="1210" />
+              <mxPoint x="1110" y="1210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a27" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc43">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1735" y="1030" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a28" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc44">
+          <mxGeometry relative="1" x="0.0162" as="geometry">
+            <Array as="points">
+              <mxPoint x="467.5" y="1090" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a29" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc45">
+          <mxGeometry relative="1" x="0.0306" as="geometry">
+            <Array as="points">
+              <mxPoint x="1252.5" y="1080" />
+              <mxPoint x="1252.5" y="1090" />
+              <mxPoint x="707.5" y="1090" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a30" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc46">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1670" y="1110" />
+              <mxPoint x="1670" y="1200" />
+              <mxPoint x="962.5" y="1200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a31" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc47">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1680" y="1110" />
+              <mxPoint x="1680" y="1170" />
+              <mxPoint x="1215" y="1170" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a32" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc48">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1690" y="1110" />
+              <mxPoint x="1690" y="1127.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a33" edge="1" parent="1" source="email" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a34" edge="1" parent="1" source="email" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc27">
+          <mxGeometry relative="1" x="-0.0838" as="geometry">
+            <Array as="points">
+              <mxPoint x="105" y="760" />
+              <mxPoint x="820" y="760" />
+              <mxPoint x="820" y="780" />
+              <mxPoint x="1361" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a35" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc03">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="440" />
+              <mxPoint x="210" y="120" />
+              <mxPoint x="927.5" y="120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a36" edge="1" parent="1" source="doctor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc03">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1685" y="450" />
+              <mxPoint x="1685" y="115" />
+              <mxPoint x="927.5" y="115" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a37" edge="1" parent="1" source="receptionist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc03">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1665" y="840" />
+              <mxPoint x="1665" y="105" />
+              <mxPoint x="927.5" y="105" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a38" edge="1" parent="1" source="administrator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc03">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1645" y="1110" />
+              <mxPoint x="1645" y="95" />
+              <mxPoint x="927.5" y="95" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a39" edge="1" parent="1" source="visitor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc04">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="185" />
+              <mxPoint x="220" y="120" />
+              <mxPoint x="1157.5" y="120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a40" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc11">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="440" />
+              <mxPoint x="240" y="300" />
+              <mxPoint x="1177.5" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a41" edge="1" parent="1" source="receptionist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.2;endArrow=none;" target="uc26">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1600" y="840" />
+              <mxPoint x="1600" y="827.5" />
+              <mxPoint x="1210" y="827.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen01" edge="1" parent="1" source="patient" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#455A64;strokeWidth=1.4;endArrow=block;endFill=0;" target="visitor">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="175" y="440" />
+              <mxPoint x="175" y="185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inc01" edge="1" parent="1" source="uc12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7A5C00;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" target="uc02">
+          <mxGeometry relative="1" x="0.0019" as="geometry">
+            <Array as="points">
+              <mxPoint x="467.5" y="480" />
+              <mxPoint x="780" y="480" />
+              <mxPoint x="780" y="167.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inc02" edge="1" parent="1" source="uc12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7A5C00;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" target="uc15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="565" y="495" />
+              <mxPoint x="1187" y="495" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inc03" edge="1" parent="1" source="uc13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7A5C00;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" target="uc15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="450" />
+              <mxPoint x="1187" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inc04" edge="1" parent="1" source="uc29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7A5C00;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" target="uc15">
+          <mxGeometry relative="1" x="-0.0264" as="geometry">
+            <Array as="points">
+              <mxPoint x="717.5" y="970" />
+              <mxPoint x="1600" y="970" />
+              <mxPoint x="1600" y="620" />
+              <mxPoint x="1187.5" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inclabel01" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#7A5C00;fillColor=#FFF8DC;strokeColor=#D6B656;strokeWidth=1;spacing=4;" value="&lt;code&gt;&amp;lt;&amp;lt;include&amp;gt;&amp;gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="26" width="115" x="545" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="inclabel02" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#7A5C00;fillColor=#FFF8DC;strokeColor=#D6B656;strokeWidth=1;spacing=4;" value="&lt;code&gt;&amp;lt;&amp;lt;include&amp;gt;&amp;gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="26" width="115" x="985" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="inclabel03" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#7A5C00;fillColor=#FFF8DC;strokeColor=#D6B656;strokeWidth=1;spacing=4;" value="&lt;code&gt;&amp;lt;&amp;lt;include&amp;gt;&amp;gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="26" width="115" x="830" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="inclabel04" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#7A5C00;fillColor=#FFF8DC;strokeColor=#D6B656;strokeWidth=1;spacing=4;" value="&lt;code&gt;&amp;lt;&amp;lt;include&amp;gt;&amp;gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="26" width="115" x="1380" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="ext01" edge="1" parent="1" source="uc28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#A33B35;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" target="uc12">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="922" />
+              <mxPoint x="350" y="542" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext02" edge="1" parent="1" source="uc28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#A33B35;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" target="uc13">
+          <mxGeometry relative="1" x="-0.0522" as="geometry">
+            <Array as="points">
+              <mxPoint x="477.5" y="960" />
+              <mxPoint x="610" y="960" />
+              <mxPoint x="610" y="542" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext03" edge="1" parent="1" source="uc28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#A33B35;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;" target="uc14">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="477.5" y="960" />
+              <mxPoint x="1080" y="960" />
+              <mxPoint x="1080" y="542" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="extlabel01" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#A33B35;fillColor=#FCE8E6;strokeColor=#B85450;strokeWidth=1;spacing=4;rotation=-90;" value="&lt;code&gt;&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="26" width="115" x="315.5" y="674.5" as="geometry" />
+        </mxCell>
+        <mxCell id="extlabel02" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#A33B35;fillColor=#FCE8E6;strokeColor=#B85450;strokeWidth=1;spacing=4;rotation=-90;" value="&lt;code&gt;&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="26" width="115" x="525.5" y="652" as="geometry" />
+        </mxCell>
+        <mxCell id="extlabel03" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#A33B35;fillColor=#FCE8E6;strokeColor=#B85450;strokeWidth=1;spacing=4;rotation=-90;" value="&lt;code&gt;&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="26" width="80" x="1023" y="586.5" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#455A64;strokeWidth=1;" value="" vertex="1">
+          <mxGeometry height="150" width="220" x="70" y="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="legendTitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=13;" value="Legend" vertex="1">
+          <mxGeometry height="22" width="180" x="85" y="1088" as="geometry" />
+        </mxCell>
+        <mxCell id="legendAssociation" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;" value="Solid line = actor association" vertex="1">
+          <mxGeometry height="20" width="190" x="85" y="1115" as="geometry" />
+        </mxCell>
+        <mxCell id="legendDependency" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" value="Dashed open arrow = &lt;&lt;include&gt;&gt; / &lt;&lt;exclude&gt;&gt;" vertex="1">
+          <mxGeometry height="32" width="195" x="85" y="1145" as="geometry" />
+        </mxCell>
+        <mxCell id="legendGeneralisation" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" value="Hollow triangle = actor generalisation" vertex="1">
+          <mxGeometry height="32" width="195" x="85" y="1185" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
