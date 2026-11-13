@@ -263,3 +263,4 @@ is approved.
 
 The corresponding draw.io class diagram is maintained separately as the
 visual representation of this document.
+![UML class diagram](class-diagram.jpeg)
