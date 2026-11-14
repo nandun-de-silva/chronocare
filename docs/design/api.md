@@ -607,16 +607,19 @@ History must be append-only through ordinary API operations.
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
-| GET | `/api/doctors/me/sessions` | Doctor | View own sessions |
-| POST | `/api/doctors/me/sessions` | Doctor | Create own session |
-| PATCH | `/api/doctors/me/sessions/:sessionId` | Doctor | Update own session |
-| POST | `/api/doctors/me/sessions/:sessionId/block` | Doctor | Block a supported date/time range |
-| GET | `/api/doctors/me/session-templates` | Doctor | View recurring patterns |
-| POST | `/api/doctors/me/session-templates` | Doctor | Create recurring patterns |
-| PATCH | `/api/doctors/me/session-templates/:templateId` | Doctor | Update recurring patterns |
+| GET | `/api/doctors/me/sessions` | Doctor | View own sessions (built in CC-35) |
+| POST | `/api/doctors/me/sessions` | Doctor | Create own session (built in CC-35) |
+| PATCH | `/api/doctors/me/sessions/:sessionId` | Doctor | Update own session (planned) |
+| GET | `/api/doctors/me/schedule-templates` | Doctor | View recurring patterns (built in CC-35) |
+| POST | `/api/doctors/me/schedule-templates` | Doctor | Create recurring patterns (built in CC-35) |
+| PATCH | `/api/doctors/me/schedule-templates/:templateId` | Doctor | Update recurring patterns (planned) |
+| GET | `/api/doctors/me/availability-blocks` | Doctor | View own blocked periods (built in CC-35) |
+| POST | `/api/doctors/me/availability-blocks` | Doctor | Block a date/time range, for example leave (built in CC-35) |
 | GET | `/api/clinics/:clinicId/sessions` | Receptionist, Admin; Doctor within own scope | View clinic schedules |
 | POST | `/api/admin/sessions` | Admin | Create or manage sessions |
 | PATCH | `/api/admin/sessions/:sessionId` | Admin | Update sessions |
+
+The endpoints marked "built in CC-35" are in `server/src/routes/availability.routes.js`, mounted behind `requireAuth` and `requireRole('DOCTOR')` (CC-34). The doctor ID always comes from the session, never from the request. Request and response details, error codes such as `BOOKED_SLOTS_AFFECTED` and the scheduling rules are in [api-doctor-availability.md](api-doctor-availability.md).
 
 ### 6.1 Schedule validation
 
