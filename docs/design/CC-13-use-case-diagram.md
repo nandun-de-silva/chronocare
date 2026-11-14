@@ -89,7 +89,30 @@ The following files are maintained as the deliverables for CC-13:
 |---|---|
 | `use-case-diagram.drawio` | Editable source diagram. |
 | `use-case-diagram.png` | Exported diagram for viewing and inclusion in the project report. |
+| `use-case-diagram-accounts.png` | Close-up of the Accounts and Security area. |
+| `use-case-diagram-search.png` | Close-up of the Search and Profiles area. |
+| `use-case-diagram-appointments.png` | Close-up of the Appointments area. |
+| `use-case-diagram-support.png` | Close-up of the Support Requests area. |
+| `use-case-diagram-admin.png` | Close-up of the Administration and Reports area. |
 | `CC-13-use-case-diagram.md` | Supporting documentation describing the diagram. |
+
+The close-ups are easier to read than the full diagram and can be used next to the use case narratives (CC-28, CC-29, CC-74, CC-76).
+
+### 6.1 Full diagram
+
+![ChronoCare use case diagram](use-case-diagram.png)
+
+### 6.2 Close-ups by area
+
+![Accounts and Security](use-case-diagram-accounts.png)
+
+![Search and Profiles](use-case-diagram-search.png)
+
+![Appointments](use-case-diagram-appointments.png)
+
+![Support Requests](use-case-diagram-support.png)
+
+![Administration and Reports](use-case-diagram-admin.png)
 
 ## 7. Report Integration
 
