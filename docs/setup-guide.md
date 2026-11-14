@@ -157,6 +157,23 @@ Example: the password `Pass@123` is written `Pass%40123`.
 
 Leave the other lines (`PORT=4000`, `CLIENT_ORIGIN=http://localhost:5173`) as they are. Save the file.
 
+### 3.3 Make your own secret keys
+
+`server/.env` also has two secret keys: `PASSWORD_PEPPER` (mixed into every password before hashing, CC-32) and `JWT_SECRET` (signs the login cookie, CC-33). The example values work on your laptop, but it is better to make your own. Run this command **twice** and paste one result into each line:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+```env
+PASSWORD_PEPPER=<first result>
+JWT_SECRET=<second result>
+```
+
+The two keys must be different. Never share them or commit them. If you change `PASSWORD_PEPPER` later, the passwords of accounts you already registered stop working (register them again); changing `JWT_SECRET` only logs you out.
+
+> **Already have a `server/.env` from before CC-33?** Add the `JWT_SECRET` line yourself (copy it from `server/.env.example`), otherwise the API stops at start-up with `JWT_SECRET must be at least 32 characters`.
+
 > **Never commit `server/.env`.** It is listed in `.gitignore`, so Git ignores it.
 
 **Check:** run `git check-ignore -v server/.env`. It must print a line ending in `server/.env` that names `.gitignore`. If it prints **nothing**, the file is **not** ignored: stop and tell Nandun before you commit anything. Also, if `git status` ever shows `.env`, stop and tell Nandun.
@@ -370,6 +387,7 @@ Move the Jira ticket to **Done**.
 | `git clone` says "Repository not found" | You have not accepted the GitHub invitation, or you signed in with another account | Accept the invitation (2.1). In Windows **Credential Manager**, remove the `git:https://github.com` entry and clone again |
 | `npm install` fails with `EPERM` or `EBUSY` | Another program (OneDrive, antivirus, a running `npm run dev`) is using the files | Stop `npm run dev`, move the project out of OneDrive (2.2), run `npm install` again |
 | `Invalid settings in server/.env: DATABASE_URL is missing` | `server/.env` does not exist or is in the wrong folder | Do step 3.1. The file must be `chronocare/server/.env`, not `chronocare/.env` |
+| `Invalid settings in server/.env: JWT_SECRET must be at least 32 characters` (or `PASSWORD_PEPPER ...`) | Your `server/.env` is older than CC-32 or CC-33 | Do step 3.3 |
 | `prisma:migrate` error **P1000** "Authentication failed" | Wrong password in `DATABASE_URL` | Check the password in `server/.env`, and replace special characters (3.2) |
 | `prisma:migrate` error **P1001** "Can't reach database server" | MySQL is not running | Open **Services** (Win+R, `services.msc`), find **MySQL84** (or **MySQL80** for MySQL 8.0), click **Start** and set Startup type to **Automatic** |
 | Home page shows **Database: down** | The API runs but cannot reach MySQL. Most often `server/.env` is **missing** (check with `Test-Path server\.env`, it must print `True`), or it has the wrong password (P1000), or MySQL is not running (P1001) | Create or fix `server/.env` (3.1, 3.2) or start MySQL, **then stop and restart `npm run dev`**: the API reads `server/.env` only when it starts |
