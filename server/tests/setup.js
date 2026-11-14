@@ -2,3 +2,5 @@
 // your real server/.env (so they also run on GitHub, where there is no .env).
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = 'mysql://test:test@localhost:3306/chronocare_test';
+
+process.env.PASSWORD_PEPPER = 'test-pepper-only-for-automated-tests-0123456789abcdef';
