@@ -4,7 +4,7 @@ This is the detailed contract for the doctor availability endpoints built in CC-
 
 **Module:** Software Development Practices
 **Related work:** CC-35 – Doctor Availability API with Tests
-**Status:** API contract documented; service, controller, dependency-injected routes and HTTP-level tests implemented; CC-34 authentication integration pending
+**Status:** Implemented and merged into develop (PR #43, 14 Nov 2026). Routes are mounted behind CC-34 `requireAuth` and `requireRole('DOCTOR')`
 **Base path:** `/api`
 **Backend:** Node.js, Express 5, Prisma 6
 **Database:** MySQL 8
@@ -132,7 +132,7 @@ The current route tests use test-only middleware to verify these boundaries. Thi
 
 The exact middleware imports, `req.user` structure and role-checking implementation must follow CC-34. They must not be independently recreated in CC-35.
 
-**Production integration remains pending:** The availability router must not be mounted in `server/src/routes/index.js` until the actual CC-34 middleware and doctor-identity resolver are available and integrated.
+**Production integration:** Done. The router is mounted in `server/src/routes/index.js` with the CC-34 middleware, and the doctor ID is resolved from `req.user.doctorId`.
 
 ## 4. Doctor session endpoints
 
@@ -451,11 +451,11 @@ The global error handler currently exposes these structured details for `BOOKED_
 
 ## 9. Implementation dependencies and limitations
 
-1. **CC-34 authentication:** The availability router accepts injected authentication, authorisation and doctor-identity dependencies. The actual CC-34 middleware and authenticated-user structure are not yet integrated. The router must not be mounted in the production route index until that integration is completed. Test-only middleware does not establish production authentication.
+1. **CC-34 authentication:** The availability router accepts injected authentication, authorisation and doctor-identity dependencies. In `server/src/routes/index.js` it is created with `requireRole('DOCTOR')` for viewing and managing, and the doctor ID comes from the session (`req.user.doctorId`). It is listed under `PROTECTED`, so `requireAuth` runs first.
 
 2. **Error details:** The global error handler now safely returns structured details for the recognised `BOOKED_SLOTS_AFFECTED` conflict. It does not expose arbitrary error details, stack traces, SQL information or internal file paths in server-error responses.
 
-3. **Service and API tests:** Service, scheduling-rule, timezone, availability-block and HTTP route tests are implemented. Supertest exercises the six availability routes using injected test dependencies. These tests verify route behaviour and test-only permission boundaries; they do not verify the real CC-34 integration or a complete production HTTP deployment.
+3. **Service and API tests:** Service, scheduling-rule, timezone, availability-block and HTTP route tests are implemented. Supertest exercises the six availability routes using injected test dependencies. `availability.integration.test.js` checks the routes with real CC-34 session handling (mocked database), and the CC-34 route safety test checks that all six routes answer 401 without a login. A full deployment against MySQL is still to be tested.
 
 4. **Update operations:** The current availability service does not export session-update or schedule-template-update functions. PATCH endpoints are therefore not included in this contract.
 
@@ -463,7 +463,7 @@ The global error handler currently exposes these structured details for `BOOKED_
 
 6. **Availability search integration:** Search and profile endpoints must use the active slot state so that deactivated free slots are no longer presented as bookable. This integration must be verified separately; passing the CC-35 tests does not establish that all search and profile endpoints already honour this rule.
 
-7. **Production route mounting:** The router is implemented as a dependency-injected factory and tested independently. It is not yet mounted in `server/src/routes/index.js`, because the real CC-34 authentication integration remains pending.
+7. **Production route mounting:** The router is mounted in `server/src/routes/index.js` under `PROTECTED` (done when CC-34 was merged).
 
 8. **Update and cancellation scope:** The current API contract covers creation and listing operations. It does not provide PATCH or DELETE operations for sessions, templates or availability blocks.
 
@@ -481,23 +481,22 @@ The global error handler currently exposes these structured details for `BOOKED_
 | Express availability router factory | Implemented and exercised by route tests |
 | Supertest availability endpoint tests | Implemented and passing with test-only dependencies |
 | API documentation | Updated to reflect current implementation |
-| CC-34 authentication integration | Blocked by CC-34 dependency |
-| Production route mounting | Pending CC-34 integration |
-| Real authentication and authorisation verification | Pending CC-34 integration |
+| CC-34 authentication integration | Done (`requireAuth` + `requireRole('DOCTOR')`) |
+| Production route mounting | Done (`PROTECTED` in `server/src/routes/index.js`) |
+| Real authentication and authorisation verification | Tested: integration test with CC-34 sessions, and the route safety test (401 without a login) |
 | Availability search/profile integration | Requires separate verification |
 | Database-level concurrency protection | Not established |
 | Final full test and lint verification | Passed for the current implementation |
 
-**Latest verification results:**
+**Latest verification results (develop after PR #43, 14 Nov 2026):**
 
 ```text
-Test Suites: 8 passed, 8 total
-Tests:       94 passed, 94 total
-Snapshots:   0 total
+Test Suites: 19 passed, 19 total
+Tests:       196 passed, 196 total
 ```
 
-ESLint also completed successfully with no reported errors.
+ESLint, Prettier and the build also pass, and the website tests (Vitest, 6 tests) pass.
 
-These results confirm the current automated test and lint status. They do not establish real CC-34 authentication integration, production route availability, search/profile integration or database-level concurrency safety.
+These results confirm the CC-34 integration and the protected routes. They do not establish search/profile integration or database-level concurrency safety (sections 9.5 and 9.6).
 
-**Completion criterion:** CC-35 should only be considered fully integrated when the real CC-34 authentication and authorisation middleware is connected, the protected router is mounted in the production route index, the integrated HTTP behaviour is verified, the relevant availability requirements are confirmed, and the documented API behaviour matches the resulting implementation.
+**Completion criterion:** CC-35 is integrated with CC-34 and mounted. It is fully complete when search and profile use the active slot state (9.6) and booking and blocking are protected at database level (9.5).
