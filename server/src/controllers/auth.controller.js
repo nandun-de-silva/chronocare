@@ -1,6 +1,7 @@
 // HTTP only: pass the cleaned body to the service and send its answer.
 const registerService = require('../services/register.service');
 const loginService = require('../services/login.service');
+const emailVerification = require('../services/email-verification.service');
 const session = require('../lib/session');
 
 async function register(req, res, next) {
@@ -45,4 +46,23 @@ function me(req, res) {
   res.json({ user: { id: userId, fullName, email, role, emailVerified } });
 }
 
-module.exports = { register, login, logout, me };
+// POST /api/auth/verify-email -> 200, or 400 LINK_INVALID for any bad link (CC-38).
+async function verifyEmail(req, res, next) {
+  try {
+    res.json(await emailVerification.verifyEmail(req.body.token, { ip: req.ip }));
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /api/auth/resend-verification -> 202 (new link sent) or 200 (already verified).
+async function resendVerification(req, res, next) {
+  try {
+    const { status, body } = await emailVerification.resendVerification(req.user, { ip: req.ip });
+    res.status(status).json(body);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { register, login, logout, me, verifyEmail, resendVerification };

@@ -2,9 +2,10 @@
 // (me, logout) are in session.routes.js, on the protected router (CC-34).
 const { Router } = require('express');
 const validate = require('../middleware/validate');
-const { registerLimiter, loginLimiter } = require('../middleware/rateLimit');
+const { registerLimiter, loginLimiter, verifyEmailLimiter } = require('../middleware/rateLimit');
 const { registerSchema } = require('../schemas/register.schema');
 const { loginSchema } = require('../schemas/login.schema');
+const { verifyEmailSchema } = require('../schemas/verify-email.schema');
 const authController = require('../controllers/auth.controller');
 
 const router = Router();
@@ -17,5 +18,14 @@ router.post('/register', registerLimiter, validate(registerSchema), authControll
 
 // POST /api/auth/login - public, at most 10 per 15 minutes per IP (SEC-PW-06).
 router.post('/login', loginLimiter, validate(loginSchema), authController.login);
+
+// POST /api/auth/verify-email - public: the token in the body is the proof (CC-38, CC-30 4.3).
+// The token is never accepted in the URL, so it does not end up in request logs.
+router.post(
+  '/verify-email',
+  verifyEmailLimiter,
+  validate(verifyEmailSchema),
+  authController.verifyEmail,
+);
 
 module.exports = router;
