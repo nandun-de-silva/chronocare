@@ -175,6 +175,7 @@ Authentication endpoints follow the security requirements in CC-30.
 | POST | `/api/auth/setup-account` | Public, valid token | Complete staff or walk-in account setup |
 | POST | `/api/auth/change-password` | Authenticated | Change current password |
 | POST | `/api/auth/mfa/verify` | Valid MFA challenge | Verify administrator MFA challenge |
+| GET | `/api/privacy-notice/current` | Public | Return the current privacy notice (`version`, `content`, `effectiveAt`) shown before registration |
 
 ### 3.1 Registration
 
@@ -188,12 +189,32 @@ Example request:
 {
   "fullName": "Example Patient",
   "email": "patient@example.com",
-  "mobile": "0771234567",
+  "mobileNumber": "0771234567",
+  "nicNumber": "199012345678",
   "password": "a-long-example-passphrase",
-  "privacyNoticeAccepted": true,
-  "privacyNoticeVersion": "1.0"
+  "privacyNoticeVersion": "1.0",
+  "privacyConsent": true
 }
 ```
+
+These are the field names used by the implemented schema (`server/src/schemas/register.schema.js`, CC-32):
+
+| Field | Rule |
+|---|---|
+| `fullName` | Required, 2 to 150 characters |
+| `email` | Required, valid email address, stored in lower case |
+| `mobileNumber` | Required, Sri Lankan mobile number such as `0771234567` or `+94771234567` |
+| `nicNumber` | NIC such as `199012345678` or `901234567V` |
+| `passportNumber` | Letters and digits, 6 to 20 characters |
+| `password` | Required, 15 to 64 characters, not a known breached password |
+| `privacyNoticeVersion` | Required, must match the current notice from `GET /api/privacy-notice/current` |
+| `privacyConsent` | Required, must be `true` |
+| `preferredContactMethod` | Optional: `EMAIL`, `SMS` or `PHONE` |
+| `preferredClinicId`, `preferredConsultationTypeId` | Optional positive whole numbers (the registration screen does not ask for them yet) |
+
+At least one of `nicNumber` or `passportNumber` is required (AS-02: NIC for citizens, passport for non-citizens). Any other field, such as `role`, is refused.
+
+The response is always `202 Accepted` with the same message, whether the account was created or the email, NIC or passport is already registered. If the privacy notice version is out of date, the server returns `409 NOTICE_CHANGED`. Registration is limited to 5 attempts per hour per IP address (`429`).
 
 The server must:
 
@@ -989,14 +1010,17 @@ The MFA verification endpoint is a specific pre-authentication exception and mus
 
 Because authentication uses a cookie-based session, the API must implement CSRF protection for state-changing requests.
 
-For authenticated state-changing methods, including POST, PUT, PATCH and DELETE, the server must:
+For every state-changing method (POST, PUT, PATCH and DELETE), including public ones such as registration and login, the server must:
 
-1. Validate the request Origin against the approved application origin.
-2. Reject missing or untrusted Origin values where required by the security policy.
-3. Apply the agreed SameSite cookie behaviour.
-4. Avoid treating CORS configuration as a replacement for CSRF protection.
+1. Require the custom header `X-ChronoCare-Request: 1`. Another website cannot add this header without a CORS preflight, and CORS only allows the ChronoCare client origin.
+2. If the browser sends an `Origin` header, accept it only when it exactly matches the approved client origin (`CLIENT_ORIGIN`). A different origin, or the value `null`, is refused.
+3. Not fall back to `Referer`, because ChronoCare sends `Referrer-Policy: no-referrer`.
+4. Apply the agreed SameSite cookie behaviour (`Lax`, section 3.2).
+5. Avoid treating CORS configuration as a replacement for CSRF protection.
 
-The implementation must follow the detailed CC-30 security rules.
+A refused request returns `403` with the code `REQUEST_REFUSED`. This is implemented by the `checkOrigin` middleware (`server/src/middleware/checkOrigin.js`, CC-32). The React client adds the header to every request through `apiFetch` (`client/src/api/client.js`).
+
+The implementation must follow the detailed CC-30 security rules (CC-30 section 7).
 
 ---
 
