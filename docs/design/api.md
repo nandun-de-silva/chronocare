@@ -1,501 +1,1302 @@
-# ChronoCare API Design
+# ChronoCare — CC-75 API Design
 
-**Module:** Software Development Practices
-**Related work:** CC-35 – Doctor Availability API with Tests
-**Status:** API contract documented; service, controller, dependency-injected routes and HTTP-level tests implemented; CC-34 authentication integration pending
-**Base path:** `/api`
-**Backend:** Node.js, Express 5, Prisma 6
+**Jira ticket:** CC-75 — API Design
+**Project:** ChronoCare
+**Status:** Final candidate — pending technical review and approval
+**Backend:** Node.js, Express and Prisma ORM 6.x
 **Database:** MySQL 8
-**Timezone:** `Asia/Colombo` for all user-entered and displayed schedule dates and times
+**Frontend:** React
+**API base path:** `/api`
+**Timezone:** `Asia/Colombo` for user input and display; UTC for stored timestamps
 
 ---
 
 ## 1. Purpose and scope
 
-This document defines the REST API contract for managing doctor availability.
+This document defines the REST API used by the ChronoCare React application to communicate with the Express backend.
 
-The CC-35 implementation currently provides service-layer operations for:
+It translates the functional requirements in CC-2 to CC-6, non-functional requirements in CC-10, assumptions and decisions in CC-11, MoSCoW priorities in CC-12, database design in CC-26 and security design in CC-30 into a consistent API structure.
 
-- Creating and listing individual doctor sessions.
-- Creating and listing recurring weekly schedule templates.
-- Creating and listing doctor availability blocks.
-- Generating time slots for sessions.
-- Rejecting overlapping or invalid sessions.
-- Preventing availability blocks from deactivating slots with active bookings.
-- Deactivating overlapping free time slots when an availability block is created.
+The API supports:
 
-The implementation also includes:
+- Patient registration, authentication and account management.
+- Doctor, service and clinic discovery.
+- Doctor availability and appointment booking.
+- Appointment rescheduling, cancellation and status management.
+- Doctor and receptionist workflows.
+- Patient profiles and dashboards.
+- Support requests, replies and FAQs.
+- In-app notifications.
+- Administrator management and reports.
+- Security auditing and role-based access control.
 
-- Availability controllers for handling HTTP requests and responses.
-- A dependency-injected Express router factory.
-- Jest and Supertest tests for the availability endpoints.
-- Safe error-detail handling for the recognised booked-slot conflict.
+Payment processing, video consultations, external route calculation and third-party integrations are outside the current API scope unless separately approved.
 
-The router requires the project's authentication and authorisation middleware from CC-34 before it can be mounted in the production route index.
+### 1.1 Design principles
 
-**Important implementation distinction:** The availability router and controller have been implemented and tested using injected test middleware. They are not yet integrated with the real CC-34 authentication implementation, and the production endpoints must not be exposed until that integration is completed.
+| Principle | Application |
+|---|---|
+| RESTful resources | Use resource-based URLs and standard HTTP methods. |
+| Deny by default | Every route explicitly declares its access requirements. |
+| Server-side authorisation | Check roles, ownership and clinic access on the server. |
+| Input validation | Validate request parameters, query strings and bodies. |
+| Database consistency | Use Prisma transactions for related database operations. |
+| Least privilege | Return only the information needed by the requesting role. |
+| Consistent responses | Use common JSON response and error structures. |
+| Privacy by design | Restrict consultation notes and sensitive patient information. |
+| Traceability | Preserve appointment history and required audit records. |
 
-## 2. General conventions
+---
 
-### 2.1 Base URL
+## 2. API conventions
+
+### 2.1 Base URL and versioning
 
 All endpoints use the `/api` prefix.
 
 Example:
 
-`/api/doctors/me/sessions`
+`GET /api/appointments`
 
-### 2.2 Content type
+A separate version prefix is not required for the initial coursework implementation. A future breaking revision may introduce `/api/v2`.
 
-Requests containing JSON bodies must use:
+### 2.2 HTTP methods
 
-`Content-Type: application/json`
-
-### 2.3 Date and time handling
-
-- Date-only values use `YYYY-MM-DD`.
-- Time-only values use 24-hour `HH:mm` format.
-- Schedule input and output represent `Asia/Colombo` local time.
-- Datetimes are stored in UTC in the database.
-- The server must not interpret schedule input using its own local timezone.
-- Date ranges use inclusive start and end dates unless an endpoint specifies otherwise.
-
-### 2.4 Identifiers
-
-Database identifiers are positive integers.
-
-For the `/doctors/me/` endpoints, the doctor ID is resolved by the controller through an injected doctor-identity resolver. Clients must not supply an arbitrary doctor ID to select another doctor's schedule.
-
-### 2.5 Response conventions
-
-Successful responses use the following envelope:
-
-```json
-{
-  "success": true,
-  "data": {}
-}
-```
-
-For list responses:
-
-```json
-{
-  "success": true,
-  "data": []
-}
-```
-
-Errors follow the existing API error format:
-
-```json
-{
-  "error": {
-    "code": "BAD_REQUEST",
-    "message": "The supplied request is invalid."
-  }
-}
-```
-
-Where a recognised client error contains useful and safe structured details, those details may be returned under `error.details`.
-
-The current global error handler exposes structured details specifically for the `BOOKED_SLOTS_AFFECTED` conflict. It does not expose arbitrary error details or internal server-error information.
-
-## 3. Authentication and authorisation
-
-Schedule-changing endpoints must not be exposed without authentication and authorisation.
-
-The intended permissions are:
-
-| Role | View availability | Manage schedules |
-|---|---:|---:|
-| Doctor | Yes | Own schedule only |
-| Administrator | Yes | Any doctor's schedule, subject to the applicable admin API |
-| Receptionist | Yes | No |
-| Patient | Public availability only, where permitted by the search API | No |
-
-The doctor identity used for `/doctors/me/` endpoints must be resolved from the authenticated user. Clients must not be allowed to supply an arbitrary doctor ID to impersonate another doctor.
-
-The availability router accepts the following dependencies:
-
-- `authenticate`: authentication middleware.
-- `authorizeAvailabilityViewer`: middleware that checks permission to view availability.
-- `authorizeAvailabilityManager`: middleware that checks permission to manage availability.
-- `resolveDoctorId`: function that resolves the authenticated account's doctor profile.
-- `service`: availability service dependency, with the production service used by default when no alternative is injected.
-
-Authentication is applied to every route. View permission is applied to GET endpoints, while management permission is applied to POST endpoints.
-
-The current route tests use test-only middleware to verify these boundaries. This does not replace or verify the actual CC-34 authentication implementation.
-
-The exact middleware imports, `req.user` structure and role-checking implementation must follow CC-34. They must not be independently recreated in CC-35.
-
-**Production integration remains pending:** The availability router must not be mounted in `server/src/routes/index.js` until the actual CC-34 middleware and doctor-identity resolver are available and integrated.
-
-## 4. Doctor session endpoints
-
-### 4.1 List a doctor's sessions
-
-**Method:** `GET`
-**Path:** `/api/doctors/me/sessions`
-
-Returns the authenticated doctor's sessions within a date range.
-
-**Query parameters:**
-
-| Parameter | Required | Description |
-|---|---:|---|
-| `from` | Yes | Start date, `YYYY-MM-DD` |
-| `to` | Yes | End date, `YYYY-MM-DD` |
-| `clinicId` | No | Restrict results to a clinic |
-
-**Example request:**
-
-`GET /api/doctors/me/sessions?from=2026-11-01&to=2026-11-30&clinicId=1`
-
-**Expected successful response:** `200 OK`
-
-```json
-{
-  "success": true,
-  "data": [
-    {
-      "id": 12,
-      "doctorId": 3,
-      "clinicId": 1,
-      "startsAt": "2026-11-11T03:30:00.000Z",
-      "endsAt": "2026-11-11T07:30:00.000Z",
-      "slotLength": 30,
-      "isActive": true,
-      "timeSlots": [
-        {
-          "id": 101,
-          "startsAt": "2026-11-11T03:30:00.000Z",
-          "endsAt": "2026-11-11T04:00:00.000Z",
-          "isActive": true
-        }
-      ]
-    }
-  ]
-}
-```
-
-The datetime values above are illustrative UTC representations, not fixed session data.
-
-The service returns sessions ordered by start time and includes their time slots ordered by start time.
-
-### 4.2 Create a doctor session
-
-**Method:** `POST`
-**Path:** `/api/doctors/me/sessions`
-
-Creates an individual session and generates its time slots.
-
-**Request body:**
-
-```json
-{
-  "clinicId": 1,
-  "date": "2026-11-11",
-  "startsAt": "09:00",
-  "endsAt": "13:00",
-  "slotLength": 30
-}
-```
-
-**Expected successful response:** `201 Created`
-
-The response contains the created session and its generated time slots.
-
-**Validation rules:**
-
-- The clinic must exist and be active.
-- The doctor must be active and assigned to the clinic.
-- The session must fall within the clinic's opening hours.
-- The end time must be after the start time.
-- The slot length must satisfy the scheduling rules.
-- The session must not overlap another active session for the same doctor, including sessions at other clinics.
-- Invalid input must be rejected without creating partial records.
-
-## 5. Recurring schedule template endpoints
-
-### 5.1 List schedule templates
-
-**Method:** `GET`
-**Path:** `/api/doctors/me/schedule-templates`
-
-Returns the authenticated doctor's recurring schedule templates.
-
-**Query parameters:**
-
-| Parameter | Required | Description |
-|---|---:|---|
-| `clinicId` | No | Restrict results to a clinic |
-| `includeInactive` | No | Include inactive templates; defaults to `false` |
-
-The `includeInactive` query parameter accepts only the string values `true` and `false`.
-
-**Expected successful response:** `200 OK`
-
-The response contains the matching templates and their generated sessions.
-
-Templates are ordered by weekday and then start time. Generated sessions are ordered by start time.
-
-### 5.2 Create a recurring schedule template
-
-**Method:** `POST`
-**Path:** `/api/doctors/me/schedule-templates`
-
-Creates a weekly recurring schedule for a specified date range.
-
-**Request body:**
-
-```json
-{
-  "clinicId": 1,
-  "weekday": 3,
-  "startsAt": "09:00",
-  "endsAt": "13:00",
-  "slotLength": 30,
-  "validFrom": "2026-11-01",
-  "validUntil": "2026-12-31"
-}
-```
-
-`weekday` follows JavaScript's weekday numbering:
-
-- Sunday: `0`
-- Monday: `1`
-- Tuesday: `2`
-- Wednesday: `3`
-- Thursday: `4`
-- Friday: `5`
-- Saturday: `6`
-
-**Expected successful response:** `201 Created`
-
-```json
-{
-  "success": true,
-  "data": {
-    "template": {},
-    "generatedSessionCount": 9,
-    "sessions": []
-  }
-}
-```
-
-The example count is illustrative.
-
-**Validation rules:**
-
-- The date range must be valid.
-- The weekday must be an integer between `0` and `6`.
-- At least one matching weekday must occur within the selected date range.
-- Every generated session must satisfy the individual session rules.
-- The doctor must be active and assigned to the clinic.
-- No generated session may overlap another active session for that doctor.
-- The template and generated sessions must be created transactionally. If validation or creation fails, partial schedule records must not remain.
-
-**Current implementation limitation:** The service requires `validUntil`, even though the Prisma schema permits a nullable value. This API contract therefore requires a finite end date. Indefinite recurring templates are not included in the current CC-35 scope.
-
-## 6. Availability block endpoints
-
-### 6.1 List availability blocks
-
-**Method:** `GET`
-**Path:** `/api/doctors/me/availability-blocks`
-
-Returns the authenticated doctor's availability blocks within a date range.
-
-**Query parameters:**
-
-| Parameter | Required | Description |
-|---|---:|---|
-| `from` | Yes | Start date, `YYYY-MM-DD` |
-| `to` | Yes | End date, `YYYY-MM-DD` |
-| `clinicId` | No | Restrict results to a clinic and doctor-wide blocks |
-
-**Example request:**
-
-`GET /api/doctors/me/availability-blocks?from=2026-11-01&to=2026-11-30&clinicId=1`
-
-**Expected successful response:** `200 OK`
-
-The response contains the matching availability blocks in ascending start-time order.
-
-**Clinic filtering behaviour:** When `clinicId` is supplied, the current service includes:
-
-- Blocks belonging to the specified clinic.
-- Doctor-wide blocks where `clinicId` is `null`.
-
-This ensures that a clinic calendar does not omit doctor-wide unavailability.
-
-When no clinic ID is supplied, the service returns the doctor's availability blocks across clinics.
-
-### 6.2 Create an availability block
-
-**Method:** `POST`
-**Path:** `/api/doctors/me/availability-blocks`
-
-Creates a doctor-wide or clinic-specific block.
-
-If `clinicId` is omitted or `null`, the block applies across the doctor's clinics. If a clinic ID is supplied, the block applies to that clinic.
-
-**Request body – clinic-specific example:**
-
-```json
-{
-  "clinicId": 1,
-  "date": "2026-11-11",
-  "startsAt": "10:00",
-  "endsAt": "11:00",
-  "reason": "Personal commitment"
-}
-```
-
-**Request body – doctor-wide example:**
-
-```json
-{
-  "date": "2026-11-11",
-  "startsAt": "10:00",
-  "endsAt": "11:00",
-  "reason": "Personal commitment"
-}
-```
-
-**Expected successful response:** `201 Created`
-
-```json
-{
-  "success": true,
-  "data": {
-    "block": {},
-    "deactivatedSlotCount": 2
-  }
-}
-```
-
-The deactivated slot count is illustrative.
-
-**Validation and booking-protection rules:**
-
-- The doctor must exist and be active.
-- For a clinic-specific block, the doctor must be assigned to that active clinic.
-- The end time must be after the start time.
-- The reason is optional and must not exceed 255 characters.
-- Only active, overlapping time slots belonging to the relevant doctor and clinic scope are considered.
-- If any affected slot has an active allocation, the entire block operation must be rejected.
-- No block record or slot deactivation should be written when booked slots are affected.
-- When there are no affected bookings, the block is created and overlapping free slots are deactivated.
-- Existing appointment records and allocations must not be deleted, silently reassigned or cancelled.
-
-**Booked-slot conflict response:** `409 Conflict`
-
-```json
-{
-  "error": {
-    "code": "BOOKED_SLOTS_AFFECTED",
-    "message": "The block cannot be created because one or more affected time slots have active bookings. Contact the clinic administrator to arrange those appointments.",
-    "details": {
-      "affectedAppointments": [
-        {
-          "timeSlotId": 101,
-          "startsAt": "2026-11-11T03:30:00.000Z",
-          "endsAt": "2026-11-11T04:00:00.000Z",
-          "appointment": {
-            "id": 25,
-            "reference": "CC-EXAMPLE",
-            "status": "Confirmed"
-          }
-        }
-      ],
-      "affectedAppointmentCount": 1
-    }
-  }
-}
-```
-
-The example appointment data is illustrative. Actual values must come from the database.
-
-The global error handler currently exposes these structured details for `BOOKED_SLOTS_AFFECTED`. Arbitrary error details and internal server-error information are not included in the response.
-
-## 7. HTTP status codes
-
-| Status | Meaning | Example |
+| Method | Purpose | Example |
 |---|---|---|
-| `200 OK` | Request completed successfully | Listing sessions or templates |
-| `201 Created` | Resource created successfully | Creating a session, template or block |
-| `400 Bad Request` | Invalid input or date range | Invalid weekday or time |
-| `401 Unauthorized` | Authentication missing or invalid | Unauthenticated request |
-| `403 Forbidden` | Authenticated user lacks permission | Receptionist attempts to change a schedule |
-| `404 Not Found` | Requested doctor, clinic or resource does not exist or is unavailable | Inactive doctor |
-| `409 Conflict` | Request conflicts with existing schedule or bookings | Overlapping session or booked slot affected |
-| `500 Internal Server Error` | Unexpected server error | Unhandled database or application failure |
+| GET | Retrieve a resource or collection | `GET /api/doctors` |
+| POST | Create a resource or perform an action | `POST /api/appointments` |
+| PATCH | Partially update a resource | `PATCH /api/users/me` |
+| PUT | Replace a resource or relationship set | `PUT /api/admin/users/:userId/clinics` |
+| DELETE | Delete a resource where permitted | Not used for appointment or audit history |
 
-## 8. Business rules and requirement traceability
+Appointments, appointment history and audit records must not be physically deleted through ordinary API operations.
 
-| Requirement | API behaviour |
-|---|---|
-| FR-AVL-01 | Doctors can create and view their own individual sessions. |
-| FR-AVL-02 | Doctors can create and view recurring weekly schedule templates for a finite date range. |
-| FR-AVL-03 | Doctors can create availability blocks; overlapping free slots are deactivated. |
-| FR-AVL-04 | A block affecting an actively booked slot is rejected with affected appointment details. |
-| FR-AVL-05 | Availability changes must be reflected in the availability data used by search and profile features. |
-| FR-AVL-06 | Session and slot data provides the basis for a calendar showing available and unavailable periods. |
-| CC-16 permission decision | Receptionists have view-only access to doctor availability. |
-| NFR-DATA-01 | Schedule input and display use `Asia/Colombo`; stored datetimes use UTC. |
+### 2.3 JSON format and identifiers
 
-## 9. Implementation dependencies and limitations
+Requests and responses use JSON unless a separately approved export feature requires another format.
 
-1. **CC-34 authentication:** The availability router accepts injected authentication, authorisation and doctor-identity dependencies. The actual CC-34 middleware and authenticated-user structure are not yet integrated. The router must not be mounted in the production route index until that integration is completed. Test-only middleware does not establish production authentication.
+Property names use camelCase.
 
-2. **Error details:** The global error handler now safely returns structured details for the recognised `BOOKED_SLOTS_AFFECTED` conflict. It does not expose arbitrary error details, stack traces, SQL information or internal file paths in server-error responses.
+Prisma `BigInt` identifiers must be represented as decimal strings in JSON to avoid JavaScript number precision problems.
 
-3. **Service and API tests:** Service, scheduling-rule, timezone, availability-block and HTTP route tests are implemented. Supertest exercises the six availability routes using injected test dependencies. These tests verify route behaviour and test-only permission boundaries; they do not verify the real CC-34 integration or a complete production HTTP deployment.
+Money values must be represented as decimal strings rather than floating-point numbers.
 
-4. **Update operations:** The current availability service does not export session-update or schedule-template-update functions. PATCH endpoints are therefore not included in this contract.
+Example request:
 
-5. **Concurrency:** Transactional validation prevents partial writes in the tested execution path. However, concurrent booking and availability-block operations still require appropriate database-level protection before full concurrency safety can be claimed.
-
-6. **Availability search integration:** Search and profile endpoints must use the active slot state so that deactivated free slots are no longer presented as bookable. This integration must be verified separately; passing the CC-35 tests does not establish that all search and profile endpoints already honour this rule.
-
-7. **Production route mounting:** The router is implemented as a dependency-injected factory and tested independently. It is not yet mounted in `server/src/routes/index.js`, because the real CC-34 authentication integration remains pending.
-
-8. **Update and cancellation scope:** The current API contract covers creation and listing operations. It does not provide PATCH or DELETE operations for sessions, templates or availability blocks.
-
-## 10. Current CC-35 completion status
-
-| Area | Status |
-|---|---|
-| Session creation and listing service | Implemented |
-| Recurring template creation and listing service | Implemented |
-| Availability block creation and listing service | Implemented |
-| Timezone and scheduling-rule tests | Implemented |
-| Booked-slot protection tests | Implemented |
-| Error response details for `BOOKED_SLOTS_AFFECTED` | Implemented and tested |
-| Availability controllers | Implemented and linted |
-| Express availability router factory | Implemented and exercised by route tests |
-| Supertest availability endpoint tests | Implemented and passing with test-only dependencies |
-| API documentation | Updated to reflect current implementation |
-| CC-34 authentication integration | Blocked by CC-34 dependency |
-| Production route mounting | Pending CC-34 integration |
-| Real authentication and authorisation verification | Pending CC-34 integration |
-| Availability search/profile integration | Requires separate verification |
-| Database-level concurrency protection | Not established |
-| Final full test and lint verification | Passed for the current implementation |
-
-**Latest verification results:**
-
-```text
-Test Suites: 8 passed, 8 total
-Tests:       94 passed, 94 total
-Snapshots:   0 total
+```json
+{
+  "timeSlotId": "405",
+  "serviceId": "12",
+  "consultationTypeId": 1,
+  "reason": "Annual vaccination"
+}
 ```
 
-ESLint also completed successfully with no reported errors.
+### 2.4 Standard success response
 
-These results confirm the current automated test and lint status. They do not establish real CC-34 authentication integration, production route availability, search/profile integration or database-level concurrency safety.
+```json
+{
+  "success": true,
+  "data": {
+    "id": "123",
+    "status": "CONFIRMED"
+  }
+}
+```
 
-**Completion criterion:** CC-35 should only be considered fully integrated when the real CC-34 authentication and authorisation middleware is connected, the protected router is mounted in the production route index, the integrated HTTP behaviour is verified, the relevant availability requirements are confirmed, and the documented API behaviour matches the resulting implementation.
+Paginated collection responses use:
+
+```json
+{
+  "success": true,
+  "data": [],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "totalItems": 0,
+    "totalPages": 0
+  }
+}
+```
+
+### 2.5 Standard error response
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Please correct the highlighted fields.",
+    "fields": {
+      "email": "Enter a valid email address."
+    }
+  }
+}
+```
+
+The `fields` property is optional.
+
+Responses must not expose stack traces, database errors, internal file paths, passwords, raw tokens or secrets.
+
+### 2.6 HTTP status codes
+
+| Status | Meaning | Typical use |
+|---|---|---|
+| 200 | OK | Successful retrieval or update |
+| 201 | Created | Successful resource creation |
+| 204 | No Content | Successful operation without a response body |
+| 400 | Bad Request | Invalid request or validation failure |
+| 401 | Unauthorized | Missing, invalid or expired authentication |
+| 403 | Forbidden | Authenticated user lacks permission |
+| 404 | Not Found | Resource does not exist or is outside permitted scope |
+| 409 | Conflict | Booking conflict or invalid resource state |
+| 429 | Too Many Requests | Rate limit exceeded |
+| 500 | Internal Server Error | Unexpected server failure |
+
+Where required by CC-30, resources outside the caller's authorised scope must return `404` rather than reveal their existence through a `403` response.
+
+---
+
+## 3. Authentication and session handling
+
+Authentication endpoints follow the security requirements in CC-30.
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` | Public | Register a patient account |
+| POST | `/api/auth/login` | Public | Authenticate a user |
+| POST | `/api/auth/logout` | Authenticated | Revoke the current session |
+| GET | `/api/auth/me` | Authenticated | Return current account information |
+| POST | `/api/auth/verify-email` | Public, valid token | Verify email address |
+| POST | `/api/auth/resend-verification` | Authenticated | Request a verification link |
+| POST | `/api/auth/forgot-password` | Public | Request password reset |
+| POST | `/api/auth/reset-password` | Public, valid token | Set a new password |
+| POST | `/api/auth/setup-account` | Public, valid token | Complete staff or walk-in account setup |
+| POST | `/api/auth/change-password` | Authenticated | Change current password |
+| POST | `/api/auth/mfa/verify` | Valid MFA challenge | Verify administrator MFA challenge |
+| GET | `/api/privacy-notice/current` | Public | Return the current privacy notice (`version`, `content`, `effectiveAt`) shown before registration |
+
+### 3.1 Registration
+
+`POST /api/auth/register`
+
+Public registration creates a Patient account only. The client cannot assign an administrator, doctor or receptionist role.
+
+Example request:
+
+```json
+{
+  "fullName": "Example Patient",
+  "email": "patient@example.com",
+  "mobileNumber": "0771234567",
+  "nicNumber": "199012345678",
+  "password": "a-long-example-passphrase",
+  "privacyNoticeVersion": "1.0",
+  "privacyConsent": true
+}
+```
+
+These are the field names used by the implemented schema (`server/src/schemas/register.schema.js`, CC-32):
+
+| Field | Rule |
+|---|---|
+| `fullName` | Required, 2 to 150 characters |
+| `email` | Required, valid email address, stored in lower case |
+| `mobileNumber` | Required, Sri Lankan mobile number such as `0771234567` or `+94771234567` |
+| `nicNumber` | NIC such as `199012345678` or `901234567V` |
+| `passportNumber` | Letters and digits, 6 to 20 characters |
+| `password` | Required, 15 to 64 characters, not a known breached password |
+| `privacyNoticeVersion` | Required, must match the current notice from `GET /api/privacy-notice/current` |
+| `privacyConsent` | Required, must be `true` |
+| `preferredContactMethod` | Optional: `EMAIL`, `SMS` or `PHONE` |
+| `preferredClinicId`, `preferredConsultationTypeId` | Optional positive whole numbers (the registration screen does not ask for them yet) |
+
+At least one of `nicNumber` or `passportNumber` is required (AS-02: NIC for citizens, passport for non-citizens). Any other field, such as `role`, is refused.
+
+The response is always `202 Accepted` with the same message, whether the account was created or the email, NIC or passport is already registered. If the privacy notice version is out of date, the server returns `409 NOTICE_CHANGED`. Registration is limited to 5 attempts per hour per IP address (`429`).
+
+The server must:
+
+1. Validate and normalise the supplied fields.
+2. Validate the email address and mobile number.
+3. Check account uniqueness without disclosing whether an email is already registered.
+4. Confirm the required privacy notice acknowledgement.
+5. Hash the password using the approved password-hashing mechanism.
+6. Create the User and Patient records in a database transaction.
+7. Record the applicable privacy notice acknowledgement and version.
+8. Initiate email verification.
+9. Return a safe, generic response.
+
+Duplicate-account handling must not reveal whether an email address belongs to an existing account. Where appropriate, the same response should be returned for existing and newly submitted addresses.
+
+### 3.2 Login and session creation
+
+`POST /api/auth/login`
+
+The server validates credentials, checks account status and creates a server-side session.
+
+The session cookie must use the following settings:
+
+| Setting | Value |
+|---|---|
+| Name | `cc_session` |
+| HttpOnly | Enabled |
+| Secure | Enabled in production |
+| SameSite | `Lax` |
+| Path | `/api` |
+| Absolute lifetime | 8 hours |
+| Idle timeout | 30 minutes |
+| Storage | Server-side session record |
+
+The browser must not store the session token in local storage or URL parameters.
+
+The server must not return the password hash or raw session token in JSON.
+
+A successful login for an administrator subject to MFA must create a restricted pre-authentication challenge. It must not grant normal administrator access until MFA verification succeeds.
+
+### 3.3 Administrator MFA
+
+`POST /api/auth/mfa/verify`
+
+The MFA endpoint accepts a valid, unexpired pre-authentication challenge and the required six-digit verification code.
+
+Example request:
+
+```json
+{
+  "challengeToken": "example-challenge-token",
+  "code": "123456"
+}
+```
+
+The server must:
+
+- Validate the challenge.
+- Validate the verification code.
+- Enforce expiry and attempt limits.
+- Prevent challenge reuse.
+- Complete authentication only after successful verification.
+- Create the normal authenticated session after successful verification.
+- Return a generic failure response for invalid or expired challenges.
+
+This route is a pre-authentication exception. It must not use ordinary authenticated-session middleware. The verification mechanism must follow the final CC-30 decision and must not be silently replaced with a different MFA mechanism.
+
+### 3.4 Logout
+
+`POST /api/auth/logout`
+
+The server revokes the current server-side session and clears the `cc_session` cookie.
+
+A successful logout returns `204 No Content`.
+
+### 3.5 Current user
+
+`GET /api/auth/me`
+
+Returns only the information required to establish the authenticated account context.
+
+Example:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "123",
+    "fullName": "Example Patient",
+    "email": "patient@example.com",
+    "role": "PATIENT",
+    "emailVerified": true
+  }
+}
+```
+
+The role must be obtained from the current database record, not trusted from a client-supplied value or stale session data.
+
+### 3.6 Authentication and session rules
+
+- Unverified patients cannot create online appointments.
+- Staff and walk-in accounts use single-use account setup links.
+- Password reset and verification tokens must be single-use and stored securely as hashes.
+- Password reset must revoke applicable existing sessions.
+- Account deactivation must revoke active sessions.
+- Password change must invalidate other sessions according to the security policy.
+- Login, MFA and password-reset endpoints must use rate limiting.
+- Authentication failure messages must not disclose whether an account exists.
+- The server must check session validity and current account status on protected requests.
+
+---
+
+## 4. Doctor, service and clinic discovery
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/doctors` | Public, subject to approved directory access | Search doctors |
+| GET | `/api/doctors/:doctorId` | Same as doctor directory | View doctor profile |
+| GET | `/api/services` | Public, subject to approved directory access | List services |
+| GET | `/api/services/:serviceId` | Same as service directory | View service details |
+| GET | `/api/clinics` | Public, subject to approved directory access | List active clinics |
+| GET | `/api/doctors/:doctorId/availability` | Directory access rule | View available slots |
+
+Public directory access remains subject to the CC-11 AS-04 decision.
+
+### 4.1 Doctor search
+
+`GET /api/doctors`
+
+Supported query parameters:
+
+| Parameter | Type | Purpose |
+|---|---|---|
+| clinicId | String | Filter by clinic |
+| specialisationId | Integer | Filter by specialisation |
+| serviceId | String | Filter by service |
+| consultationTypeId | Integer | Filter by consultation type |
+| name | String | Optional partial name search |
+| page | Integer | Page number |
+| limit | Integer | Results per page |
+
+Only active, verified doctors associated with active clinics may appear in public directory results.
+
+The API must not expose login credentials, security information, identity documents, internal verification notes or patient information.
+
+The optional name filter and combined filters must follow the final CC-5 priority decisions.
+
+### 4.2 Doctor profile
+
+`GET /api/doctors/:doctorId`
+
+A profile may return:
+
+- Public doctor name.
+- Profile description.
+- Specialisation.
+- Active clinic associations.
+- Available services.
+- Consultation types.
+- Consultation fees.
+- Relevant future availability.
+
+Private account and security information must not be included.
+
+### 4.3 Availability
+
+`GET /api/doctors/:doctorId/availability`
+
+Optional query parameters:
+
+- `clinicId`
+- `serviceId`
+- `consultationTypeId`
+- `from`
+- `to`
+- `page`
+- `limit`
+
+Only future bookable slots belonging to valid sessions and active doctor-clinic assignments may be returned.
+
+Availability is informational. A slot can become unavailable after it is displayed. The booking service must revalidate availability during the booking transaction.
+
+---
+
+## 5. Appointment management
+
+Appointments are the core ChronoCare resource. All operations must follow CC-3, CC-11, CC-26 and CC-30.
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/appointments` | Patient, Receptionist, Admin | Create an appointment (a patient's booking starts as a 10-minute Pending hold, section 14.5) |
+| POST | `/api/appointments/:appointmentId/confirm` | Patient owner | Confirm a Pending hold before it ends (Pending → Confirmed) |
+| GET | `/api/appointments` | Patient, Doctor, Receptionist, Admin | List permitted appointments |
+| GET | `/api/appointments/:appointmentId` | Patient owner, treating Doctor, assigned Receptionist, Admin | View appointment |
+| PATCH | `/api/appointments/:appointmentId/reschedule` | Patient, Receptionist, Admin | Reschedule appointment |
+| POST | `/api/appointments/:appointmentId/cancel` | Patient, Receptionist, Admin | Cancel appointment |
+| POST | `/api/appointments/:appointmentId/arrived` | Receptionist | Record patient arrival |
+| POST | `/api/appointments/:appointmentId/complete` | Treating Doctor; Receptionist only if authorised | Complete appointment |
+| GET | `/api/appointments/:appointmentId/history` | Patient owner, treating Doctor, assigned Receptionist, Admin | View permitted history |
+
+Reception-specific appointment operations use the same underlying appointment service and authorisation rules. They must not be implemented as duplicate business operations.
+
+### 5.1 Create an appointment
+
+`POST /api/appointments`
+
+Example patient request:
+
+```json
+{
+  "timeSlotId": "405",
+  "serviceId": "12",
+  "consultationTypeId": 1,
+  "reason": "Annual vaccination"
+}
+```
+
+The authenticated patient identity must be derived from the server-side session. A Patient must not be able to create an appointment for another patient by supplying a different patient ID.
+
+A receptionist may book for a registered patient within the receptionist's assigned clinic scope. The patient identifier is then accepted only after server-side permission and ownership checks.
+
+The server must:
+
+1. Validate the request.
+2. Resolve the authenticated actor and permitted patient.
+3. Confirm booking eligibility.
+4. Confirm the service and consultation type are active.
+5. Confirm that the selected service and consultation type are offered by the relevant doctor.
+6. Confirm that the slot belongs to a valid session.
+7. Resolve the doctor and clinic through the database relationships.
+8. Confirm that the doctor-clinic assignment is active.
+9. Confirm that the slot is in the future.
+10. Check that the slot is not already allocated.
+11. Check that the patient has no overlapping active appointment.
+12. Create the appointment and slot allocation transactionally.
+13. Record the appointment status history.
+14. Queue relevant notifications after successful transaction commit.
+
+The database relationship used to derive the appointment's doctor and clinic is:
+
+`Appointment → TimeSlot → Session → DoctorClinic`
+
+The client must not be trusted to supply independent doctor or clinic identifiers when these can be derived from the selected slot.
+
+For a patient's own booking, the appointment is first saved as `PENDING` with its slot allocation (a ten-minute hold, CC-11 AS-17 and AS-33) and the server returns `201 Created`. A second patient choosing the same slot gets `409 SLOT_TAKEN`. The patient then confirms with `POST /api/appointments/:appointmentId/confirm` (section 5.1.1). The full design is in CC-76 (`docs/design/use-cases/booking.md`, UC-12, and `booking-sequence.png`) and section 14.5.
+
+#### 5.1.1 Confirm a pending appointment
+
+`POST /api/appointments/:appointmentId/confirm`
+
+Example request (the reason is optional):
+
+```json
+{
+  "reason": "Annual vaccination"
+}
+```
+
+The server changes the appointment to `CONFIRMED` only if all of these are true, in one conditional update:
+
+- the appointment belongs to the patient in the session;
+- its status is still `PENDING`;
+- it was created less than 10 minutes ago (`createdAt + 10 minutes`).
+
+If the update succeeds, the server records the status history and the notification rows in the same transaction, sends the confirmation emails after the commit, and returns `200 OK` with the confirmed appointment and its reference. If the hold has already ended, it returns `409 HOLD_EXPIRED` and the patient chooses another time. Another patient's appointment returns `404`.
+
+### 5.2 List appointments
+
+`GET /api/appointments`
+
+Supported filters:
+
+- `status`
+- `from`
+- `to`
+- `clinicId`
+- `doctorId`
+- `patientId`
+- `page`
+- `limit`
+
+The server must enforce role-specific data scopes:
+
+- Patient: own appointments only.
+- Doctor: appointments associated with the authenticated doctor's permitted scope.
+- Receptionist: appointments within assigned clinics.
+- Administrator: permitted system-wide appointments.
+
+Client-supplied filters must never widen the caller's actual access scope.
+
+### 5.3 Reschedule an appointment
+
+`PATCH /api/appointments/:appointmentId/reschedule`
+
+Example:
+
+```json
+{
+  "newTimeSlotId": "512",
+  "reason": "Patient requested a different time"
+}
+```
+
+The server must:
+
+1. Retrieve the appointment within the caller's permitted scope.
+2. Confirm that its current status allows rescheduling.
+3. Enforce the confirmed rescheduling policy.
+4. Validate the replacement slot and its doctor-clinic assignment.
+5. Check doctor and patient conflicts.
+6. Replace the active slot allocation transactionally.
+7. Preserve the existing appointment identity.
+8. Record the relevant status/history change.
+9. Queue notifications after commit.
+
+The replacement slot determines the current doctor and clinic through its session relationship.
+
+The two-hour restriction remains a proposed policy until confirmed by the team through CC-3 and CC-11.
+
+### 5.4 Cancel an appointment
+
+`POST /api/appointments/:appointmentId/cancel`
+
+Example:
+
+```json
+{
+  "reason": "Patient requested cancellation"
+}
+```
+
+The server must:
+
+- Check ownership and role permissions.
+- Enforce the confirmed cancellation policy.
+- Change the appointment status to `CANCELLED`.
+- Record the actor, time and reason in history.
+- Release the applicable active slot allocation.
+- Queue notifications after the transaction commits.
+
+The appointment and its history must remain available for permitted historical access.
+
+### 5.5 Arrival and completion
+
+`POST /api/appointments/:appointmentId/arrived`
+
+Records the arrival indicator. Arrival is not a separate appointment status.
+
+`POST /api/appointments/:appointmentId/complete`
+
+Changes an eligible appointment to `COMPLETED` and records the actor and timestamp. The treating doctor is the normal actor. Receptionist completion is permitted only if the final requirements and permissions explicitly allow it.
+
+### 5.6 Appointment statuses
+
+The API must use the actual Prisma enum values defined in CC-26.
+
+The current documented workflow includes:
+
+| Status | Meaning |
+|---|---|
+| PENDING | Ten-minute hold while the patient completes the booking (section 14.5) |
+| CONFIRMED | Appointment confirmed |
+| RESCHEDULED | Appointment has been rescheduled, if retained as a historical/current enum state |
+| CANCELLED | Appointment cancelled |
+| COMPLETED | Appointment completed |
+
+The exact allowed status transitions must be enforced by the appointment service. Arrival must remain a separate indicator and must not be introduced as a new appointment status.
+
+The implementation must verify the actual Prisma enum before coding. This table must not be treated as authority to add an enum value that is absent from the approved schema.
+
+### 5.7 Appointment history
+
+Every significant appointment state change must create a history record.
+
+History should identify:
+
+- Appointment.
+- Previous status, where applicable.
+- New status.
+- Actor.
+- Timestamp.
+- Reason, where supplied and permitted.
+- Relevant change description.
+
+History must be append-only through ordinary API operations.
+
+---
+
+## 6. Doctor availability and schedules
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/doctors/me/sessions` | Doctor | View own sessions (built in CC-35) |
+| POST | `/api/doctors/me/sessions` | Doctor | Create own session (built in CC-35) |
+| PATCH | `/api/doctors/me/sessions/:sessionId` | Doctor | Update own session (planned) |
+| GET | `/api/doctors/me/schedule-templates` | Doctor | View recurring patterns (built in CC-35) |
+| POST | `/api/doctors/me/schedule-templates` | Doctor | Create recurring patterns (built in CC-35) |
+| PATCH | `/api/doctors/me/schedule-templates/:templateId` | Doctor | Update recurring patterns (planned) |
+| GET | `/api/doctors/me/availability-blocks` | Doctor | View own blocked periods (built in CC-35) |
+| POST | `/api/doctors/me/availability-blocks` | Doctor | Block a date/time range, for example leave (built in CC-35) |
+| GET | `/api/clinics/:clinicId/sessions` | Receptionist, Admin; Doctor within own scope | View clinic schedules |
+| POST | `/api/admin/sessions` | Admin | Create or manage sessions |
+| PATCH | `/api/admin/sessions/:sessionId` | Admin | Update sessions |
+
+The endpoints marked "built in CC-35" are in `server/src/routes/availability.routes.js`, mounted behind `requireAuth` and `requireRole('DOCTOR')` (CC-34). The doctor ID always comes from the session, never from the request. Request and response details, error codes such as `BOOKED_SLOTS_AFFECTED` and the scheduling rules are in [api-doctor-availability.md](api-doctor-availability.md).
+
+### 6.1 Schedule validation
+
+The API must reject:
+
+- Sessions outside clinic opening hours.
+- Conflicting sessions for the same doctor.
+- Sessions for inactive doctor-clinic assignments.
+- Invalid start and end times.
+- Invalid slot generation.
+- Schedule changes that silently remove existing bookings.
+
+A schedule change affecting booked appointments must require an approved reassignment or cancellation process before the change is committed.
+
+Receptionists are view-only for doctor schedules. They may book appointments using available slots but cannot create, edit or block doctor sessions.
+
+---
+
+## 7. Patient profiles and dashboards
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/users/me` | Authenticated | View own profile |
+| PATCH | `/api/users/me` | Authenticated | Update permitted profile fields |
+| POST | `/api/users/me/close-account` | Authenticated | Submit account closure request, subject to approved policy |
+| GET | `/api/patients/me/dashboard` | Patient | Retrieve patient dashboard |
+| GET | `/api/patients/me/appointments` | Patient | Retrieve own appointments |
+| GET | `/api/patients/me/feedback` | Patient | View own feedback |
+| POST | `/api/appointments/:appointmentId/feedback` | Patient who owns eligible completed appointment | Submit feedback |
+| GET | `/api/doctors/me/dashboard` | Doctor | View doctor dashboard |
+| GET | `/api/reception/dashboard` | Receptionist | View assigned clinic dashboard |
+| GET | `/api/admin/dashboard` | Admin | View administrative summary |
+
+### 7.1 Profile updates
+
+Only approved profile fields may be updated through `/api/users/me`.
+
+Users must not be allowed to change their own:
+
+- Role.
+- Account activation status.
+- Email verification status.
+- Internal security fields.
+- Another user's profile.
+
+Identity-document fields must follow the final CC-5 and CC-11 decisions.
+
+### 7.2 Patient dashboard
+
+`GET /api/patients/me/dashboard`
+
+The endpoint returns a limited summary for the authenticated patient, such as:
+
+- Upcoming appointments.
+- Recent appointment statuses.
+- Unread notification count.
+- Relevant support request summary.
+
+It must not return another patient's data or expose consultation-note contents through a dashboard response.
+
+### 7.3 Doctor dashboard
+
+`GET /api/doctors/me/dashboard`
+
+The endpoint returns permitted information such as:
+
+- Today's appointments.
+- Upcoming appointments.
+- Appointment counts by relevant status.
+- Clinic/session information within the doctor's scope.
+
+Patient information must be restricted to the treating doctor's authorised workflow.
+
+### 7.4 Consultation information and notes
+
+General appointment and dashboard endpoints must not return consultation-note contents.
+
+The following restricted endpoints define the consultation-note resource:
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/appointments/:appointmentId/consultation-notes` | Treating Doctor; Patient owner for permitted released information; Admin where justified and audited | Retrieve permitted consultation information |
+| POST | `/api/appointments/:appointmentId/consultation-notes` | Treating Doctor | Create consultation note |
+| PATCH | `/api/appointments/:appointmentId/consultation-notes/:noteId` | Authorised treating Doctor, subject to amendment policy | Amend permitted note fields |
+
+The server must verify the doctor's relationship to the appointment and must not rely on a doctor ID supplied by the client.
+
+Receptionists must never access consultation notes.
+
+Patient access to notes must follow the approved privacy and clinical-information policy. If patient access or note amendment is not part of the approved scope, the corresponding operation must remain disabled.
+
+---
+
+## 8. Reception workflows
+
+Receptionist operations use the same underlying appointment service and transaction rules as general appointment operations.
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/reception/appointments` | Receptionist | List assigned clinic appointments |
+| GET | `/api/reception/patients` | Receptionist | Search permitted patient information |
+| POST | `/api/reception/patients/walk-in` | Receptionist | Register a walk-in patient |
+| GET | `/api/reception/schedules` | Receptionist | View assigned clinic schedules and available slots |
+| GET | `/api/reception/support/requests` | Receptionist | View assigned clinic support requests |
+
+Receptionists create, reschedule, cancel and update appointment arrival using the general `/api/appointments` resource endpoints. They must not be given duplicate appointment business routes.
+
+### 8.1 Clinic scope
+
+Permitted clinic IDs must be derived from the authenticated receptionist's current database assignments.
+
+A caller must not gain access to another clinic by changing a query parameter or route identifier.
+
+### 8.2 Patient search
+
+Receptionist patient search must return only the information necessary to identify a patient and complete reception work.
+
+Consultation notes, passwords, identity documents and unnecessary medical information must not be returned.
+
+### 8.3 Walk-in registration
+
+Walk-in registration must use the same validation and duplicate-account protections as normal registration.
+
+The server must:
+
+- Validate patient details.
+- Check for an existing account without exposing account existence unnecessarily.
+- Create permitted patient records transactionally.
+- Initiate the approved account setup process.
+- Record the receptionist actor and clinic context.
+
+---
+
+## 9. Support requests, replies and FAQs
+
+### 9.1 Support request endpoints
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/support/requests` | Patient | Submit support request |
+| GET | `/api/support/requests` | Patient, Receptionist, Admin | List permitted requests |
+| GET | `/api/support/requests/:requestId` | Request owner, assigned clinic staff, Admin | View permitted request |
+| POST | `/api/support/requests/:requestId/replies` | Request owner, assigned clinic staff, Admin | Add reply |
+| PATCH | `/api/support/requests/:requestId/status` | Assigned clinic staff, Admin | Update status |
+| POST | `/api/support/requests/:requestId/reopen` | Request owner, if eligible | Reopen resolved request |
+| POST | `/api/support/requests/:requestId/escalate` | Assigned clinic staff | Escalate request |
+
+Example:
+
+```json
+{
+  "type": "INQUIRY",
+  "subject": "Appointment enquiry",
+  "description": "I would like to ask about my appointment."
+}
+```
+
+The server generates the support reference and initial status.
+
+Patients may access only their own requests. Receptionists are restricted to assigned clinics. Administrators may access permitted system-wide requests.
+
+An optional appointment link must be validated against the requesting patient's ownership.
+
+### 9.2 Support statuses
+
+| Status | Meaning |
+|---|---|
+| OPEN | Newly submitted |
+| IN_PROGRESS | Being handled |
+| RESOLVED | Considered resolved |
+| CLOSED | Conversation closed |
+
+The permitted transitions must be validated by the server.
+
+Patients may reply while a request is eligible for replies. Reopening a resolved request follows the confirmed CC-4 policy. A seven-day reopening period must remain provisional unless confirmed.
+
+### 9.3 FAQ endpoints
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/faqs` | Public, subject to approved help-page access | List active FAQs |
+| POST | `/api/admin/faqs` | Admin | Create FAQ |
+| PATCH | `/api/admin/faqs/:faqId` | Admin | Update FAQ |
+| DELETE | `/api/admin/faqs/:faqId` | Admin | Deactivate FAQ |
+
+FAQ deletion should use deactivation where historical traceability is required.
+
+---
+
+## 10. Notifications
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/notifications` | Authenticated | View own notifications |
+| GET | `/api/notifications/unread-count` | Authenticated | Retrieve unread count |
+| PATCH | `/api/notifications/:notificationId/read` | Notification owner | Mark notification as read |
+| POST | `/api/notifications/read-all` | Authenticated | Mark own notifications as read |
+| PATCH | `/api/notifications/preferences` | Authenticated, if implemented | Update notification preferences |
+
+Notifications may be generated for:
+
+- Appointment booking.
+- Appointment rescheduling.
+- Appointment cancellation.
+- Appointment reminders.
+- Support replies and status changes.
+- Relevant doctor, service or clinic deactivation events.
+
+The API must verify notification ownership before allowing access or updates.
+
+### 10.1 Delivery
+
+The application or a background process handles email delivery.
+
+A failed email or other external notification must not roll back a successfully committed appointment or support operation.
+
+Notification jobs must be retryable and designed to avoid duplicate delivery where possible.
+
+Email and SMS content must not expose unnecessary medical details. Content must follow the applicable privacy requirements.
+
+---
+
+## 11. Administrator endpoints
+
+Administrator routes require an authenticated user with the `ADMIN` role. Administrative changes must be audited.
+
+### 11.1 User and staff management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/admin/users` | List and filter users |
+| POST | `/api/admin/users` | Create staff account |
+| GET | `/api/admin/users/:userId` | View user |
+| PATCH | `/api/admin/users/:userId` | Update permitted details |
+| PATCH | `/api/admin/users/:userId/role` | Change role |
+| POST | `/api/admin/users/:userId/deactivate` | Deactivate account |
+| POST | `/api/admin/users/:userId/reactivate` | Reactivate account |
+| PUT | `/api/admin/users/:userId/clinics` | Replace receptionist clinic assignments |
+
+The API must prevent deactivation of the last active administrator.
+
+Staff account creation must use the account setup process. Administrators must never set or view another user's plaintext password.
+
+Role changes and clinic assignment changes must be validated and audited.
+
+### 11.2 Doctor management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/admin/doctors` | List and search doctors |
+| POST | `/api/admin/doctors` | Create doctor and associated account |
+| GET | `/api/admin/doctors/:doctorId` | View doctor |
+| PATCH | `/api/admin/doctors/:doctorId` | Update doctor details |
+| PUT | `/api/admin/doctors/:doctorId/clinics` | Replace clinic assignments |
+| PUT | `/api/admin/doctors/:doctorId/services` | Replace service assignments |
+| PUT | `/api/admin/doctors/:doctorId/consultation-types` | Replace consultation-type assignments |
+| POST | `/api/admin/doctors/:doctorId/deactivate` | Deactivate doctor |
+| POST | `/api/admin/doctors/:doctorId/reactivate` | Reactivate doctor |
+
+Doctor deactivation must account for future appointments. A doctor must not be deactivated in a way that silently removes or invalidates confirmed bookings.
+
+### 11.3 Service management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/admin/services` | List services |
+| POST | `/api/admin/services` | Add service |
+| PATCH | `/api/admin/services/:serviceId` | Update service |
+| POST | `/api/admin/services/:serviceId/deactivate` | Deactivate service |
+| POST | `/api/admin/services/:serviceId/reactivate` | Reactivate service |
+
+### 11.4 Clinic management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/admin/clinics` | List clinics |
+| POST | `/api/admin/clinics` | Add clinic |
+| GET | `/api/admin/clinics/:clinicId` | View clinic |
+| PATCH | `/api/admin/clinics/:clinicId` | Update clinic |
+| POST | `/api/admin/clinics/:clinicId/deactivate` | Deactivate clinic |
+| POST | `/api/admin/clinics/:clinicId/reactivate` | Reactivate clinic |
+
+Clinic deactivation must account for future appointments and associated schedules.
+
+### 11.5 Lookup and catalogue management
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/admin/specialisations` | List specialisations |
+| POST | `/api/admin/specialisations` | Add specialisation |
+| PATCH | `/api/admin/specialisations/:id` | Update specialisation |
+| GET | `/api/admin/consultation-types` | List consultation types |
+| POST | `/api/admin/consultation-types` | Add consultation type |
+| PATCH | `/api/admin/consultation-types/:id` | Update consultation type |
+
+These endpoints depend on the final CC-12 priority decisions. Seeded lookup values may be sufficient for the initial implementation.
+
+---
+
+## 12. Reports and audit log
+
+### 12.1 Reports
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/admin/reports` | Admin | List available report types |
+| GET | `/api/admin/reports/appointments` | Admin | Appointment activity |
+| GET | `/api/admin/reports/cancellations` | Admin | Cancellation totals and rate |
+| GET | `/api/admin/reports/clinics` | Admin, if implemented | Clinic activity |
+| GET | `/api/admin/reports/services` | Admin, if implemented | Service demand |
+| GET | `/api/admin/reports/users` | Admin, if implemented | User activity |
+
+Common query parameters:
+
+- `from`
+- `to`
+- `clinicId`
+- `doctorId`
+- `groupBy`, where supported (`day`, `week`, `month`)
+
+The default reporting period is the last 30 days.
+
+Reports should return aggregate totals and trends rather than identifiable patient details unless an explicitly approved report requires otherwise.
+
+The cancellation-rate formula must be defined once and applied consistently.
+
+### 12.2 Audit log
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/admin/audit-log` | Admin | View audit events |
+
+The audit endpoint is read-only.
+
+Audit events may include:
+
+- Actor user ID.
+- Action.
+- Entity type and entity ID.
+- Timestamp.
+- Relevant request metadata.
+- Outcome.
+
+Audit records must not contain passwords, raw tokens, reset links or consultation-note contents.
+
+Staff access to patient records must generate required audit events.
+
+Ordinary API operations must not provide editing or deletion of audit records.
+
+---
+
+## 13. Authorisation and access-control rules
+
+Every route must explicitly declare its access requirements. Express authentication middleware and service-level ownership checks must enforce the rules.
+
+### 13.1 Roles
+
+| Role | Code | General access |
+|---|---|---|
+| Visitor | Unauthenticated | Explicitly public endpoints |
+| Patient | PATIENT | Own profile, appointments, support requests and notifications |
+| Doctor | DOCTOR | Own sessions, appointments and permitted patient information |
+| Receptionist | RECEPTIONIST | Assigned clinic workflows and limited patient information |
+| Administrator | ADMIN | Permitted administrative functions |
+
+Each authenticated user has one active application role unless the approved security design specifies otherwise.
+
+### 13.2 Permission summary
+
+| Resource/action | Patient | Doctor | Receptionist | Admin |
+|---|---|---|---|---|
+| Own profile | Own | Own | Own | Own |
+| Other patient profiles | Denied | Permitted treating patients | Limited fields within assigned clinic | Permitted, audited |
+| Appointments | Own | Own doctor scope | Assigned clinics | Permitted system-wide |
+| Booking | Own | Denied | Assigned clinics | Permitted |
+| Reschedule/cancel | Own, subject to policy | Denied unless explicitly approved | Assigned clinics | Permitted |
+| Doctor schedules | Public availability only | Own | View assigned clinics | All permitted |
+| Consultation notes | Permitted released information only | Treating doctor | Denied | Only where justified and audited |
+| Support requests | Own | Denied unless explicitly approved | Assigned clinics | Permitted |
+| Notifications | Own | Own | Own | Own |
+| User management | Denied | Denied | Denied | Admin |
+| Reports | Denied | Denied | Denied | Admin |
+| Audit log | Denied | Denied | Denied | Read only |
+
+This table is a summary. CC-30 remains the controlling security reference. Unresolved permissions must remain provisional until confirmed.
+
+### 13.3 Ownership and clinic-scope checks
+
+The API must not trust resource identifiers supplied by the browser.
+
+- Patient queries must be filtered using the authenticated patient's database relationship.
+- Doctor queries must be restricted to the authenticated doctor's permitted scope.
+- Receptionist queries must be restricted to current clinic assignments.
+- Administrator access must follow the approved permission matrix.
+
+Where required, inaccessible resources must return `404 Not Found`.
+
+### 13.4 Route protection
+
+Every route must explicitly declare:
+
+- Public access.
+- Authenticated access.
+- One or more permitted roles.
+- Additional ownership or clinic-scope restrictions.
+
+Frontend menu visibility is not an access-control mechanism.
+
+The MFA verification endpoint is a specific pre-authentication exception and must validate a restricted challenge rather than an ordinary authenticated session.
+
+### 13.5 CSRF protection
+
+Because authentication uses a cookie-based session, the API must implement CSRF protection for state-changing requests.
+
+For every state-changing method (POST, PUT, PATCH and DELETE), including public ones such as registration and login, the server must:
+
+1. Require the custom header `X-ChronoCare-Request: 1`. Another website cannot add this header without a CORS preflight, and CORS only allows the ChronoCare client origin.
+2. If the browser sends an `Origin` header, accept it only when it exactly matches the approved client origin (`CLIENT_ORIGIN`). A different origin, or the value `null`, is refused.
+3. Not fall back to `Referer`, because ChronoCare sends `Referrer-Policy: no-referrer`.
+4. Apply the agreed SameSite cookie behaviour (`Lax`, section 3.2).
+5. Avoid treating CORS configuration as a replacement for CSRF protection.
+
+A refused request returns `403` with the code `REQUEST_REFUSED`. This is implemented by the `checkOrigin` middleware (`server/src/middleware/checkOrigin.js`, CC-32). The React client adds the header to every request through `apiFetch` (`client/src/api/client.js`).
+
+The implementation must follow the detailed CC-30 security rules (CC-30 section 7).
+
+---
+
+## 14. Validation, consistency and operational rules
+
+### 14.1 Server-side validation
+
+All route parameters, query strings and request bodies must be validated on the server using Zod or the approved validation layer.
+
+Validation must cover:
+
+- Required fields and permitted lengths.
+- Email format and normalisation.
+- Valid enum values.
+- Identifier formats.
+- Date and time ranges.
+- Active resource status.
+- Relationships between patients, doctors, clinics, services and slots.
+- User permissions and ownership.
+- Feedback rating range of 1 to 5.
+- Money values and non-negative fees.
+
+Invalid input must be rejected before database changes are made.
+
+### 14.2 Database transactions
+
+Prisma transactions must be used where related database operations must succeed or fail together, including:
+
+- Creating a user and associated Patient or Doctor profile.
+- Creating an appointment and its slot allocation.
+- Rescheduling and replacing an appointment's slot allocation.
+- Cancelling an appointment and releasing its allocation.
+- Updating appointment status and history.
+- Administrative changes affecting related records.
+
+Transactions must not be considered successful until all required database operations have committed.
+
+External email or notification delivery must not be performed as a dependency inside the main database transaction.
+
+### 14.3 Slot allocation and booking concurrency
+
+The API must not rely solely on an earlier availability query.
+
+The CC-26 database design uses the `SlotAllocation` entity and its unique `timeSlotId` constraint to prevent multiple active allocations of the same slot, subject to the actual schema constraint.
+
+If another request has already allocated the slot, return:
+
+- HTTP status: `409 Conflict`
+- Error code: `SLOT_UNAVAILABLE`
+- Message: "This appointment slot is no longer available. Please select another slot."
+
+The implementation must use a transaction and handle unique-constraint conflicts safely.
+
+### 14.4 Patient overlapping appointments
+
+A unique slot allocation does not prevent a patient from booking two different slots that overlap.
+
+The booking service must check the patient's existing active appointments against the selected slot's time interval.
+
+The check must account for concurrent booking requests. A simple read-before-write check without suitable transaction isolation or database-level protection is insufficient.
+
+The implementation must use an appropriate transaction/locking strategy or another database-enforced approach that prevents simultaneous overlapping bookings.
+
+The exact strategy must be compatible with the approved CC-26 schema.
+
+### 14.5 Temporary booking holds
+
+The ten-minute pending hold follows CC-11 AS-17 and AS-33 and the CC-76 booking design (UC-12 and the booking sequence diagram):
+
+- `POST /api/appointments` saves a `PENDING` appointment and its slot allocation. The UNIQUE `SlotAllocation.timeSlotId` stops a second patient taking the same slot (`409 SLOT_TAKEN`).
+- The hold ends at `createdAt + 10 minutes`. The CC-26 `Appointment` table has no expiry field, and none is added.
+- `POST /api/appointments/:appointmentId/confirm` changes `PENDING` to `CONFIRMED` only while the hold is still open (section 5.1.1).
+- A hold expiry job runs every minute through the booking service (`expireHolds()`), never straight to the database. It changes `PENDING` appointments older than 10 minutes to `CANCELLED` with cancellation source `SYSTEM` and deletes their slot allocation.
+- Confirm and expiry are both conditional updates on `status = PENDING`, so only one can succeed. The other updates 0 rows and stops without writing history, sending notifications or releasing the slot. A late confirm gets `409 HOLD_EXPIRED`.
+- Cleanup must not release a confirmed or otherwise valid allocation, and the job must be safe to retry.
+
+The CC-76 change request asks the CC-16 review to update the FR-BOOK-04 wording to match this design.
+
+### 14.6 Timezone handling
+
+- Instants are represented using ISO 8601 with an explicit timezone.
+- Timestamps are stored in UTC.
+- User-facing date and time input is interpreted using `Asia/Colombo`.
+- The frontend converts UTC timestamps for display.
+- Date-only values must not be accidentally shifted by timezone conversion.
+- The agreed display format is DD/MM/YYYY and 12-hour time.
+
+Example:
+
+`2026-11-10T09:30:00.000Z`
+
+### 14.7 Pagination and filtering
+
+Collection endpoints should support:
+
+- `page`, starting at 1.
+- `limit`, with a default of 20.
+- A maximum limit of 100.
+- Relevant resource filters.
+- A consistent pagination response.
+
+Filtering must be applied within the caller's authorised data scope.
+
+### 14.8 Notifications and background processing
+
+Notification delivery, appointment reminders and expired-hold cleanup may use background processing.
+
+Jobs must:
+
+- Be safe to retry.
+- Avoid duplicate notifications where possible.
+- Avoid releasing valid allocations.
+- Log failures without exposing sensitive information.
+- Remain independent of the successful completion of the original booking transaction.
+
+### 14.9 Performance
+
+The API should support the applicable CC-10 targets:
+
+- Doctor search: within 2 seconds for 95% of searches.
+- Booking, rescheduling and cancellation: within 3 seconds for 95% of operations.
+- Reports: follow their applicable performance target.
+- Frontend page usability: within 3 seconds on 4G, subject to frontend and deployment factors.
+
+These are testing targets, not guarantees established by the API design alone.
+
+---
+
+## 15. Error handling
+
+The API should use consistent error codes.
+
+| Error code | HTTP status | Meaning |
+|---|---:|---|
+| VALIDATION_ERROR | 400 | Request failed validation |
+| INVALID_CREDENTIALS | 401 | Login credentials invalid |
+| UNAUTHENTICATED | 401 | Valid session required |
+| MFA_REQUIRED | 401 | Additional verification required |
+| ACCESS_DENIED | 403 | Role or action not permitted |
+| NOT_FOUND | 404 | Resource not found or not visible |
+| SLOT_UNAVAILABLE | 409 | Slot no longer available |
+| APPOINTMENT_CONFLICT | 409 | Appointment overlaps another booking |
+| INVALID_APPOINTMENT_STATE | 409 | Action invalid for current status |
+| RATE_LIMIT_EXCEEDED | 429 | Too many requests |
+| INTERNAL_ERROR | 500 | Unexpected server error |
+
+Authentication and registration responses must not disclose whether an account exists.
+
+The central Express error handler must convert known validation and application errors into this format. Unexpected errors must be logged safely and returned as generic internal errors.
+
+---
+
+## 16. Requirement traceability
+
+| Requirement source | API sections |
+|---|---|
+| CC-2 — Registration, login and RBAC | 3, 7, 13 |
+| CC-3 — Booking, rescheduling, cancellation and availability | 4, 5, 6, 14 |
+| CC-4 — Support, notifications and reception | 8, 9, 10 |
+| CC-5 — Search, profiles and dashboards | 4, 7 |
+| CC-6 — Administration and reports | 11, 12 |
+| CC-9 — Security and privacy requirements | 3, 7, 8, 10, 12, 13, 14, 15 |
+| CC-10 — Non-functional requirements | 2, 14, 15 |
+| CC-11 — Assumptions and decisions | 4, 5, 6, 9, 14, 17 |
+| CC-12 — MoSCoW prioritisation | All endpoint groups |
+| CC-26 — Database design | 2, 5, 6, 9, 10, 11, 12, 14 |
+| CC-30 — Security design | 3, 8, 10, 12, 13, 15 |
+
+Endpoint implementation priority must follow the approved CC-12 priority allocation. This document does not independently change requirement priorities.
+
+---
+
+## 17. Open decisions and implementation dependencies
+
+The following items must be confirmed against the approved requirements and security decisions before the API contract is frozen.
+
+| Item | Current position | Dependency |
+|---|---|---|
+| Public doctor and service directory | Conditional public access | CC-11 AS-04, CC-30 |
+| Ten-minute temporary booking hold | Designed in CC-76 (`createdAt + 10 minutes`); FR-BOOK-04 wording change requested | CC-3, CC-11 AS-17/AS-33, CC-16 |
+| Two-hour cancellation/rescheduling restriction | Proposed policy | CC-3, CC-11 AS-18 |
+| Receptionist schedule permissions | View-only | CC-4, CC-11 AS-13, CC-30 |
+| Doctor cancellation permissions | Not included unless approved | CC-30 |
+| Walk-in account setup | Single-use setup link | CC-4, CC-30 |
+| Administrator MFA | Six-digit verification challenge | CC-30 SEC-AC-05 |
+| NIC/passport fields | Subject to collection decision | CC-5, CC-11 AS-02 |
+| Email notifications | Application/background delivery | CC-4, CC-9, CC-11 AS-23 |
+| Support request reopening | Seven-day period remains provisional | CC-4 FR-SUP-10 |
+| Reports and exports | Aggregate reports first; export subject to priority | CC-6, CC-12 |
+| Consultation notes | Restricted feature | CC-3, CC-30 SEC-DATA-03 |
+| Account closure | Endpoint contract provided; retention/deletion policy requires confirmation | CC-9, CC-11, CC-30 |
+| Patient overlapping bookings | Must be prevented | CC-3, CC-26 |
+
+An unresolved decision must not become a mandatory implementation rule solely because it appears in this API design.
+
+---
+
+## 18. Implementation and testing handover
+
+Implementation should follow this order:
+
+1. Authentication, session and MFA middleware.
+2. Role, ownership and clinic-scope middleware.
+3. Shared validation and error handling.
+4. Doctor, service, clinic and availability queries.
+5. Transactional appointment booking and slot allocation.
+6. Appointment rescheduling, cancellation and status history.
+7. Doctor schedule management.
+8. Reception workflows.
+9. Patient profiles and dashboards.
+10. Support requests and replies.
+11. Notifications and background processing.
+12. Administrator management and reports.
+13. Audit logging.
+14. Integration and access-control testing.
+
+### 18.1 Minimum API test coverage
+
+The implementation must test that:
+
+- Public routes do not expose protected information.
+- Unauthenticated users cannot access protected routes.
+- A Patient cannot access another patient's appointments or support requests.
+- A Doctor cannot access appointments outside the permitted doctor scope.
+- A Receptionist cannot access another clinic's records.
+- Receptionists cannot access consultation notes.
+- Non-administrators cannot access administrator endpoints.
+- Public registration cannot assign staff or administrator roles.
+- Duplicate registration does not disclose whether an account exists.
+- MFA challenges cannot be reused or accessed after expiry.
+- Two concurrent booking requests cannot successfully allocate the same slot.
+- A patient cannot create overlapping active appointments.
+- Cancellation releases the active slot allocation without deleting appointment history.
+- Rescheduling preserves the appointment identity and records history.
+- Invalid or expired tokens cannot verify an account or reset a password.
+- Deactivated users and revoked sessions cannot access protected routes.
+- CSRF and Origin validation reject untrusted state-changing requests.
+- Notification delivery failure does not roll back a successful appointment.
+- API errors do not expose stack traces, secrets or sensitive patient information.
+
+### 18.2 Completion criteria
+
+CC-75 is ready for technical approval when:
+
+1. All endpoint definitions are consistent with the approved requirements.
+2. Database entity names and relationships match CC-26.
+3. Authentication and authorisation rules match the approved CC-30 design.
+4. Unresolved decisions are clearly recorded and not presented as approved requirements.
+5. The endpoint inventory has been checked against CC-12 priorities.
+6. Request validation, error handling and concurrency behaviour are documented.
+7. The API implementation and testing teams can use this document without relying on contradictory endpoint definitions.
+
+---
+
+**End of CC-75 API Design.**
