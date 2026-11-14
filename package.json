@@ -6,7 +6,8 @@
   },
   "workspaces": [
     "client",
-    "server"
+    "server",
+    "e2e"
   ],
   "version": "1.0.0",
   "description": "CI6125 Software Development Practice - group coursework (Kingston University / ESU, 2026/27).",
@@ -14,7 +15,8 @@
     "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "test": "npm test -w server && npm test -w client",
-    "lint": "npm run lint -w server && npm run lint -w client",
+    "test:e2e": "npm test -w e2e",
+    "lint": "npm run lint -w server && npm run lint -w client && npm run lint -w e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
