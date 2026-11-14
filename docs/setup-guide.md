@@ -77,6 +77,24 @@ npm -v
 
 **Check:** **ESLint** and **Prettier** appear under **Installed** in the Extensions panel (both required). **Prisma** is recommended for back-end work but optional.
 
+### 1.5 Mailpit (fake email inbox, CC-38)
+
+ChronoCare sends emails (verification links, and later password reset and appointment emails). On your laptop they must never go to real people, so we use **Mailpit**: a small program that catches every email the API sends and shows it in a web inbox.
+
+1. Open https://github.com/axllent/mailpit/releases and, under the newest release, download **`mailpit-windows-amd64.zip`** (Mac: `brew install mailpit`).
+2. Unzip it **outside** the `chronocare` folder, so it is never committed. Suggested: a `tools\mailpit` folder next to the repository, for example `C:\Users\<you>\Projects\ChronoCare\tools\mailpit\mailpit.exe`.
+3. Start it in its own terminal and leave that window open while you work:
+
+```powershell
+C:\Users\<you>\Projects\ChronoCare\tools\mailpit\mailpit.exe
+```
+
+If Windows Firewall asks, allow **Private networks** only.
+
+**Check:** http://localhost:8025 opens an empty inbox. Mailpit receives mail on port **1025**; that is the default in `server/.env.example`, so you do not need to add anything to your `server/.env`.
+
+> If Mailpit is not running, registration still works, but the email is not sent: the `[server]` lines show `EMAIL_SEND_FAILED ... (ECONNREFUSED)`. Start Mailpit, then log in and use **Send a new link**.
+
 ---
 
 ## 2. Get the code
@@ -239,6 +257,7 @@ This starts both apps in the same terminal. Lines starting with `[server]` come 
 | --- | --- |
 | Website (React) | http://localhost:5173 |
 | API (Express) | http://localhost:4000 |
+| Mailpit inbox (emails the app sends, 1.5) | http://localhost:8025 |
 
 The website calls the API through `/api/...`; Vite passes those calls on to port 4000, so you only ever open port 5173 in the browser.
 
@@ -391,6 +410,8 @@ Move the Jira ticket to **Done**.
 | `prisma:migrate` error **P1000** "Authentication failed" | Wrong password in `DATABASE_URL` | Check the password in `server/.env`, and replace special characters (3.2) |
 | `prisma:migrate` error **P1001** "Can't reach database server" | MySQL is not running | Open **Services** (Win+R, `services.msc`), find **MySQL84** (or **MySQL80** for MySQL 8.0), click **Start** and set Startup type to **Automatic** |
 | Home page shows **Database: down** | The API runs but cannot reach MySQL. Most often `server/.env` is **missing** (check with `Test-Path server\.env`, it must print `True`), or it has the wrong password (P1000), or MySQL is not running (P1001) | Create or fix `server/.env` (3.1, 3.2) or start MySQL, **then stop and restart `npm run dev`**: the API reads `server/.env` only when it starts |
+| No email in Mailpit after registering; `[server]` shows `EMAIL_SEND_FAILED ... (ECONNREFUSED)` | Mailpit is not running | Start `mailpit.exe` (1.5). Then log in as that patient and use **Send a new link** in the yellow banner |
+| The verification link says "This link is no longer valid" | The link was already used, is older than 24 hours, or a newer link was sent (only the newest works) | Log in and use **Send a new link**, then open the **newest** email |
 | Home page shows **API: not reachable** | The API crashed or did not start | Look at the `[server]` lines in the terminal for the error message |
 | `EADDRINUSE: address already in use :::4000` (or 5173) | `npm run dev` is already running in another terminal | Close the other terminal. If nothing is open, run `netstat -ano \| findstr :4000`, then `taskkill /PID <number> /F` |
 | `npm run format:check` fails | A file is not in Prettier style | `npm run format`, check `git status`, commit the changed files |
