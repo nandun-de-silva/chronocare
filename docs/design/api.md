@@ -405,7 +405,8 @@ Appointments are the core ChronoCare resource. All operations must follow CC-3, 
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
-| POST | `/api/appointments` | Patient, Receptionist, Admin | Create an appointment |
+| POST | `/api/appointments` | Patient, Receptionist, Admin | Create an appointment (a patient's booking starts as a 10-minute Pending hold, section 14.5) |
+| POST | `/api/appointments/:appointmentId/confirm` | Patient owner | Confirm a Pending hold before it ends (Pending → Confirmed) |
 | GET | `/api/appointments` | Patient, Doctor, Receptionist, Admin | List permitted appointments |
 | GET | `/api/appointments/:appointmentId` | Patient owner, treating Doctor, assigned Receptionist, Admin | View appointment |
 | PATCH | `/api/appointments/:appointmentId/reschedule` | Patient, Receptionist, Admin | Reschedule appointment |
@@ -458,7 +459,27 @@ The database relationship used to derive the appointment's doctor and clinic is:
 
 The client must not be trusted to supply independent doctor or clinic identifiers when these can be derived from the selected slot.
 
-CC-26 proposes a temporary `PENDING` reservation with a ten-minute hold. This remains subject to confirmation through CC-11 and the agreed booking workflow. The API must not assume the hold is approved merely because the database design describes it as a proposal.
+For a patient's own booking, the appointment is first saved as `PENDING` with its slot allocation (a ten-minute hold, CC-11 AS-17 and AS-33) and the server returns `201 Created`. A second patient choosing the same slot gets `409 SLOT_TAKEN`. The patient then confirms with `POST /api/appointments/:appointmentId/confirm` (section 5.1.1). The full design is in CC-76 (`docs/design/use-cases/booking.md`, UC-12, and `booking-sequence.png`) and section 14.5.
+
+#### 5.1.1 Confirm a pending appointment
+
+`POST /api/appointments/:appointmentId/confirm`
+
+Example request (the reason is optional):
+
+```json
+{
+  "reason": "Annual vaccination"
+}
+```
+
+The server changes the appointment to `CONFIRMED` only if all of these are true, in one conditional update:
+
+- the appointment belongs to the patient in the session;
+- its status is still `PENDING`;
+- it was created less than 10 minutes ago (`createdAt + 10 minutes`).
+
+If the update succeeds, the server records the status history and the notification rows in the same transaction, sends the confirmation emails after the commit, and returns `200 OK` with the confirmed appointment and its reference. If the hold has already ended, it returns `409 HOLD_EXPIRED` and the patient chooses another time. Another patient's appointment returns `404`.
 
 ### 5.2 List appointments
 
@@ -554,7 +575,7 @@ The current documented workflow includes:
 
 | Status | Meaning |
 |---|---|
-| PENDING | Temporary booking state, if the hold workflow is approved |
+| PENDING | Ten-minute hold while the patient completes the booking (section 14.5) |
 | CONFIRMED | Appointment confirmed |
 | RESCHEDULED | Appointment has been rescheduled, if retained as a historical/current enum state |
 | CANCELLED | Appointment cancelled |
@@ -1088,16 +1109,16 @@ The exact strategy must be compatible with the approved CC-26 schema.
 
 ### 14.5 Temporary booking holds
 
-If the team approves the proposed ten-minute pending hold:
+The ten-minute pending hold follows CC-11 AS-17 and AS-33 and the CC-76 booking design (UC-12 and the booking sequence diagram):
 
-- The booking service creates a pending allocation.
-- The hold has a recorded expiry.
-- An expired hold becomes eligible for release.
-- Cleanup must not release a confirmed or otherwise valid allocation.
-- Booking must recheck the hold and slot state before confirmation.
-- A background cleanup process must be safe to retry.
+- `POST /api/appointments` saves a `PENDING` appointment and its slot allocation. The UNIQUE `SlotAllocation.timeSlotId` stops a second patient taking the same slot (`409 SLOT_TAKEN`).
+- The hold ends at `createdAt + 10 minutes`. The CC-26 `Appointment` table has no expiry field, and none is added.
+- `POST /api/appointments/:appointmentId/confirm` changes `PENDING` to `CONFIRMED` only while the hold is still open (section 5.1.1).
+- A hold expiry job runs every minute through the booking service (`expireHolds()`), never straight to the database. It changes `PENDING` appointments older than 10 minutes to `CANCELLED` with cancellation source `SYSTEM` and deletes their slot allocation.
+- Confirm and expiry are both conditional updates on `status = PENDING`, so only one can succeed. The other updates 0 rows and stops without writing history, sending notifications or releasing the slot. A late confirm gets `409 HOLD_EXPIRED`.
+- Cleanup must not release a confirmed or otherwise valid allocation, and the job must be safe to retry.
 
-Until the team confirms this workflow, the ten-minute duration must remain a proposed implementation decision rather than a frozen API requirement.
+The CC-76 change request asks the CC-16 review to update the FR-BOOK-04 wording to match this design.
 
 ### 14.6 Timezone handling
 
@@ -1200,7 +1221,7 @@ The following items must be confirmed against the approved requirements and secu
 | Item | Current position | Dependency |
 |---|---|---|
 | Public doctor and service directory | Conditional public access | CC-11 AS-04, CC-30 |
-| Ten-minute temporary booking hold | Proposed by CC-26 | CC-3, CC-11 AS-17/AS-33 |
+| Ten-minute temporary booking hold | Designed in CC-76 (`createdAt + 10 minutes`); FR-BOOK-04 wording change requested | CC-3, CC-11 AS-17/AS-33, CC-16 |
 | Two-hour cancellation/rescheduling restriction | Proposed policy | CC-3, CC-11 AS-18 |
 | Receptionist schedule permissions | View-only | CC-4, CC-11 AS-13, CC-30 |
 | Doctor cancellation permissions | Not included unless approved | CC-30 |
