@@ -2,6 +2,7 @@
 
 /* Brand colours. Ruksha's style guide (CC-77) replaces these values. */
 @theme {
+  --color-brand-50: #e7f3f7; /* brand light (CC-77): avatar badge, highlighted panels */
   --color-brand-600: #0f6e8c;
   --color-brand-700: #0b5770;
 }
