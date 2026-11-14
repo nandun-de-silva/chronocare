@@ -50,7 +50,7 @@ npm run dev                                (starts the API and the website)
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the API (port 4000) and the website (port 5173) together |
-| `npm test` | Run the API tests |
+| `npm test` | Run the API tests (Jest) and the website tests (Vitest) |
 | `npm run lint` | Check both apps for code problems |
 | `npm run format:check` | Check that all files follow the Prettier style (CI runs this) |
 | `npm run format` | Format all code with Prettier |

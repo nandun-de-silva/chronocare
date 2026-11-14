@@ -251,7 +251,7 @@ npm test
 npm run lint
 ```
 
-`npm test` must end with `Tests: 4 passed, 4 total` (the number grows as we add tests), and `npm run lint` must finish without errors.
+`npm test` runs the API tests (Jest) and then the website tests (Vitest). Both parts must end with all tests passed, for example `Tests: 53 passed, 53 total` for the API and `Tests  6 passed (6)` for the website (the numbers grow as we add tests). `npm run lint` must finish without errors.
 
 **If all of this works, your laptop is set up.** If something is wrong, see [9. Troubleshooting](#9-troubleshooting).
 
@@ -272,7 +272,7 @@ npm run build
 | --- | --- | --- |
 | `npm run format:check` | Code and config files follow the Prettier style (`docs/` and `.md` files are skipped, see `.prettierignore`) | Run `npm run format`, then commit the changed files |
 | `npm run lint` | ESLint finds no code problems in `client` and `server` | Fix the file and line shown in the message |
-| `npm test` | All Jest + Supertest API tests pass | Read the `Expected` / `Received` lines and fix the code or test |
+| `npm test` | All Jest + Supertest API tests and all Vitest website tests pass | Read the `Expected` / `Received` lines and fix the code or test |
 | `npm run build` | The website builds for release | Fix the error shown (often a wrong import) |
 
 The tests use a fake database, so they also pass on GitHub, where there is no MySQL and no `.env`.
