@@ -12,4 +12,8 @@ export default defineConfig({
       '/api': 'http://localhost:4000',
     },
   },
+  // Component tests (npm test -w client) run in a fake browser (jsdom), CC-79.
+  test: {
+    environment: 'jsdom',
+  },
 });
