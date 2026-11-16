@@ -9,6 +9,17 @@ const {
   changeRoleSchema,
   setClinicsSchema,
 } = require('../schemas/admin-users.schema');
+const doctorsController = require('../controllers/admin-doctors.controller');
+const {
+  createDoctorSchema,
+  updateDoctorSchema,
+  setClinicsSchema: setDoctorClinicsSchema,
+  setServicesSchema,
+  setConsultationTypesSchema,
+  cancelAppointmentSchema,
+  reassignSchema,
+} = require('../schemas/admin-doctors.schema');
+const { addItemSchema, updateItemSchema } = require('../schemas/admin-lookups.schema');
 
 const router = Router();
 
@@ -29,5 +40,46 @@ router.post('/users/:id/reactivate', adminController.reactivate);
 router.put('/users/:id/clinics', validate(setClinicsSchema), adminController.setClinics);
 router.post('/users/:id/unlock', adminController.unlock);
 router.post('/users/:id/resend-setup', adminController.resendSetup);
+
+// Doctor management (CC-45, UC-39, CC-75 11.2). "options" comes before ":id".
+router.get('/doctors/options', doctorsController.formOptions);
+router.get('/doctors', doctorsController.listDoctors);
+router.post('/doctors', validate(createDoctorSchema), doctorsController.createDoctor);
+router.get('/doctors/:id', doctorsController.getDoctor);
+router.patch('/doctors/:id', validate(updateDoctorSchema), doctorsController.updateDoctor);
+router.put(
+  '/doctors/:id/clinics',
+  validate(setDoctorClinicsSchema),
+  doctorsController.updateDoctor,
+);
+router.put('/doctors/:id/services', validate(setServicesSchema), doctorsController.updateDoctor);
+router.put(
+  '/doctors/:id/consultation-types',
+  validate(setConsultationTypesSchema),
+  doctorsController.updateDoctor,
+);
+router.post('/doctors/:id/deactivate', doctorsController.deactivateDoctor);
+router.post('/doctors/:id/reactivate', doctorsController.reactivateDoctor);
+router.get('/doctors/:id/affected-appointments', doctorsController.doctorAffected);
+
+// Affected appointments: reassign or cancel before a deactivation (CC-45, UC-40).
+router.post(
+  '/appointments/:id/cancel',
+  validate(cancelAppointmentSchema),
+  doctorsController.cancelAppointment,
+);
+router.get('/appointments/:id/reassign-options', doctorsController.reassignOptions);
+router.post(
+  '/appointments/:id/reassign',
+  validate(reassignSchema),
+  doctorsController.reassignAppointment,
+);
+
+// Specialisations and consultation types (CC-45, UC-43, CC-75 11.5).
+for (const kind of ['specialisations', 'consultation-types']) {
+  router.get(`/${kind}`, doctorsController.listItems(kind));
+  router.post(`/${kind}`, validate(addItemSchema), doctorsController.addItem(kind));
+  router.patch(`/${kind}/:id`, validate(updateItemSchema), doctorsController.updateItem(kind));
+}
 
 module.exports = router;
