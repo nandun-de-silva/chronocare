@@ -15,6 +15,9 @@ import DoctorListPage from './pages/DoctorListPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
+import SetupAccountPage from './pages/SetupAccountPage.jsx';
+import UserAccountsPage from './pages/admin/UserAccountsPage.jsx';
+import UserFormPage from './pages/admin/UserFormPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -28,11 +31,36 @@ export default function App() {
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
+        <Route path="setup-account" element={<SetupAccountPage />} />
         <Route
           path="admin"
           element={
             <RequireRole roles={['ADMIN']}>
               <AdminPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/users"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <UserAccountsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/users/new"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <UserFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/users/:id"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <UserFormPage />
             </RequireRole>
           }
         />
