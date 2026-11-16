@@ -281,9 +281,19 @@ Changing the password while logged in (`POST /api/auth/change-password`, current
 
 ### 4.8 Administrator second factor (Should, Sprint 4)
 
-SEC-AC-05 was agreed as **Should** at CC-16 (CC-9 Q1), with the method set here.
+SEC-AC-05 was agreed as **Should** at CC-16 (CC-9 Q1, D-18). CC-16 left the method open (D-19), because CC-12 said a one-time code by email and this design said an authenticator app. **CC-87 (16 Nov 2026) decided: authenticator app (TOTP) with recovery codes** (decision 15 in section 12). The comparison behind the decision:
 
-- **Method: an authenticator app (TOTP, RFC 6238; M'Raihi et al., 2011)**, for example Google or Microsoft Authenticator. Email codes are **not** used: CC-9 SEC-AC-05 allows "email or app", but NIST SP 800-63B-4 (Temoshok et al., 2025) does not accept email as an out-of-band authenticator, because anyone who gets into the mailbox gets the code as well.
+| | One-time code by email | Authenticator app (TOTP) |
+| --- | --- | --- |
+| Security | The code goes to the mailbox. Anyone who gets into the mailbox (often protected by the same or a reused password) gets the code as well. NIST SP 800-63B-4 (Temoshok et al., 2025) does not accept email as an out-of-band authenticator | The secret stays on the administrator's phone, independent of the password and the mailbox. Accepted by NIST SP 800-63B-4 as a one-time-password authenticator |
+| Cost to run | Free (Nodemailer from CC-38), but every administrator login sends an email and depends on the mail server | Free apps (Google or Microsoft Authenticator); nothing is sent, and it works offline |
+| What we must build | Smaller: reuses `account-token.js` and the mailer from CC-38 | Larger: QR set-up, encrypted secret, recovery codes and replay check (the bullets below), one library and one small migration |
+| How we test it | Read the code in Mailpit | Tests work out the expected code from a known test secret and a fixed time, so no phone is needed |
+| If something goes wrong | Mail server down: no administrator can log in | Phone lost: a single-use recovery code, then set up again |
+
+**Reason:** administrators can see and change everything, so they are the most valuable target (CC-9 D2), and an email code does not add a factor that is really separate from the password. The extra build work is acceptable because SEC-AC-05 is a Should for Sprint 4 and the design below is complete.
+
+- **Method: an authenticator app (TOTP, RFC 6238; M'Raihi et al., 2011)**, for example Google or Microsoft Authenticator. Email codes are **not** used (see the comparison above).
 - **Set-up:** the administrator scans a QR code once and confirms with one code. The TOTP secret is stored **encrypted** (AES-256-GCM, key `MFA_ENCRYPTION_KEY` in `server/.env`), never in plain text. 10 single-use **recovery codes** are shown once and stored hashed.
 - **Login, step 1 (password):** for an administrator with MFA set up, a correct password does **not** create a session. Instead the server creates a **pre-authentication challenge**: a random 32-byte value, stored only as a SHA-256 hash in `AccountToken` with purpose `MFA_CHALLENGE`, valid **5 minutes**, single use, and sends it in a separate cookie `cc_mfa` (HttpOnly, Secure, SameSite=Strict, path `/api/auth/mfa`). This challenge gives access to nothing except `POST /api/auth/mfa/verify`. `requireAuth` ignores it. **How the verify route is protected:** the administrator has no session yet, so this route cannot use `requireAuth`. It is the only **pre-authentication** route (5.2) and is guarded by its own middleware, `requireMfaChallenge`, which refuses with the generic `401` unless the `cc_mfa` cookie matches an `AccountToken` with purpose `MFA_CHALLENGE` that is unused and not expired, and the user it belongs to is active, has the `ADMIN` role and has MFA enabled. Only then is the code checked. It has its own rate limit (section 7), and a session is created only on success (below).
 - **TOTP settings** (the same on the server and in the app): **6 digits**, **30-second** time step, **HMAC-SHA-1** (the RFC 6238 default (M'Raihi et al., 2011) that every common authenticator app supports), issuer **ChronoCare**, account label = the administrator's email. A code is accepted for its own step or one step either side (clock drift).
@@ -571,11 +581,11 @@ The risk categories are from the OWASP Top 10 (OWASP Foundation, 2021).
 
 ## 12. Decisions
 
-Decisions 1 to 7 and 9 were agreed at the CC-16 requirements review on 6 Nov 2026 (`docs/meetings/2026-11-06-requirements-review.md`). Decisions 8 and 10 to 14 were not CC-16 questions: they are design choices made in this document and reviewed in the CC-30 pull request. Any later change goes through a change ticket.
+Decisions 1 to 7 and 9 were agreed at the CC-16 requirements review on 6 Nov 2026 (`docs/meetings/2026-11-06-requirements-review.md`). Decisions 8 and 10 to 14 were not CC-16 questions: they are design choices made in this document and reviewed in the CC-30 pull request. Decision 15 settles the question CC-16 left open (D-19) and was agreed through the CC-87 pull request. Any later change goes through a change ticket.
 
 | # | Decision | Outcome | Affects |
 | --- | --- | --- | --- |
-| 1 | Administrator second factor: Must or Should (SEC-AC-05, CC-9 Q1) | **Agreed at CC-16:** Should. Method (this design): authenticator app (TOTP) with recovery codes, Sprint 4 | 4.8, 10 |
+| 1 | Administrator second factor: Must or Should (SEC-AC-05, CC-9 Q1) | **Agreed at CC-16:** Should. Method: see decision 15 | 4.8, 10 |
 | 2 | Lock-out 5 attempts / 15 minutes; session 30 min idle / 8 h total (CC-9 Q2) | **Agreed at CC-16** | 3.2, 4.4 |
 | 3 | 15-character minimum password, passphrases allowed, one rule for every account (CC-9 Q3) | **Agreed at CC-16** | 4.1 |
 | 4 | Retention period for appointment records and consultation notes after account closure (CC-9 Q4, NFR-DATA-02) | **Agreed at CC-16:** 7 years as a **team decision**. It is **not a confirmed legal requirement:** the basis must be confirmed by the module tutor or a legal reviewer before account closure is built | 6 |
@@ -589,6 +599,7 @@ Decisions 1 to 7 and 9 were agreed at the CC-16 requirements review on 6 Nov 202
 | 12 | Audit-log retention and IP addresses | *Design choice:* audit rows 2 years; IP addresses in `AuditLog` and `PrivacyConsent` cleared after 12 months | 6, 8 |
 | 13 | Backup retention and restore testing | *Design choice:* daily encrypted backups kept 30 days; restore tested before release and then monthly | 6 |
 | 14 | Lawful basis stated in the privacy notice, and the meaning of the registration checkbox | *Design choice:* checkbox = acknowledgement of the notice version; lawful basis for health data stated in the notice and confirmed by the tutor or a legal reviewer | 4.2, 6 |
+| 15 | Administrator second-factor method: email code or authenticator app (SEC-AC-05, CC-16 D-19) | **Decided in CC-87 (16 Nov 2026):** authenticator app (TOTP) with single-use recovery codes; email codes are not used. Reason and comparison in 4.8. CC-9 and CC-12 wording updated to match. Built in Sprint 4 | 4.8, 10 |
 
 ## 13. Traceability: every CC-9 requirement
 
