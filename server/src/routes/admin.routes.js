@@ -20,6 +20,12 @@ const {
   reassignSchema,
 } = require('../schemas/admin-doctors.schema');
 const { addItemSchema, updateItemSchema } = require('../schemas/admin-lookups.schema');
+const servicesController = require('../controllers/admin-services.controller');
+const {
+  createServiceSchema,
+  updateServiceSchema,
+  setServiceDoctorsSchema,
+} = require('../schemas/admin-services.schema');
 
 const router = Router();
 
@@ -74,6 +80,21 @@ router.post(
   validate(reassignSchema),
   doctorsController.reassignAppointment,
 );
+
+// Healthcare services (CC-46, UC-41, CC-75 11.3). "options" comes before ":id".
+router.get('/services/options', servicesController.formOptions);
+router.get('/services', servicesController.listServices);
+router.post('/services', validate(createServiceSchema), servicesController.createService);
+router.get('/services/:id', servicesController.getService);
+router.patch('/services/:id', validate(updateServiceSchema), servicesController.updateService);
+router.put(
+  '/services/:id/doctors',
+  validate(setServiceDoctorsSchema),
+  servicesController.setDoctors,
+);
+router.post('/services/:id/deactivate', servicesController.deactivateService);
+router.post('/services/:id/reactivate', servicesController.reactivateService);
+router.get('/services/:id/affected-appointments', servicesController.affectedAppointments);
 
 // Specialisations and consultation types (CC-45, UC-43, CC-75 11.5).
 for (const kind of ['specialisations', 'consultation-types']) {

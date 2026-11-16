@@ -21,6 +21,8 @@ import UserFormPage from './pages/admin/UserFormPage.jsx';
 import DoctorsPage from './pages/admin/DoctorsPage.jsx';
 import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
+import ServicesPage from './pages/admin/ServicesPage.jsx';
+import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -97,6 +99,31 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <LookupListsPage />
+            </RequireRole>
+          }
+        />
+        {/* CC-46 healthcare services */}
+        <Route
+          path="admin/services"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ServicesPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/services/new"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ServiceFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/services/:id"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ServiceFormPage />
             </RequireRole>
           }
         />
