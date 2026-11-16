@@ -18,6 +18,9 @@ import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SetupAccountPage from './pages/SetupAccountPage.jsx';
 import UserAccountsPage from './pages/admin/UserAccountsPage.jsx';
 import UserFormPage from './pages/admin/UserFormPage.jsx';
+import DoctorsPage from './pages/admin/DoctorsPage.jsx';
+import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
+import LookupListsPage from './pages/admin/LookupListsPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -61,6 +64,39 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <UserFormPage />
+            </RequireRole>
+          }
+        />
+        {/* CC-45 doctor management and the specialisation and consultation-type lists */}
+        <Route
+          path="admin/doctors"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <DoctorsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/doctors/new"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <DoctorFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/doctors/:id"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <DoctorFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/lists"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <LookupListsPage />
             </RequireRole>
           }
         />
