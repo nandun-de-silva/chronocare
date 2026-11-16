@@ -367,7 +367,7 @@ The original requirement IDs are retained. Where two requirements describe overl
 | SEC-AC-02 | Check record ownership on every relevant request. | Must | Prevents access to another patient's records by changing an identifier. Cross-reference FR-RBAC-06. |
 | SEC-AC-03 | Apply least privilege to every role. | Must | Limits unnecessary access to sensitive information. |
 | SEC-AC-04 | Apply role changes and account deactivation immediately, including existing sessions. | Must | Ensures revoked permissions cannot continue to be used. |
-| SEC-AC-05 | Require a second authentication factor for administrator accounts using a one-time code sent by email. | Should | Additional protection for privileged accounts. The CC-16 review records this as Should. |
+| SEC-AC-05 | Require a second authentication factor for administrator accounts using a one-time code from an authenticator app, with single-use recovery codes. | Should | Additional protection for privileged accounts. The CC-16 review records this as Should. Method changed from "code sent by email" by CC-87 (16 Nov 2026, CC-30 4.8, decision 15). |
 
 ### 6.5 CC-9 – Data protection
 

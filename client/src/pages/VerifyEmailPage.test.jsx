@@ -71,6 +71,23 @@ describe('VerifyEmailPage', () => {
     expect(screen.getAllByText(/Send a new link/)).toHaveLength(1);
   });
 
+  it('a server error keeps the button and does not call the link invalid', async () => {
+    apiFetch.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => {
+        throw new Error('not JSON');
+      },
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm my email' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong');
+    expect(screen.queryByRole('heading', { name: 'This link is no longer valid' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Confirm my email' })).toBeTruthy();
+  });
+
   it('says the link is not valid when there is no token at all', () => {
     window.history.replaceState(null, '', '/verify-email');
     renderPage();
