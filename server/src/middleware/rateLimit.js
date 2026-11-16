@@ -18,6 +18,8 @@ const LIMITS = {
   // password-reset.service.js, because it needs the database.
   forgotPassword: { windowMs: 60 * 60 * 1000, limit: 5 }, // 5 per hour per IP
   resetPassword: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
+  // CC-40: setup-account and its details call (CC-30 section 7 table).
+  setupAccount: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
 };
 
 // Builds a limiter. Too many requests -> 429 with our usual JSON error shape.
@@ -43,8 +45,10 @@ const verifyEmailLimiter = createLimiter(LIMITS.verifyEmail);
 const resendVerificationLimiter = createLimiter(LIMITS.resendVerification);
 const forgotPasswordLimiter = createLimiter(LIMITS.forgotPassword);
 const resetPasswordLimiter = createLimiter(LIMITS.resetPassword);
+const setupAccountLimiter = createLimiter(LIMITS.setupAccount);
 
 module.exports = {
+  setupAccountLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,
   LIMITS,

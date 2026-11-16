@@ -1,0 +1,217 @@
+// User accounts list (CC-40, UC-06). Wireframe: CC-74 user-accounts.png.
+// Administrator only (the route is wrapped in RequireRole, and the API checks too).
+// Desktop shows a table; on a phone each user becomes a card (style guide 5.5).
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+
+import { apiFetch } from '../../api/client';
+import StatusBadge from './StatusBadge';
+import { ROLE_NAMES, STATUS } from './user-labels';
+
+const clinicText = (user) => user.clinics.map((c) => c.name).join(', ') || '–';
+
+export default function UserAccountsPage() {
+  const [search, setSearch] = useState('');
+  const [role, setRole] = useState('');
+  const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams({ page: String(page) });
+    if (search.trim()) params.set('search', search.trim());
+    if (role) params.set('role', role);
+    if (status) params.set('status', status);
+
+    let current = true; // ignore an older answer that arrives after a newer one
+    const timer = setTimeout(() => {
+      apiFetch(`/admin/users?${params}`)
+        .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+        .then((body) => {
+          if (current) {
+            setData(body);
+            setError('');
+          }
+        })
+        .catch(() => current && setError('The user list could not be loaded.'));
+    }, 250); // wait until the administrator stops typing
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [search, role, status, page]);
+
+  // A new search or filter starts again at page 1.
+  const filter = (setter) => (event) => {
+    setter(event.target.value);
+    setPage(1);
+  };
+
+  const first = data && data.total > 0 ? (data.page - 1) * data.pageSize + 1 : 0;
+  const last = data ? Math.min(data.page * data.pageSize, data.total) : 0;
+
+  return (
+    <section className="space-y-4">
+      <p>
+        <Link to="/admin" className="text-sm text-brand-600 underline">
+          ← Back to administration
+        </Link>
+      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold">User accounts</h1>
+        <Link
+          to="/admin/users/new"
+          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Add staff account
+        </Link>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr]">
+        <label className="sr-only" htmlFor="user-search">
+          Search by name or email
+        </label>
+        <input
+          id="user-search"
+          type="search"
+          placeholder="🔍 Search by name or email"
+          value={search}
+          onChange={filter(setSearch)}
+          className="rounded border border-slate-300 px-3 py-2"
+        />
+        <label className="sr-only" htmlFor="role-filter">
+          Role
+        </label>
+        <select
+          id="role-filter"
+          value={role}
+          onChange={filter(setRole)}
+          className="rounded border border-slate-300 px-3 py-2"
+        >
+          <option value="">Role: All</option>
+          {Object.entries(ROLE_NAMES).map(([code, name]) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <label className="sr-only" htmlFor="status-filter">
+          Status
+        </label>
+        <select
+          id="status-filter"
+          value={status}
+          onChange={filter(setStatus)}
+          className="rounded border border-slate-300 px-3 py-2"
+        >
+          <option value="">Status: All</option>
+          {Object.entries(STATUS).map(([code, s]) => (
+            <option key={code} value={code}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {error && (
+        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
+          {error}
+        </p>
+      )}
+      {!data && !error && <p className="text-slate-500">Loading…</p>}
+
+      {data && data.users.length === 0 && (
+        <p className="rounded bg-white p-4 text-slate-600 shadow">No accounts match.</p>
+      )}
+
+      {data && data.users.length > 0 && (
+        <>
+          {/* Phone: one card per user */}
+          <ul className="space-y-3 md:hidden">
+            {data.users.map((u) => (
+              <li key={u.id} className="space-y-1 rounded-lg bg-white p-4 text-sm shadow">
+                <p className="font-semibold">{u.fullName}</p>
+                <p>Email: {u.email}</p>
+                <p>Role: {ROLE_NAMES[u.role]}</p>
+                <p>Clinic: {clinicText(u)}</p>
+                <StatusBadge status={u.status} locked={u.locked} />
+                <p>
+                  <Link
+                    to={`/admin/users/${u.id}`}
+                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    aria-label={`Edit ${u.fullName}`}
+                  >
+                    Edit
+                  </Link>
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          {/* Desktop: table */}
+          <table className="hidden w-full rounded-lg bg-white text-left text-sm shadow md:table">
+            <thead className="bg-slate-100">
+              <tr>
+                <th className="p-3">Name</th>
+                <th className="p-3">Email</th>
+                <th className="p-3">Role</th>
+                <th className="p-3">Clinic</th>
+                <th className="p-3">Status</th>
+                <th className="p-3">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.users.map((u) => (
+                <tr key={u.id} className="border-t border-slate-200">
+                  <td className="p-3">{u.fullName}</td>
+                  <td className="p-3">{u.email}</td>
+                  <td className="p-3">{ROLE_NAMES[u.role]}</td>
+                  <td className="p-3">{clinicText(u)}</td>
+                  <td className="p-3">
+                    <StatusBadge status={u.status} locked={u.locked} />
+                  </td>
+                  <td className="p-3">
+                    <Link
+                      to={`/admin/users/${u.id}`}
+                      className="rounded border border-brand-600 px-4 py-1 text-brand-600"
+                      aria-label={`Edit ${u.fullName}`}
+                    >
+                      Edit
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <p className="text-slate-600">
+              Showing {first}–{last} of {data.total}
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+                className="rounded border border-brand-600 px-4 py-1 text-brand-600 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={last >= data.total}
+                onClick={() => setPage((p) => p + 1)}
+                className="rounded border border-brand-600 px-4 py-1 text-brand-600 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
