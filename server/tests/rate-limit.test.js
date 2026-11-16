@@ -30,4 +30,22 @@ describe('rate limiter', () => {
   it('allows 5 registrations per hour per IP (CC-30 table)', () => {
     expect(LIMITS.register).toEqual({ windowMs: 60 * 60 * 1000, limit: 5 });
   });
+
+  it('allows 3 verification resends per hour per IP, then refuses the 4th (CC-38)', async () => {
+    expect(LIMITS.resendVerification).toEqual({ windowMs: 60 * 60 * 1000, limit: 3 });
+    const app = express();
+    app.post(
+      '/resend',
+      createLimiter({ ...LIMITS.resendVerification, skipInTests: false }),
+      (req, res) => res.status(202).json({ ok: true }),
+    );
+    app.use(errorHandler);
+
+    for (let i = 0; i < 3; i += 1) {
+      expect((await request(app).post('/resend')).status).toBe(202);
+    }
+    const res = await request(app).post('/resend');
+    expect(res.status).toBe(429);
+    expect(res.body.error.code).toBe('TOO_MANY_REQUESTS');
+  });
 });
