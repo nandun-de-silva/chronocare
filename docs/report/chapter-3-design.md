@@ -178,7 +178,7 @@ How the tables were derived is explained in 3.3.1.
 
 Activity diagrams show the order of the steps in a workflow and who does each step. The team modelled the three main appointment workflows: booking, rescheduling and cancelling. Each diagram has three swimlanes: the Patient, the ChronoCare System and the Email Service. Decision diamonds show where the system checks a rule, and fork and join bars show steps that happen at the same time.
 
-**Book an appointment (Figure 3.8).** The patient searches for a doctor and chooses a free slot. The system checks that the patient is logged in with a verified email address; if not, the patient logs in or registers first. The system holds the slot for 10 minutes with the status Pending and shows a booking summary. When the patient confirms, the system checks that the hold has not expired and that the booking is still allowed (slot free, not in the past, no overlapping booking, doctor and service active). If a check fails, the reason is shown and nothing is saved. If it passes, the appointment becomes Confirmed with a unique reference number, and in parallel the patient sees the confirmation, the patient and doctor get in-app notifications, and the patient gets an email without medical details.
+**Book an appointment (Figure 3.8).** The patient searches for a doctor and chooses a free slot. The system checks that the patient is logged in with a verified email address; if not, the patient logs in or registers first. The system holds the slot for 10 minutes with the status Pending and shows a booking summary. When the patient confirms, the system checks that the hold has not expired and that the booking is still allowed (slot free, not in the past, no overlapping booking, doctor, service and clinic active, inside the doctor's sessions). If a check fails, the reason is shown and nothing is saved. If it passes, the appointment becomes Confirmed with a unique reference number, and in parallel the patient sees the confirmation, the patient and doctor get in-app notifications, and the patient gets an email without medical details.
 
 ![Figure 3.8: Activity diagram, book an appointment](../design/activity/book-appointment.png)
 
@@ -216,7 +216,7 @@ Sequence diagrams show which part of the system talks to which, and in what orde
 
 *Figure 3.12: Booking (CC-76).*
 
-**Search with filters and choose a free slot (Figure 3.13).** A visitor searches doctors by specialisation, clinic and service, opens a profile with its free slots, and is handed over to booking.
+**Search with filters and choose a free slot (Figure 3.13).** A visitor searches doctors by name, specialisation, clinic, consultation type and date range, opens a profile with its free slots, and is handed over to booking.
 
 ![Figure 3.13: Sequence diagram, search](../design/use-cases/search-sequence.png)
 
