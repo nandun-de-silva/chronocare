@@ -1,6 +1,7 @@
 // Administrator page (CC-34): the first page only an Administrator can open.
 // It links to the admin features: user accounts (CC-40), doctors and the specialisation
-// and consultation-type lists (CC-45); reports and the audit log later.
+// and consultation-type lists (CC-45), healthcare services (CC-46); reports and the audit
+// log later.
 // It shows GET /api/admin/system-status, which the API also limits to ADMIN.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -40,6 +41,12 @@ export default function AdminPage() {
           className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
         >
           Doctors
+        </Link>
+        <Link
+          to="/admin/services"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Healthcare services
         </Link>
         <Link
           to="/admin/lists"

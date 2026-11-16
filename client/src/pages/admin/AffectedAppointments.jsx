@@ -5,12 +5,14 @@
 // props:
 //   listPath  the API path that lists the affected appointments
 //   onChange  called after each reassign or cancel (the parent reloads its counts)
+//   allowReassign  false for a service (CC-46): moving the appointment to another doctor
+//                  would not help, because the service itself is being withdrawn
 import { useCallback, useEffect, useState } from 'react';
 
 import { apiFetch } from '../../api/client';
 import { formatWhen } from './admin-format';
 
-export default function AffectedAppointments({ listPath, onChange }) {
+export default function AffectedAppointments({ listPath, onChange, allowReassign = true }) {
   const [appointments, setAppointments] = useState(null);
   const [open, setOpen] = useState(null); // { id, mode: 'reassign' | 'cancel', options }
   const [message, setMessage] = useState('');
@@ -147,14 +149,16 @@ export default function AffectedAppointments({ listPath, onChange }) {
               </div>
             ) : (
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => startReassign(a)}
-                  className="rounded border border-brand-600 px-3 py-1 text-brand-600 disabled:opacity-60"
-                >
-                  Reassign
-                </button>
+                {allowReassign && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => startReassign(a)}
+                    className="rounded border border-brand-600 px-3 py-1 text-brand-600 disabled:opacity-60"
+                  >
+                    Reassign
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={busy}
