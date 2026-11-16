@@ -82,7 +82,7 @@ limits) are the team's suggested values, to be confirmed at the review on Fri 6 
 | SEC-AC-02 | For every request that reads or changes a record, the back end shall check that the record belongs to the user or to their clinic (for example, a patient can open only their own appointment, even if they change the ID in the URL). | I | Stops users from reading other patients' data by guessing IDs (D4, D6 A01). |
 | SEC-AC-03 | Each role shall have only the permissions it needs for its tasks (least privilege). | I | Limits the damage if any one account is misused (D2, D5). |
 | SEC-AC-04 | Changing a user's role or deactivating an account shall take effect immediately, including for sessions that are already open. | H | A dismissed staff member must lose access at once (D1, D6 A01). |
-| SEC-AC-05 | Administrator accounts shall be protected by a second login factor (a one-time code by email or an authenticator app). | H | Administrators can see all data and change all accounts, so they are the most valuable target (D2). Priority to be set in CC-12. |
+| SEC-AC-05 | Administrator accounts shall be protected by a second login factor: a one-time code from an authenticator app, with single-use recovery codes. | H | Administrators can see all data and change all accounts, so they are the most valuable target (D2). Priority set in CC-12 (Should). Method decided in CC-87 (CC-30 4.8, decision 15); an email code was considered and rejected, because it is not a factor separate from the mailbox. |
 
 ### 4.5 Data protection (SEC-DATA)
 

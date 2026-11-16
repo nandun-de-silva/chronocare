@@ -1229,7 +1229,7 @@ The following items must be confirmed against the approved requirements and secu
 | Receptionist schedule permissions | View-only | CC-4, CC-11 AS-13, CC-30 |
 | Doctor cancellation permissions | Not included unless approved | CC-30 |
 | Walk-in account setup | Single-use setup link | CC-4, CC-30 |
-| Administrator MFA | Six-digit verification challenge | CC-30 SEC-AC-05 |
+| Administrator MFA | Six-digit authenticator-app (TOTP) code, or a single-use recovery code | CC-30 SEC-AC-05, 4.8 |
 | NIC/passport fields | Subject to collection decision | CC-5, CC-11 AS-02 |
 | Email notifications | Application/background delivery | CC-4, CC-9, CC-11 AS-23 |
 | Support request reopening | Seven-day period remains provisional | CC-4 FR-SUP-10 |

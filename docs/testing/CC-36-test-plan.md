@@ -322,8 +322,8 @@ Jira. At the review on 11 Nov 2026 it was checked against the repository. Settle
 Still **[TO CONFIRM]**:
 
 - The load tool (k6 or JMeter, CC-10 names both), the Selenium folder and execution arrangement (CC-82), the test case folder, and the owner and target sprint for adding real-MySQL integration tests plus a MySQL service to CI. Jira keys for test tasks and Bugs also remain to be confirmed.
-- SEC-AC-05 method: CC-12 says a one-time code by email, CC-30 says an authenticator app (TOTP). TC-SEC-AC-05 is
-  written once the two documents agree.
+- SEC-AC-05 method: settled by CC-87 (16 Nov 2026) as an authenticator app (TOTP) with recovery codes, and CC-12 and
+  CC-30 now agree. TC-SEC-AC-05 is written when the Sprint 4 build ticket starts.
 - The entry and exit numbers (section 6) and the same-day target for Critical Bugs (section 8), at the Sprint 2 review (CC-83).
 - Sprint 3 to 5 dates (kept in Jira).
 
