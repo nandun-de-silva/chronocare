@@ -25,6 +25,7 @@ const PUBLIC = [
   ['/health', require('./health.routes')],
   ['/privacy-notice', require('./privacy.routes')],
   ['/auth', require('./auth.routes')],
+  ['', require('./search.routes')], // CC-42: search and the drop-down lists
 ];
 
 const PROTECTED = [
@@ -44,6 +45,11 @@ const PUBLIC_ROUTES = [
   'POST /auth/reset-password', // CC-39: the emailed token is the proof
   'POST /auth/setup-account/details', // CC-40: the emailed setup link is the proof
   'POST /auth/setup-account', // CC-40: new staff have no password yet
+  'GET /doctors', // CC-42: search is public (AS-04, CC-16 D-06)
+  'GET /services', // CC-42
+  'GET /specialisations', // CC-42: drop-down lists, also used by the registration page
+  'GET /clinics', // CC-42
+  'GET /consultation-types', // CC-42
 ];
 
 function build(mounts) {

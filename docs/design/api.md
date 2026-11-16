@@ -344,17 +344,23 @@ Public directory access remains subject to the CC-11 AS-04 decision.
 
 `GET /api/doctors`
 
-Supported query parameters:
+Supported query parameters (built in CC-42). All are optional and can be combined; a doctor must match every one given:
 
 | Parameter | Type | Purpose |
 |---|---|---|
-| clinicId | String | Filter by clinic |
+| name | String | Part of the doctor's name, any letter case. A leading "Dr" or "Dr." is ignored |
 | specialisationId | Integer | Filter by specialisation |
-| serviceId | String | Filter by service |
+| serviceId | Integer | Filter by service |
+| clinicId | Integer | Filter by clinic |
 | consultationTypeId | Integer | Filter by consultation type |
-| name | String | Optional partial name search |
-| page | Integer | Page number |
-| limit | Integer | Results per page |
+| availableFrom | `YYYY-MM-DD` | Only doctors with a free slot on or after this Sri Lanka date |
+| availableTo | `YYYY-MM-DD` | Only doctors with a free slot on or before this date (not before `availableFrom`) |
+| page | Integer | Page number, from 1 (default 1) |
+| limit | Integer | Results per page, 1 to 100 (default 20) |
+
+Each result has `id`, `name`, `specialisation`, `clinics`, `consultationTypes`, `fee` (decimal text or `null`) and `nextAvailableSlot` (`null` when there is none). A free slot is active, has no slot allocation and starts in the future. A wrong value answers `400 VALIDATION_ERROR` with a message per field.
+
+`GET /api/services` takes `name`, `specialisationId`, `page` and `limit`. `GET /api/specialisations`, `GET /api/clinics` and `GET /api/consultation-types` return the active items for the drop-down lists. All five routes are public.
 
 Only active, verified doctors associated with active clinics may appear in public directory results.
 
