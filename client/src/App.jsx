@@ -13,6 +13,16 @@ import LoginPage from './pages/LoginPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import DoctorListPage from './pages/DoctorListPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
+import SetupAccountPage from './pages/SetupAccountPage.jsx';
+import UserAccountsPage from './pages/admin/UserAccountsPage.jsx';
+import UserFormPage from './pages/admin/UserFormPage.jsx';
+import DoctorsPage from './pages/admin/DoctorsPage.jsx';
+import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
+import LookupListsPage from './pages/admin/LookupListsPage.jsx';
+import ServicesPage from './pages/admin/ServicesPage.jsx';
+import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -24,11 +34,96 @@ export default function App() {
         <Route path="doctors" element={<DoctorListPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
+        <Route path="setup-account" element={<SetupAccountPage />} />
         <Route
           path="admin"
           element={
             <RequireRole roles={['ADMIN']}>
               <AdminPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/users"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <UserAccountsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/users/new"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <UserFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/users/:id"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <UserFormPage />
+            </RequireRole>
+          }
+        />
+        {/* CC-45 doctor management and the specialisation and consultation-type lists */}
+        <Route
+          path="admin/doctors"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <DoctorsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/doctors/new"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <DoctorFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/doctors/:id"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <DoctorFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/lists"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <LookupListsPage />
+            </RequireRole>
+          }
+        />
+        {/* CC-46 healthcare services */}
+        <Route
+          path="admin/services"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ServicesPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/services/new"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ServiceFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/services/:id"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ServiceFormPage />
             </RequireRole>
           }
         />

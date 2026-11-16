@@ -7,5 +7,6 @@ module.exports = {
   testMatch: ['**/*.int.test.js'],
   globalSetup: '<rootDir>/tests/integration/global-setup.js',
   setupFiles: ['<rootDir>/tests/integration/setup.js'],
+  setupFilesAfterEnv: ['<rootDir>/tests/integration/background-emails.js'],
   testTimeout: 30000,
 };

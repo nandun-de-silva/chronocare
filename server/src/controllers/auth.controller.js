@@ -2,6 +2,8 @@
 const registerService = require('../services/register.service');
 const loginService = require('../services/login.service');
 const emailVerification = require('../services/email-verification.service');
+const passwordReset = require('../services/password-reset.service');
+const accountSetup = require('../services/account-setup.service');
 const session = require('../lib/session');
 
 async function register(req, res, next) {
@@ -65,4 +67,47 @@ async function resendVerification(req, res, next) {
   }
 }
 
-module.exports = { register, login, logout, me, verifyEmail, resendVerification };
+// POST /api/auth/forgot-password -> 202, the same answer for every email (CC-39).
+function forgotPassword(req, res) {
+  res.status(202).json(passwordReset.requestPasswordReset(req.body.email, { ip: req.ip }));
+}
+
+// POST /api/auth/reset-password -> 200, 400 LINK_INVALID or 400 VALIDATION_ERROR (CC-39).
+async function resetPassword(req, res, next) {
+  try {
+    res.json(await passwordReset.resetPassword(req.body, { ip: req.ip }));
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /api/auth/setup-account/details -> 200 { fullName, email, role } (CC-40, UC-48 step 2).
+async function setupAccountDetails(req, res, next) {
+  try {
+    res.json(await accountSetup.getSetupDetails(req.body.token));
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /api/auth/setup-account -> 200, 400 LINK_INVALID or 400 VALIDATION_ERROR (CC-40).
+async function setupAccount(req, res, next) {
+  try {
+    res.json(await accountSetup.completeSetup(req.body, { ip: req.ip }));
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  setupAccountDetails,
+  setupAccount,
+  register,
+  login,
+  logout,
+  me,
+  verifyEmail,
+  resendVerification,
+  forgotPassword,
+  resetPassword,
+};

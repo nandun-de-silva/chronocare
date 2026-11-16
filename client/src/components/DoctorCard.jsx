@@ -11,8 +11,10 @@ function initials(name) {
   return (first + last).toUpperCase();
 }
 
+// doctor: { name, specialisation, clinics: [text], consultationTypes: [text],
+//           fee: number | null, nextAvailable: text | null }   (FR-SRCH-09)
 export default function DoctorCard({ doctor, onViewProfile }) {
-  const { name, specialisation, clinics, consultationTypes, fee } = doctor;
+  const { name, specialisation, clinics, consultationTypes, fee, nextAvailable } = doctor;
 
   return (
     <article className="flex h-full flex-col rounded-lg border border-slate-300 bg-white p-4">
@@ -31,7 +33,18 @@ export default function DoctorCard({ doctor, onViewProfile }) {
       </div>
 
       <p className="mt-3 text-sm text-slate-600">{consultationTypes.join(' · ')}</p>
-      <p className="mt-1 text-base text-slate-900">{formatFee(fee)}</p>
+      <p className="mt-1 text-base text-slate-900">
+        {fee === null || fee === undefined ? 'Fee not set' : formatFee(fee)}
+      </p>
+      <p className="mt-1 text-sm text-slate-900">
+        {nextAvailable ? (
+          <>
+            Next available: <strong>{nextAvailable}</strong>
+          </>
+        ) : (
+          'No free times at the moment'
+        )}
+      </p>
 
       <div className="mt-auto pt-4">
         <button

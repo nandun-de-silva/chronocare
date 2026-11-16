@@ -1,7 +1,10 @@
 // Administrator page (CC-34): the first page only an Administrator can open.
-// The admin dashboard (users, reports, audit log) is built here in later sprints.
+// It links to the admin features: user accounts (CC-40), doctors and the specialisation
+// and consultation-type lists (CC-45), healthcare services (CC-46); reports and the audit
+// log later.
 // It shows GET /api/admin/system-status, which the API also limits to ADMIN.
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../api/client';
 
@@ -21,10 +24,37 @@ export default function AdminPage() {
       <div>
         <h1 className="text-3xl font-bold">Administration</h1>
         <p className="mt-2 text-slate-600">
-          Only administrators can open this page. User management, reports and the audit log are
-          added here in later sprints.
+          Only administrators can open this page. Reports and the audit log are added here in later
+          sprints.
         </p>
       </div>
+
+      <nav aria-label="Administration" className="flex flex-wrap gap-2">
+        <Link
+          to="/admin/users"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          User accounts
+        </Link>
+        <Link
+          to="/admin/doctors"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Doctors
+        </Link>
+        <Link
+          to="/admin/services"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Healthcare services
+        </Link>
+        <Link
+          to="/admin/lists"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Specialisations and consultation types
+        </Link>
+      </nav>
 
       <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm" aria-live="polite">
         <h2 className="font-semibold">System status</h2>

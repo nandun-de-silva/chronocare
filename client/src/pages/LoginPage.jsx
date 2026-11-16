@@ -16,7 +16,9 @@ export default function LoginPage() {
   const navigate = useNavigate();
   // sessionEnded: set by AuthProvider when the server ended the session (CC-74 UC-04 2a).
   // from: the protected page the user tried to open (RequireRole), to return to it.
-  const { sessionEnded, from } = useLocation().state || {};
+  // passwordChanged: set by the reset page after a new password was saved (CC-39).
+  // accountReady: set by the setup page after a new user chose their password (CC-40).
+  const { sessionEnded, from, passwordChanged, accountReady } = useLocation().state || {};
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -87,6 +89,24 @@ export default function LoginPage() {
         </Link>
       </p>
 
+      {accountReady && !error && (
+        <p
+          role="status"
+          className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800"
+        >
+          ✓ Your account is ready. Log in with your new password.
+        </p>
+      )}
+
+      {passwordChanged && !error && (
+        <p
+          role="status"
+          className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800"
+        >
+          ✓ Password changed. Log in with your new password.
+        </p>
+      )}
+
       {sessionEnded && !error && (
         <p
           role="status"
@@ -145,7 +165,11 @@ export default function LoginPage() {
               {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
-          {/* "Forgot password?" (UC-05) is added with the Sprint 3 password reset ticket. */}
+          <p className="mt-1 text-right text-sm">
+            <Link to="/forgot-password" className="text-brand-600 underline">
+              Forgot password?
+            </Link>
+          </p>
         </div>
 
         <button
