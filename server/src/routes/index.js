@@ -40,6 +40,8 @@ const PUBLIC_ROUTES = [
   'POST /auth/register',
   'POST /auth/login',
   'POST /auth/verify-email', // CC-38: the emailed token is the proof, so no login is needed
+  'POST /auth/forgot-password', // CC-39: the user cannot log in, that is the point
+  'POST /auth/reset-password', // CC-39: the emailed token is the proof
 ];
 
 function build(mounts) {

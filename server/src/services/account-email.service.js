@@ -109,6 +109,62 @@ async function sendIdentityInUseEmail({ email }) {
   }
 }
 
+const RESET_TITLE = 'Reset your ChronoCare password';
+const CHANGED_TITLE = 'Your ChronoCare password was changed';
+
+// CC-39. Same "#" rule as the verification link (CC-30 4.3, 4.6).
+function resetLink(token) {
+  return `${env.CLIENT_ORIGIN}/reset-password#token=${token}`;
+}
+
+// Never throws (FR-NOT-10). The user can ask for a new link if this one does not arrive.
+async function sendPasswordResetEmail({ userId, email, fullName, token }) {
+  let ok = true;
+  try {
+    await sendMail({
+      to: email,
+      subject: RESET_TITLE,
+      text:
+        `Hello ${fullName},\n\n` +
+        'We received a request to reset your ChronoCare password. ' +
+        'Open the link below to choose a new one:\n\n' +
+        `${resetLink(token)}\n\n` +
+        'The link works once and expires in 30 minutes. Choosing a new password logs you out ' +
+        'everywhere.\n' +
+        'If you did not ask for this, you can ignore this email: your password stays the same.\n\n' +
+        'ChronoCare',
+    });
+  } catch (err) {
+    ok = false;
+    console.error(`EMAIL_SEND_FAILED password-reset user ${userId} (${err.code || err.name})`);
+  }
+  await recordEmail(userId, RESET_TITLE, ok);
+  return ok;
+}
+
+// CC-30 4.6 step 5: sent after every successful reset, so the owner notices a reset
+// they did not make.
+async function sendPasswordChangedEmail({ userId, email, fullName }) {
+  let ok = true;
+  try {
+    await sendMail({
+      to: email,
+      subject: CHANGED_TITLE,
+      text:
+        `Hello ${fullName},\n\n` +
+        'Your ChronoCare password was just changed, and you were logged out on all devices.\n\n' +
+        'If this was you, you do not need to do anything.\n' +
+        'If this was not you, contact the clinic reception straight away.\n\n' +
+        'ChronoCare',
+    });
+  } catch (err) {
+    ok = false;
+    console.error(`EMAIL_SEND_FAILED password-changed user ${userId} (${err.code || err.name})`);
+  }
+  await recordEmail(userId, CHANGED_TITLE, ok);
+  return ok;
+}
+
 // Runs an email task after the HTTP answer has been sent, so the answer takes the same
 // time whether or not an email goes out (no timing hint about existing accounts).
 function sendLater(task) {
@@ -123,5 +179,10 @@ module.exports = {
   sendVerificationEmail,
   sendAlreadyRegisteredEmail,
   sendIdentityInUseEmail,
+  RESET_TITLE,
+  CHANGED_TITLE,
+  resetLink,
+  sendPasswordResetEmail,
+  sendPasswordChangedEmail,
   sendLater,
 };
