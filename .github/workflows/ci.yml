@@ -10,6 +10,22 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
+    # Real MySQL 8 for the integration tests (CC-88). Test-only password: this
+    # database exists only while the job runs.
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: chronocare_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-root-password"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -34,6 +50,12 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      # Migrations, seed and the tests in server/tests/integration (setup guide 7.1).
+      - name: Run integration tests on MySQL
+        run: npm run test:integration
+        env:
+          TEST_DATABASE_URL: mysql://root:ci-root-password@127.0.0.1:3306/chronocare_test
 
       - name: Build the client
         run: npm run build

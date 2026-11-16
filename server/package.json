@@ -14,6 +14,8 @@
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio",
     "test": "jest",
+    "test:integration": "jest --config jest.integration.config.js --runInBand",
+    "test:integration:reset": "node tests/integration/reset-db.js",
     "lint": "eslint ."
   },
   "prisma": {
@@ -23,6 +25,10 @@
     "testEnvironment": "node",
     "setupFiles": [
       "<rootDir>/tests/setup.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/tests/integration/"
     ]
   },
   "license": "ISC",
