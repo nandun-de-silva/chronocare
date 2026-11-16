@@ -303,7 +303,7 @@ npm run test:integration
 ```
 
 - They use a **separate database, `chronocare_test`**, never your `chronocare` development database. It is built from `DATABASE_URL` in `server/.env` (same user and password, different database name), so you do not need to change anything. To use another database, add `TEST_DATABASE_URL=...` to `server/.env` (see `.env.example`); its name must end in `_test` or the tests refuse to run.
-- The first run creates `chronocare_test`, applies the migrations and runs the seed (about 15 seconds). Later runs only apply new migrations and take a few seconds.
+- **You do not create `chronocare_test` yourself.** The first run creates it, applies the migrations and runs the seed (about 15 seconds). Later runs only apply new migrations and take a few seconds. This works because `DATABASE_URL` uses the MySQL `root` account (section 3), which may create databases. If you use another MySQL account, create the database once in MySQL Workbench as root, `CREATE DATABASE chronocare_test;` then `GRANT ALL PRIVILEGES ON chronocare_test.* TO 'your_user'@'localhost';`, and the tests do the rest.
 - MySQL must be running (see P1001 in [9. Troubleshooting](#9-troubleshooting)).
 - To empty the test database and seed it again: `npm run test:integration:reset -w server`.
 - Expect `Tests: 10 passed, 10 total` (the number grows as we add tests). New tests go in `server/tests/integration/` with names ending in `.int.test.js`. `helpers.js` there has `createPatient()`, `createBookingFixture()` and `bookSlot()` for booking tests (CC-41).
