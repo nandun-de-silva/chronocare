@@ -8,6 +8,7 @@ const {
   verifyEmailLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,
+  setupAccountLimiter,
 } = require('../middleware/rateLimit');
 const { forgotPasswordSchema, resetPasswordSchema } = require('../schemas/password-reset.schema');
 const { registerSchema } = require('../schemas/register.schema');
@@ -49,6 +50,21 @@ router.post(
   resetPasswordLimiter,
   validate(resetPasswordSchema),
   authController.resetPassword,
+);
+
+// POST /api/auth/setup-account/details and /setup-account - public: the emailed setup link
+// is the proof (CC-40, UC-48, CC-30 4.7). Same body rules as the reset link.
+router.post(
+  '/setup-account/details',
+  setupAccountLimiter,
+  validate(verifyEmailSchema), // { token } only
+  authController.setupAccountDetails,
+);
+router.post(
+  '/setup-account',
+  setupAccountLimiter,
+  validate(resetPasswordSchema), // { token, password }
+  authController.setupAccount,
 );
 
 module.exports = router;

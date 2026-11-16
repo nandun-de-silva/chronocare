@@ -165,6 +165,44 @@ async function sendPasswordChangedEmail({ userId, email, fullName }) {
   return ok;
 }
 
+const SETUP_TITLE = 'Set up your ChronoCare account';
+const ROLE_NAMES = {
+  PATIENT: 'Patient',
+  DOCTOR: 'Doctor',
+  RECEPTIONIST: 'Receptionist',
+  ADMIN: 'Administrator',
+};
+
+// CC-40. Same "#" rule as the other links (CC-30 4.7).
+function setupLink(token) {
+  return `${env.CLIENT_ORIGIN}/setup-account#token=${token}`;
+}
+
+// Never throws (FR-NOT-10). If it fails, the administrator resends the link.
+async function sendSetupEmail({ userId, email, fullName, role, token }) {
+  let ok = true;
+  try {
+    await sendMail({
+      to: email,
+      subject: SETUP_TITLE,
+      text:
+        `Hello ${fullName},\n\n` +
+        `A ChronoCare administrator created a ${ROLE_NAMES[role] || 'user'} account for you. ` +
+        'Open the link below to choose your password:\n\n' +
+        `${setupLink(token)}\n\n` +
+        'The link works once and expires in 72 hours. If it has expired, ask your ' +
+        'administrator to send a new one.\n' +
+        'ChronoCare will never ask you for your password by email or phone.\n\n' +
+        'ChronoCare',
+    });
+  } catch (err) {
+    ok = false;
+    console.error(`EMAIL_SEND_FAILED account-setup user ${userId} (${err.code || err.name})`);
+  }
+  await recordEmail(userId, SETUP_TITLE, ok);
+  return ok;
+}
+
 // Runs an email task after the HTTP answer has been sent, so the answer takes the same
 // time whether or not an email goes out (no timing hint about existing accounts).
 function sendLater(task) {
@@ -184,5 +222,8 @@ module.exports = {
   resetLink,
   sendPasswordResetEmail,
   sendPasswordChangedEmail,
+  SETUP_TITLE,
+  setupLink,
+  sendSetupEmail,
   sendLater,
 };
