@@ -31,20 +31,26 @@ export default function VerifyEmailPage() {
     setState('sending');
     try {
       const res = await apiFetch('/auth/verify-email', { method: 'POST', body: { token } });
-      const data = await res.json();
       if (res.ok) {
+        const data = await res.json();
         setMessage(data.message);
         setState('done');
         if (user) await refresh(); // the banner disappears straight away
         return;
       }
-      if (res.status === 429) {
-        setMessage('Too many attempts. Please wait a few minutes and try again.');
-        setState('ready');
+      if (res.status === 400) {
+        // Only a 400 means the link itself is bad (used, expired or unknown).
+        setMessage(''); // the "no longer valid" screen explains itself
+        setState('invalid');
         return;
       }
-      setMessage(''); // the "no longer valid" screen explains itself
-      setState('invalid');
+      // 429 or a server error: the link may still be fine, so keep the button.
+      setMessage(
+        res.status === 429
+          ? 'Too many attempts. Please wait a few minutes and try again.'
+          : 'Something went wrong on our side. Your link may still work: please try again in a few minutes.',
+      );
+      setState('ready');
     } catch {
       setMessage('ChronoCare cannot be reached. Check your connection and try again.');
       setState('ready');

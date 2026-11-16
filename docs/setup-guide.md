@@ -311,7 +311,21 @@ npm run build
 | `npm test` | All Jest + Supertest API tests and all Vitest website tests pass | Read the `Expected` / `Received` lines and fix the code or test |
 | `npm run build` | The website builds for release | Fix the error shown (often a wrong import) |
 
-The tests use a fake database, so they also pass on GitHub, where there is no MySQL and no `.env`.
+`npm test` uses a fake (mocked) database, so it is fast and needs no MySQL. CI also runs the integration tests in 7.1 on its own MySQL database.
+
+### 7.1 Integration tests on a real MySQL database (CC-88)
+
+Some rules only MySQL can prove: no two accounts with the same email, NIC or passport; only one appointment per slot, even when two people click at the same moment; and a failed save leaves nothing half-saved. These tests live in `server/tests/integration/`, and CI runs them on every pull request against a MySQL 8 service. Run them yourself when you change the database, registration or booking code:
+
+```powershell
+npm run test:integration
+```
+
+- They use a **separate database, `chronocare_test`**, never your `chronocare` development database. It is built from `DATABASE_URL` in `server/.env` (same user and password, different database name), so you do not need to change anything. To use another database, add `TEST_DATABASE_URL=...` to `server/.env` (see `.env.example`); its name must end in `_test` or the tests refuse to run.
+- **You do not create `chronocare_test` yourself.** The first run creates it, applies the migrations and runs the seed (about 15 seconds). Later runs only apply new migrations and take a few seconds. This works because `DATABASE_URL` uses the MySQL `root` account (section 3), which may create databases. If you use another MySQL account, create the database once in MySQL Workbench as root, `CREATE DATABASE chronocare_test;` then `GRANT ALL PRIVILEGES ON chronocare_test.* TO 'your_user'@'localhost';`, and the tests do the rest.
+- MySQL must be running (see P1001 in [9. Troubleshooting](#9-troubleshooting)).
+- To empty the test database and seed it again: `npm run test:integration:reset -w server`.
+- Expect `Tests: 10 passed, 10 total` (the number grows as we add tests). New tests go in `server/tests/integration/` with names ending in `.int.test.js`. `helpers.js` there has `createPatient()`, `createBookingFixture()` and `bookSlot()` for booking tests (CC-41).
 
 ---
 
@@ -416,7 +430,8 @@ Move the Jira ticket to **Done**.
 | `EADDRINUSE: address already in use :::4000` (or 5173) | `npm run dev` is already running in another terminal | Close the other terminal. If nothing is open, run `netstat -ano \| findstr :4000`, then `taskkill /PID <number> /F` |
 | `npm run format:check` fails | A file is not in Prettier style | `npm run format`, check `git status`, commit the changed files |
 | `git push` rejected: "fetch first" or "non-fast-forward" | The branch on GitHub has a commit you do not have (often after **Update branch**) | `git pull`, then `git push` |
-| CI is red on your PR | One of the four checks failed | Click **Details** next to the check, open the red step, read the error, fix it, push again |
+| `npm run test:integration` says "Refusing to run integration tests on database ..." | `TEST_DATABASE_URL` names a database that does not end in `_test` | Use a name like `chronocare_test` (7.1). This protects your development data |
+| CI is red on your PR | One of the CI steps failed | Click **Details** next to the check, open the red step, read the error, fix it, push again |
 | You committed `server/.env` by mistake | It should never be in Git | Tell Nandun **straight away**. Then change your MySQL password, because it is now in the history |
 | Something else | | Send a screenshot of the full error to the WhatsApp group |
 
