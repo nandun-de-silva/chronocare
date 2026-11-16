@@ -7,7 +7,8 @@ function createDoctorCatalogRouter({ service } = {}) {
   const router = Router();
   const controller = createDoctorCatalogController({ service });
 
-  router.get('/', controller.listDoctors);
+  // CC-41: Individual doctor profiles and availability.
+  // The doctor listing (GET /doctors) is handled by the CC-42 search router.
   router.get('/:doctorId/availability', controller.listAvailableSlots);
   router.get('/:doctorId', controller.getDoctor);
 

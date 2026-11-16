@@ -14,7 +14,7 @@ function initials(name = '') {
 }
 
 export default function DoctorCard({ doctor, onViewProfile }) {
-  const { name, specialisation, clinics = [], consultationTypes = [], fee } = doctor;
+  const { name, specialisation, clinics = [], consultationTypes = [], fee, nextAvailable } = doctor;
 
   const specialisationName =
     typeof specialisation === 'string'
@@ -22,11 +22,11 @@ export default function DoctorCard({ doctor, onViewProfile }) {
       : specialisation?.name || 'Specialisation unavailable';
 
   const clinicNames = clinics
-    .map((clinic) => (typeof clinic === 'string' ? clinic : clinic.name))
+    .map((clinic) => (typeof clinic === 'string' ? clinic : clinic?.name))
     .filter(Boolean);
 
   const consultationNames = consultationTypes
-    .map((type) => (typeof type === 'string' ? type : type.name))
+    .map((type) => (typeof type === 'string' ? type : type?.name))
     .filter(Boolean);
 
   return (
@@ -57,7 +57,17 @@ export default function DoctorCard({ doctor, onViewProfile }) {
       </p>
 
       <p className="mt-1 text-base text-slate-900">
-        {fee !== null && fee !== undefined ? formatFee(Number(fee)) : 'Fee not available'}
+        {fee !== null && fee !== undefined ? formatFee(Number(fee)) : 'Fee not set'}
+      </p>
+
+      <p className="mt-1 text-sm text-slate-900">
+        {nextAvailable ? (
+          <>
+            Next available: <strong>{nextAvailable}</strong>
+          </>
+        ) : (
+          'No free times at the moment'
+        )}
       </p>
 
       <div className="mt-auto pt-4">

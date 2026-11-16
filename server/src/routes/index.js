@@ -16,9 +16,11 @@ const { createDoctorCatalogRouter } = require('./doctor-catalog.routes');
 const requireDoctor = requireRole('DOCTOR');
 const requirePatient = requireRole('PATIENT');
 
-// Public patient-facing doctor directory and availability lookup.
-// These routes are read-only. Booking still requires authentication.
+// CC-41: Public doctor profiles and availability lookup.
 const doctorCatalogRouter = createDoctorCatalogRouter();
+
+// CC-42: Public doctor search and filter dropdowns.
+const searchRouter = require('./search.routes');
 
 // The doctor ID is resolved exclusively from the authenticated user.
 const availabilityRouter = createAvailabilityRouter({
@@ -36,6 +38,7 @@ const PUBLIC = [
   ['/health', require('./health.routes')],
   ['/privacy-notice', require('./privacy.routes')],
   ['/auth', require('./auth.routes')],
+  ['', searchRouter],
   ['/doctors', doctorCatalogRouter],
 ];
 
@@ -52,14 +55,18 @@ const PUBLIC_ROUTES = [
   'GET /privacy-notice/current',
   'POST /auth/register',
   'POST /auth/login',
-  'POST /auth/verify-email', // CC-38: the emailed token is the proof, so no login is needed
-  'POST /auth/forgot-password', // CC-39: the user cannot log in, that is the point
-  'POST /auth/reset-password', // CC-39: the emailed token is the proof
-  'POST /auth/setup-account/details', // CC-40: the emailed setup link is the proof
-  'POST /auth/setup-account', // CC-40: new staff have no password yet
+  'POST /auth/verify-email', // CC-38
+  'POST /auth/forgot-password', // CC-39
+  'POST /auth/reset-password', // CC-39
+  'POST /auth/setup-account/details', // CC-40
+  'POST /auth/setup-account', // CC-40
   'GET /doctors',
   'GET /doctors/:doctorId',
   'GET /doctors/:doctorId/availability',
+  'GET /services',
+  'GET /specialisations',
+  'GET /clinics',
+  'GET /consultation-types',
 ];
 
 function build(mounts) {
