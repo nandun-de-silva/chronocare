@@ -12,6 +12,17 @@ const schema = z.object({
   PASSWORD_PEPPER: z.string().min(32, 'must be at least 32 characters (see .env.example)'),
   // Signs the cc_session cookie (CC-30 3.2). Different from the pepper.
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters (see .env.example)'),
+  // Email (CC-38). In development Mailpit catches every email: SMTP on 1025, inbox on http://localhost:8025.
+  SMTP_HOST: z.string().min(1).default('localhost'),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  // true only for providers that use SMTPS on port 465. Mailpit uses plain SMTP.
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().min(3).default('ChronoCare <no-reply@chronocare.test>'),
 });
 
 const parsed = schema.safeParse(process.env);

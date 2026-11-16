@@ -4,16 +4,17 @@ const { hashPassword } = require('../lib/password');
 const { passwordProblem } = require('../lib/password-rules');
 const { httpError } = require('../lib/http-error');
 const { getCurrentNotice } = require('./privacy.service');
+const { issueToken } = require('../lib/account-token');
+const accountEmail = require('./account-email.service');
 
 // Success and duplicates get exactly the same answer (CC-30 4.2 step 5, SEC-PW-04).
-// It must not say an email was sent: sending email comes with the Sprint 3 email
-// verification ticket, which changes this text to "we have sent you a link".
-// Until a patient verifies, User.emailVerifiedAt stays empty and booking is refused
-// (SEC-ID-01, CC-30 4.3).
+// Every case sends an email to the entered address or its owner (CC-38), so the text is
+// true for all of them. Until a patient verifies, User.emailVerifiedAt stays empty and
+// booking is refused (SEC-ID-01, CC-30 4.3).
 const SAME_RESPONSE = {
   message:
-    'Thank you. If these details can be used, your account has been created. ' +
-    'Before you can book, you will need to verify your email address.',
+    'Thank you. If these details can be used, your account has been created and we have ' +
+    'sent a link to your email address. Open it to verify your email before you book.',
 };
 
 async function registerPatient(input, { ip } = {}) {
@@ -55,12 +56,16 @@ async function registerPatient(input, { ip } = {}) {
   const idTaken = nicTaken || passportTaken;
 
   if (emailTaken) {
-    // Sprint 3: send the neutral notice to the owner of that account.
+    // Tell the owner of that account; the person registering sees the normal answer.
+    accountEmail.sendLater(() =>
+      accountEmail.sendAlreadyRegisteredEmail({ userId: emailTaken.id, email: input.email }),
+    );
     return SAME_RESPONSE;
   }
 
   if (idTaken) {
-    // Sprint 3: email the entered address "contact the clinic". The other owner is not told.
+    // Ask the entered address to contact the clinic. The other owner is not told.
+    accountEmail.sendLater(() => accountEmail.sendIdentityInUseEmail({ email: input.email }));
     await prisma.auditLog.create({
       data: {
         action: 'REGISTRATION_DUPLICATE_ID',
@@ -72,9 +77,10 @@ async function registerPatient(input, { ip } = {}) {
     return SAME_RESPONSE;
   }
 
+  let created; // { userId, token } once the transaction has committed
   try {
     // One transaction: either everything is saved, or nothing is.
-    await prisma.$transaction(async (tx) => {
+    created = await prisma.$transaction(async (tx) => {
       const role = await tx.role.findUnique({ where: { code: 'PATIENT' } });
       if (!role) {
         throw new Error('Patient role missing. Run the seed script.');
@@ -109,7 +115,9 @@ async function registerPatient(input, { ip } = {}) {
           ipAddress: ip,
         },
       });
-      // Sprint 3: save the verification email as a PENDING Notification here.
+      // Verification token in the same transaction: no account without a token (CC-38).
+      const token = await issueToken(tx, { userId: user.id, purpose: 'EMAIL_VERIFICATION' });
+      return { userId: user.id, token };
     });
   } catch (err) {
     // P2002 = unique index hit: two registrations arrived at the same moment (FR-DUP-03).
@@ -125,6 +133,15 @@ async function registerPatient(input, { ip } = {}) {
     throw err;
   }
 
+  // After the commit: the link exists only here and in the email (CC-30 4.3).
+  accountEmail.sendLater(() =>
+    accountEmail.sendVerificationEmail({
+      userId: created.userId,
+      email: input.email,
+      fullName: input.fullName,
+      token: created.token,
+    }),
+  );
   return SAME_RESPONSE;
 }
 

@@ -196,7 +196,7 @@ A user's login is the `User` row, but patients and doctors also have a **separat
 
 A receptionist registering a walk-in patient (FR-REC-06) uses the same service, without a password: the patient receives a one-time setup link instead (4.7).
 
-### 4.3 Email verification (Sprint 3)
+### 4.3 Email verification (CC-38)
 
 - The link contains a **random 32-byte token** (`crypto.randomBytes`).
 - Only the **SHA-256 hash** of the token is stored in `AccountToken`, with purpose `EMAIL_VERIFICATION`, `expiresAt` = 24 hours, `usedAt` (SEC-ID-02). A stolen database does not reveal working links.
@@ -607,8 +607,8 @@ Priority is from CC-12, as agreed at the CC-16 requirements review (6 Nov 2026).
 
 | ID | Requirement (short) | Priority | Design decision | Section | Built in |
 | --- | --- | --- | --- | --- | --- |
-| SEC-ID-01 | Verify email before booking | Must | Hashed 24 h link; booking service refuses unverified patients | 4.3 | Sprint 3 email verification |
-| SEC-ID-02 | Verification link single use, 24 h | Must | `AccountToken` with `expiresAt`, `usedAt` | 4.3 | Sprint 3 email verification |
+| SEC-ID-01 | Verify email before booking | Must | Hashed 24 h link; booking service refuses unverified patients | 4.3 | CC-38 (link, verify, resend); the booking check is CC-41 |
+| SEC-ID-02 | Verification link single use, 24 h | Must | `AccountToken` with `expiresAt`, `usedAt` | 4.3 | CC-38 |
 | SEC-ID-03 | Reset link single use, 30 min | Must | `PASSWORD_RESET` token, earlier tokens cancelled | 4.6 | Sprint 3 password reset |
 | SEC-ID-04 | End other sessions after reset or change | Should | Revoke the user's `UserSession` rows | 4.6 | Sprint 3 password reset |
 | SEC-ID-05 | Staff choose own password via setup link | Must | `ACCOUNT_SETUP` token; no password field for admins | 4.7 | Sprint 3 user management |

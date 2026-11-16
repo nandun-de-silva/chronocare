@@ -39,6 +39,7 @@ const PUBLIC_ROUTES = [
   'GET /privacy-notice/current',
   'POST /auth/register',
   'POST /auth/login',
+  'POST /auth/verify-email', // CC-38: the emailed token is the proof, so no login is needed
 ];
 
 function build(mounts) {

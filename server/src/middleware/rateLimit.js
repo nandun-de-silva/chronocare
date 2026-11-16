@@ -9,6 +9,11 @@ const { httpError } = require('../lib/http-error');
 const LIMITS = {
   register: { windowMs: 60 * 60 * 1000, limit: 5 }, // 5 per hour per IP
   login: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
+  // CC-38: guessing a 32-byte token is hopeless, but this stops a script hammering the
+  // endpoint; a person clicks the link once or twice.
+  verifyEmail: { windowMs: 15 * 60 * 1000, limit: 20 }, // 20 per 15 minutes per IP
+  // CC-38: stops anyone using ChronoCare to flood an inbox with verification emails.
+  resendVerification: { windowMs: 60 * 60 * 1000, limit: 3 }, // 3 per hour per IP
 };
 
 // Builds a limiter. Too many requests -> 429 with our usual JSON error shape.
@@ -30,5 +35,14 @@ function createLimiter({ windowMs, limit, skipInTests = true }) {
 
 const registerLimiter = createLimiter(LIMITS.register);
 const loginLimiter = createLimiter(LIMITS.login);
+const verifyEmailLimiter = createLimiter(LIMITS.verifyEmail);
+const resendVerificationLimiter = createLimiter(LIMITS.resendVerification);
 
-module.exports = { LIMITS, createLimiter, registerLimiter, loginLimiter };
+module.exports = {
+  LIMITS,
+  createLimiter,
+  registerLimiter,
+  loginLimiter,
+  verifyEmailLimiter,
+  resendVerificationLimiter,
+};

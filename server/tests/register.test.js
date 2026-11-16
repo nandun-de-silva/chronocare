@@ -7,6 +7,7 @@ jest.mock('../src/lib/prisma', () => {
     role: { findUnique: jest.fn() },
     user: { create: jest.fn() },
     auditLog: { create: jest.fn() },
+    accountToken: { updateMany: jest.fn(), create: jest.fn() },
   };
   return {
     user: { findUnique: jest.fn() },
@@ -18,13 +19,24 @@ jest.mock('../src/lib/prisma', () => {
   };
 });
 
+// Emails are checked by what the service asks to send; nothing reaches a mail server.
+// sendLater runs the task at once here, so the tests can see it.
+jest.mock('../src/services/account-email.service', () => ({
+  sendLater: jest.fn((task) => task()),
+  sendVerificationEmail: jest.fn().mockResolvedValue(true),
+  sendAlreadyRegisteredEmail: jest.fn().mockResolvedValue(),
+  sendIdentityInUseEmail: jest.fn().mockResolvedValue(),
+}));
+
+const crypto = require('crypto');
 const app = require('../src/app');
 const prisma = require('../src/lib/prisma');
+const accountEmail = require('../src/services/account-email.service');
 
 const SAME_RESPONSE = {
   message:
-    'Thank you. If these details can be used, your account has been created. ' +
-    'Before you can book, you will need to verify your email address.',
+    'Thank you. If these details can be used, your account has been created and we have ' +
+    'sent a link to your email address. Open it to verify your email before you book.',
 };
 
 const form = {
@@ -57,9 +69,32 @@ beforeEach(() => {
 });
 
 describe('POST /api/auth/register', () => {
-  it('does not claim that an email was sent (no email is sent until Sprint 3)', async () => {
-    const res = await register(form);
-    expect(res.body.message).not.toMatch(/sent|inbox/i);
+  it('creates a verification token in the same transaction and stores only its hash (CC-38)', async () => {
+    await register(form);
+
+    const { data } = prisma.tx.accountToken.create.mock.calls[0][0];
+    expect(data.userId).toBe(10);
+    expect(data.purpose).toBe('EMAIL_VERIFICATION');
+    expect(data.tokenHash).toMatch(/^[0-9a-f]{64}$/); // SHA-256 in hex
+    const hours = (data.expiresAt - Date.now()) / 3600000;
+    expect(hours).toBeGreaterThan(23.9);
+    expect(hours).toBeLessThanOrEqual(24);
+  });
+
+  it('emails the verification link after the commit, with the token that matches the hash', async () => {
+    await register(form);
+
+    expect(accountEmail.sendVerificationEmail).toHaveBeenCalledTimes(1);
+    const sent = accountEmail.sendVerificationEmail.mock.calls[0][0];
+    expect(sent).toEqual(
+      expect.objectContaining({
+        userId: 10,
+        email: 'kasun.silva@example.com',
+        fullName: 'Kasun Silva',
+      }),
+    );
+    const { tokenHash } = prisma.tx.accountToken.create.mock.calls[0][0].data;
+    expect(crypto.createHash('sha256').update(sent.token).digest('hex')).toBe(tokenHash);
   });
 
   it('creates a patient with a hashed password, consent and an audit entry', async () => {
@@ -89,6 +124,12 @@ describe('POST /api/auth/register', () => {
     expect(res.status).toBe(202);
     expect(res.body).toEqual(SAME_RESPONSE);
     expect(prisma.$transaction).not.toHaveBeenCalled();
+    // The owner of that account is told; no verification link is sent.
+    expect(accountEmail.sendAlreadyRegisteredEmail).toHaveBeenCalledWith({
+      userId: 3,
+      email: 'kasun.silva@example.com',
+    });
+    expect(accountEmail.sendVerificationEmail).not.toHaveBeenCalled();
   });
 
   it('gives the same answer for a duplicate NIC, creates nothing and audits it', async () => {
@@ -102,6 +143,11 @@ describe('POST /api/auth/register', () => {
     expect(prisma.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: 'REGISTRATION_DUPLICATE_ID', recordId: '7' }),
     });
+    // The entered address is asked to contact the clinic; the other patient is not told.
+    expect(accountEmail.sendIdentityInUseEmail).toHaveBeenCalledWith({
+      email: 'kasun.silva@example.com',
+    });
+    expect(accountEmail.sendVerificationEmail).not.toHaveBeenCalled();
   });
 
   it('gives the same answer for a duplicate passport and audits it', async () => {
@@ -141,6 +187,7 @@ describe('POST /api/auth/register', () => {
 
     expect(res.status).toBe(202);
     expect(res.body).toEqual(SAME_RESPONSE);
+    expect(accountEmail.sendVerificationEmail).not.toHaveBeenCalled(); // nothing was saved
   });
 
   it('rejects a password that contains the name, with a field error', async () => {
