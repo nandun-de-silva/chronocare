@@ -81,9 +81,9 @@ The document records the current design interpretation of the related requiremen
 - **10a – Saving the booking fails:** The system does not display a successful confirmation. It informs the patient that the booking could not be completed and ensures that no half-finished appointment or slot allocation remains. Use case ends.
 - **14a – Notification fails:** The system records the notification failure. The saved appointment remains valid and the booking is not reversed. Use case ends.
 
-**Pending hold: proposed design**
+**Pending hold and confirmation design**
 
-CC-3 FR-STAT-02 says Pending is used while a patient completes a booking and the slot is held for up to 10 minutes. FR-BOOK-04 says the appointment is created as Confirmed when the patient confirms. This document proposes one design that meets both:
+The booking flow uses a Pending appointment and a slot hold of up to 10 minutes while the patient completes the booking. When the patient selects Book appointment before the hold expires, the appointment changes from Pending to Confirmed:
 
 1. **Continue to booking** saves a Pending appointment and its slot allocation. The UNIQUE `SlotAllocation.timeSlotId` means a second patient can't take the same slot while the first is on the summary screen (409 SLOT_TAKEN).
 2. **Book appointment** changes Pending to Confirmed at that moment, so from the patient's point of view the appointment is Confirmed when they confirm (FR-BOOK-04).
@@ -91,7 +91,7 @@ CC-3 FR-STAT-02 says Pending is used while a patient completes a booking and the
 4. Confirm and expiry are both conditional updates on `status = Pending`, so only one can succeed. The other updates 0 rows and stops without writing history, notifications or releasing the slot.
 5. An expired hold is stored as Cancelled with source SYSTEM. No sixth status is added.
 
-**Change request:** a `change-request` ticket asks the CC-16 review to update the wording of FR-BOOK-04 ("changes the Pending appointment to Confirmed") and to record this as the agreed design (A1). Until it is approved, this is the proposed design and the sequence diagram shows it.
+**Requirement alignment:** FR-BOOK-04 describes the Pending-to-Confirmed transition when the patient selects Book appointment. The 10-minute Pending hold and its expiry behaviour are described in the booking flow below. The related assumptions remain recorded in CC-11 for review.
 
 ### 3.2 UC-13 – Reschedule appointment
 
@@ -420,7 +420,7 @@ The following table maps the CC-3 booking requirement groups to the use cases in
 | FR-BOOK-01 | UC-12 | Patient selects a free slot and must meet the login and email-verification requirements. |
 | FR-BOOK-02 | UC-12 | Booking summary displays doctor, specialisation, clinic, date, time, consultation type and fee. |
 | FR-BOOK-03 | UC-12 | Optional reason for visit, up to 500 characters. |
-| FR-BOOK-04 | UC-12 | Book appointment changes Pending to Confirmed and gives a unique reference; wording update proposed by change request (A1). |
+| FR-BOOK-04 | UC-12 | Book appointment changes Pending to Confirmed and gives a unique reference after the patient confirms within the 10-minute hold (A1). |
 | FR-BOOK-05 | UC-12, UC-13 | Server-side prevention of double booking and validation of new slots during rescheduling. |
 | FR-BOOK-06 | UC-12, UC-13 | Past or already-started slots are rejected. |
 | FR-BOOK-07 | UC-12, UC-13 | Overlapping active appointments for the same patient are rejected. |
@@ -489,7 +489,7 @@ The following rules reflect the current design interpretation of the requirement
 
 | ID | Assumption or decision | Current treatment |
 |---|---|---|
-| A1 | Pending hold versus immediate confirmation | **Proposed design:** keep the 10-minute Pending hold (UC-12 design note, sequence diagram). A `change-request` ticket asks CC-16 to update the FR-BOOK-04 wording. |
+| A1 | Pending hold versus immediate confirmation | The design retains the 10-minute Pending hold. Selecting Book appointment changes Pending to Confirmed. CC-11 AS-17 and AS-33 remain Open pending review. |
 | A2 | Two-hour reschedule and cancellation limit | The current narratives provisionally use a two-hour restriction. Its status as an approved requirement must be verified with the CC-3 requirement owner before it is treated as mandatory. |
 | A3 | Receptionist schedule permissions | CC-4 FR-REC-11 and A10 specify view-only access, while CC-2 FR-RBAC-08 permits schedule management. The current working design follows the CC-4 view-only position pending review. |
 | A4 | Online payment | FR-BOOK-11 identifies online payment as optional. Payment handling is outside the current CC-76 booking flow. Payment at the clinic should only be treated as the agreed process if confirmed by the relevant requirements owner. |
@@ -504,10 +504,10 @@ The following rules reflect the current design interpretation of the requirement
 
 **Booking confirmation**
 
-- CC-3 FR-BOOK-04 describes creating a Confirmed appointment when the patient confirms.
+- CC-3 FR-BOOK-04 specifies that the appointment changes from Pending to Confirmed when the patient selects Book appointment.
 - CC-3 FR-STAT-02 describes a Pending appointment and a temporary slot hold lasting up to 10 minutes.
-- **Proposed:** keep the hold. It is what stops two patients booking the same slot while one is still on the summary screen, and FR-BOOK-04 still holds because the appointment becomes Confirmed when the patient presses Book appointment.
-- The narrative, sequence diagram and CC-26 data model now agree (createdAt + 10 minutes, no new field). The FR-BOOK-04 wording goes to CC-16 as a change request.
+- The 10-minute Pending hold prevents another patient from taking the slot while the first patient reviews the booking summary. FR-BOOK-04 now describes the subsequent Pending-to-Confirmed transition.
+- The narrative, sequence diagram and CC-26 data model agree (createdAt + 10 minutes, no new field). The wording in CC-3 FR-BOOK-04 now reflects this flow.
 
 **Receptionist schedule permissions**
 
@@ -585,7 +585,7 @@ This document records the current design interpretation of the CC-3 and related 
 
 The following items require coordination with the relevant ticket owners:
 
-1. Approve the FR-BOOK-04 wording change for the Pending hold (change request, A1).
+1. Confirm the 10-minute Pending hold and expiry behaviour with the CC-16 reviewer; CC-11 AS-17 and AS-33 remain Open until that review is recorded.
 2. Confirm the receptionist schedule permission conflict between CC-2 FR-RBAC-08 and CC-4 FR-REC-11/A10.
 3. Pending hold uses createdAt + 10 minutes, so no CC-26 change is needed.
 4. Confirm whether the two-hour rescheduling and cancellation restriction is an approved requirement.
