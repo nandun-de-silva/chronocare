@@ -14,11 +14,15 @@ const DASHBOARD = { PATIENT: '/', DOCTOR: '/', RECEPTIONIST: '/', ADMIN: '/' };
 export default function LoginPage() {
   const { user, refresh, logout } = useAuth();
   const navigate = useNavigate();
+
   // sessionEnded: set by AuthProvider when the server ended the session (CC-74 UC-04 2a).
   // from: the protected page the user tried to open (RequireRole), to return to it.
   // passwordChanged: set by the reset page after a new password was saved (CC-39).
   // accountReady: set by the setup page after a new user chose their password (CC-40).
-  const { sessionEnded, from, passwordChanged, accountReady } = useLocation().state || {};
+  // returnState: preserves booking information when a patient is redirected here.
+  const { sessionEnded, from, passwordChanged, accountReady, returnState } =
+    useLocation().state || {};
+
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -32,13 +36,15 @@ export default function LoginPage() {
     event.preventDefault();
     setSending(true);
     setError('');
+
     try {
       const res = await apiFetch('/auth/login', { method: 'POST', body: form });
       const data = await res.json();
+
       if (res.ok) {
         await refresh();
-        // The one navigation after login. Go back to the page the user wanted, but
-        // only a page inside this app ("/..." and not "//other-site"), never /login.
+
+        // Go back to the page the user wanted, but only to a page inside this app.
         const safeFrom =
           typeof from === 'string' &&
           from.startsWith('/') &&
@@ -46,11 +52,18 @@ export default function LoginPage() {
           !from.startsWith('/login')
             ? from
             : null;
-        // replace: the Back button does not return to the login form.
-        navigate(safeFrom || DASHBOARD[data.role] || '/', { replace: true });
+
+        // Restore the booking information when returning to the booking summary.
+        navigate(safeFrom || DASHBOARD[data.role] || '/', {
+          replace: true,
+          state: returnState || null,
+        });
+
         return;
       }
-      setForm((f) => ({ ...f, password: '' })); // never keep a wrong password on screen
+
+      setForm((f) => ({ ...f, password: '' }));
+
       setError(
         res.status === 429
           ? 'Too many attempts. Please wait a few minutes and try again.'
@@ -82,6 +95,7 @@ export default function LoginPage() {
   return (
     <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
       <h1 className="text-2xl font-bold">Log in</h1>
+
       <p className="mt-1 text-sm text-slate-600">
         New to ChronoCare?{' '}
         <Link to="/register" className="text-brand-600 underline">
@@ -146,6 +160,7 @@ export default function LoginPage() {
           <label htmlFor="password" className="block text-sm font-medium">
             Password
           </label>
+
           <div className="mt-1 flex gap-2">
             <input
               id="password"
@@ -157,6 +172,7 @@ export default function LoginPage() {
               onChange={update}
               className="w-full rounded border border-slate-300 px-3 py-2"
             />
+
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
@@ -165,6 +181,7 @@ export default function LoginPage() {
               {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
+
           <p className="mt-1 text-right text-sm">
             <Link to="/forgot-password" className="text-brand-600 underline">
               Forgot password?

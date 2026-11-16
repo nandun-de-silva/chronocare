@@ -1,8 +1,4 @@
 // The list of pages. Every page sits inside Layout (header + footer).
-// Each feature adds its own pages here, for example:
-//   <Route path="profile" element={<ProfilePage />} />
-// A page for some roles only is wrapped in RequireRole (CC-34), for example:
-//   <Route path="my-appointments" element={<RequireRole roles={['PATIENT']}><MyAppointments /></RequireRole>} />
 import { Route, Routes } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
@@ -23,6 +19,9 @@ import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
 import ServicesPage from './pages/admin/ServicesPage.jsx';
 import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
+import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
+import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
+import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -31,12 +30,21 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="register" element={<RegisterPage />} />
+
+        {/* Patient-facing doctor discovery and booking */}
         <Route path="doctors" element={<DoctorListPage />} />
+        <Route path="doctors/:doctorId" element={<DoctorProfilePage />} />
+        <Route path="booking/summary" element={<BookingSummaryPage />} />
+        <Route path="booking/confirmation" element={<BookingConfirmationPage />} />
+
+        {/* Authentication */}
         <Route path="login" element={<LoginPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="setup-account" element={<SetupAccountPage />} />
+
+        {/* Administrator dashboard */}
         <Route
           path="admin"
           element={
@@ -45,6 +53,8 @@ export default function App() {
             </RequireRole>
           }
         />
+
+        {/* Administrator user management */}
         <Route
           path="admin/users"
           element={
@@ -69,6 +79,7 @@ export default function App() {
             </RequireRole>
           }
         />
+
         {/* CC-45 doctor management and the specialisation and consultation-type lists */}
         <Route
           path="admin/doctors"
@@ -102,6 +113,7 @@ export default function App() {
             </RequireRole>
           }
         />
+
         {/* CC-46 healthcare services */}
         <Route
           path="admin/services"
@@ -127,6 +139,7 @@ export default function App() {
             </RequireRole>
           }
         />
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

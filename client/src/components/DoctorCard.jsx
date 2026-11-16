@@ -1,18 +1,33 @@
 import { formatFee } from '../utils/format';
 
-// "Dr. Nimal Perera" -> "NP". Shown in a round badge instead of a photo.
-function initials(name) {
+// Creates initials for the doctor's profile badge.
+function initials(name = '') {
   const parts = name
     .replace(/^Dr\.?\s+/i, '')
     .split(' ')
     .filter(Boolean);
+
   const first = parts[0]?.[0] ?? '';
   const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+
   return (first + last).toUpperCase();
 }
 
 export default function DoctorCard({ doctor, onViewProfile }) {
-  const { name, specialisation, clinics, consultationTypes, fee } = doctor;
+  const { name, specialisation, clinics = [], consultationTypes = [], fee } = doctor;
+
+  const specialisationName =
+    typeof specialisation === 'string'
+      ? specialisation
+      : specialisation?.name || 'Specialisation unavailable';
+
+  const clinicNames = clinics
+    .map((clinic) => (typeof clinic === 'string' ? clinic : clinic.name))
+    .filter(Boolean);
+
+  const consultationNames = consultationTypes
+    .map((type) => (typeof type === 'string' ? type : type.name))
+    .filter(Boolean);
 
   return (
     <article className="flex h-full flex-col rounded-lg border border-slate-300 bg-white p-4">
@@ -23,15 +38,27 @@ export default function DoctorCard({ doctor, onViewProfile }) {
         >
           {initials(name)}
         </div>
+
         <div className="min-w-0">
           <h3 className="text-lg font-semibold text-slate-900">{name}</h3>
-          <p className="text-base text-slate-900">{specialisation}</p>
-          <p className="text-sm text-slate-600">{clinics.join(', ')}</p>
+
+          <p className="text-base text-slate-900">{specialisationName}</p>
+
+          <p className="text-sm text-slate-600">
+            {clinicNames.length > 0 ? clinicNames.join(', ') : 'Clinic information unavailable'}
+          </p>
         </div>
       </div>
 
-      <p className="mt-3 text-sm text-slate-600">{consultationTypes.join(' · ')}</p>
-      <p className="mt-1 text-base text-slate-900">{formatFee(fee)}</p>
+      <p className="mt-3 text-sm text-slate-600">
+        {consultationNames.length > 0
+          ? consultationNames.join(' · ')
+          : 'Consultation types unavailable'}
+      </p>
+
+      <p className="mt-1 text-base text-slate-900">
+        {fee !== null && fee !== undefined ? formatFee(Number(fee)) : 'Fee not available'}
+      </p>
 
       <div className="mt-auto pt-4">
         <button
