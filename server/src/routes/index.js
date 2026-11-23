@@ -10,10 +10,18 @@ const { Router } = require('express');
 const { requireRole } = require('../middleware/auth');
 
 const { createAvailabilityRouter } = require('./availability.routes');
+const { createBookingRouter } = require('./booking.routes');
+const { createDoctorCatalogRouter } = require('./doctor-catalog.routes');
 
 const requireDoctor = requireRole('DOCTOR');
+const requirePatient = requireRole('PATIENT');
 
-// Production CC-35 integration.
+// CC-41: Public doctor profiles and availability lookup.
+const doctorCatalogRouter = createDoctorCatalogRouter();
+
+// CC-42: Public doctor search and filter dropdowns.
+const searchRouter = require('./search.routes');
+
 // The doctor ID is resolved exclusively from the authenticated user.
 const availabilityRouter = createAvailabilityRouter({
   authorizeAvailabilityViewer: requireDoctor,
@@ -21,16 +29,23 @@ const availabilityRouter = createAvailabilityRouter({
   resolveDoctorId: (req) => req.user?.doctorId ?? null,
 });
 
+// Patient identity is resolved by the controller from req.user.patientId.
+const bookingRouter = createBookingRouter({
+  authorizePatient: requirePatient,
+});
+
 const PUBLIC = [
   ['/health', require('./health.routes')],
   ['/privacy-notice', require('./privacy.routes')],
   ['/auth', require('./auth.routes')],
-  ['', require('./search.routes')], // CC-42: search and the drop-down lists
+  ['', searchRouter],
+  ['/doctors', doctorCatalogRouter],
 ];
 
 const PROTECTED = [
   ['/auth', require('./session.routes')],
   ['/admin', require('./admin.routes')],
+  ['', bookingRouter],
   ['', availabilityRouter],
 ];
 
@@ -40,16 +55,18 @@ const PUBLIC_ROUTES = [
   'GET /privacy-notice/current',
   'POST /auth/register',
   'POST /auth/login',
-  'POST /auth/verify-email', // CC-38: the emailed token is the proof, so no login is needed
-  'POST /auth/forgot-password', // CC-39: the user cannot log in, that is the point
-  'POST /auth/reset-password', // CC-39: the emailed token is the proof
-  'POST /auth/setup-account/details', // CC-40: the emailed setup link is the proof
-  'POST /auth/setup-account', // CC-40: new staff have no password yet
-  'GET /doctors', // CC-42: search is public (AS-04, CC-16 D-06)
-  'GET /services', // CC-42
-  'GET /specialisations', // CC-42: drop-down lists, also used by the registration page
-  'GET /clinics', // CC-42
-  'GET /consultation-types', // CC-42
+  'POST /auth/verify-email', // CC-38
+  'POST /auth/forgot-password', // CC-39
+  'POST /auth/reset-password', // CC-39
+  'POST /auth/setup-account/details', // CC-40
+  'POST /auth/setup-account', // CC-40
+  'GET /doctors',
+  'GET /doctors/:doctorId',
+  'GET /doctors/:doctorId/availability',
+  'GET /services',
+  'GET /specialisations',
+  'GET /clinics',
+  'GET /consultation-types',
 ];
 
 function build(mounts) {
