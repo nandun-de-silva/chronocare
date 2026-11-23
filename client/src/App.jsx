@@ -22,6 +22,7 @@ import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
 import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
 import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
+import AuditLogPage from './pages/admin/AuditLogPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -50,6 +51,16 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AdminPage />
+            </RequireRole>
+          }
+        />
+
+        {/* Administrator audit log (CC-57) */}
+        <Route
+          path="admin/audit-log"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AuditLogPage />
             </RequireRole>
           }
         />
