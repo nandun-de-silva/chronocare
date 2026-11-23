@@ -17,6 +17,7 @@ import UserFormPage from './pages/admin/UserFormPage.jsx';
 import DoctorsPage from './pages/admin/DoctorsPage.jsx';
 import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
+import MfaSetupPage from './pages/admin/MfaSetupPage.jsx';
 import ServicesPage from './pages/admin/ServicesPage.jsx';
 import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
 import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
@@ -76,6 +77,16 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <UserFormPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-91 administrator sign-in security */}
+        <Route
+          path="admin/security"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <MfaSetupPage />
             </RequireRole>
           }
         />

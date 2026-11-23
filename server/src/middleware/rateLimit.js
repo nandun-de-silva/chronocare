@@ -9,6 +9,8 @@ const { httpError } = require('../lib/http-error');
 const LIMITS = {
   register: { windowMs: 60 * 60 * 1000, limit: 5 }, // 5 per hour per IP
   login: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
+  // CC-91: code guessing is also limited to 5 wrong codes per account (CC-30 section 7).
+  mfaVerify: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
   // CC-38: guessing a 32-byte token is hopeless, but this stops a script hammering the
   // endpoint; a person clicks the link once or twice.
   verifyEmail: { windowMs: 15 * 60 * 1000, limit: 20 }, // 20 per 15 minutes per IP
@@ -41,6 +43,7 @@ function createLimiter({ windowMs, limit, skipInTests = true }) {
 
 const registerLimiter = createLimiter(LIMITS.register);
 const loginLimiter = createLimiter(LIMITS.login);
+const mfaLimiter = createLimiter(LIMITS.mfaVerify);
 const verifyEmailLimiter = createLimiter(LIMITS.verifyEmail);
 const resendVerificationLimiter = createLimiter(LIMITS.resendVerification);
 const forgotPasswordLimiter = createLimiter(LIMITS.forgotPassword);
@@ -55,6 +58,7 @@ module.exports = {
   createLimiter,
   registerLimiter,
   loginLimiter,
+  mfaLimiter,
   verifyEmailLimiter,
   resendVerificationLimiter,
 };

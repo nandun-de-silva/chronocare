@@ -279,7 +279,7 @@ Changing the password while logged in (`POST /api/auth/change-password`, current
 - The new user receives a **setup link**: `AccountToken` purpose `ACCOUNT_SETUP`, hashed, single use, valid **72 hours** (*design choice*), to choose their own password. The token is carried and consumed exactly like a reset token (4.3 fragment rules, 4.6 step 4 atomic update). The same flow is used for walk-in patients registered at reception (FR-REC-06, AS-22).
 - Administrators can resend a setup link but can never see or set a password.
 
-### 4.8 Administrator second factor (Should, Sprint 4)
+### 4.8 Administrator second factor (Should, built in CC-91)
 
 SEC-AC-05 was agreed as **Should** at CC-16 (CC-9 Q1, D-18). CC-16 left the method open (D-19), because CC-12 said a one-time code by email and this design said an authenticator app. **CC-87 (16 Nov 2026) decided: authenticator app (TOTP) with recovery codes** (decision 15 in section 12). The comparison behind the decision:
 
@@ -304,7 +304,7 @@ SEC-AC-05 was agreed as **Should** at CC-16 (CC-9 Q1, D-18). CC-16 left the meth
 - **Ending the challenge:** it ends when used, when it expires, after 5 wrong codes, or when a new password login starts a new challenge (the old one is cancelled, see 6 *Cancelling tokens*). Audit events: `MFA_CHALLENGE_CREATED`, `MFA_SUCCESS`, `MFA_FAILED`.
 - **Recovery code** instead of the app code: same step 2, each recovery code works once (`usedAt`), audit `MFA_RECOVERY_CODE_USED`.
 - **Database change when this is scheduled** (one small migration): `User.mfaSecretEncrypted`, `User.mfaEnabledAt`, `User.mfaLastUsedStep`, `User.mfaFailedCount`; a new `AccountTokenPurpose` value `MFA_CHALLENGE`; and a `MfaRecoveryCode` table (`userId`, `codeHash`, `usedAt`). No short codes are stored, so they cannot be guessed from a stolen database (see 6, *Link and code tokens*).
-- Until it is built, administrator accounts are protected by the same password, lock-out and session rules as everyone else. Login and logout audit events exist from CC-33; the administrator view of the audit log comes in Sprint 4 (1.2).
+- **Built in CC-91.** An administrator who has not turned it on still uses the password, lock-out and session rules. After a lost phone, the administrator signs in with a recovery code, confirms the password on the **Sign-in security** page (`POST /api/auth/mfa/reset`, audit `MFA_RESET`) and sets up the app again.
 
 ### 4.9 Session and token clean-up and retention (Sprint 3)
 

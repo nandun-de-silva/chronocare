@@ -5,6 +5,7 @@ const validate = require('../middleware/validate');
 const {
   registerLimiter,
   loginLimiter,
+  mfaLimiter,
   verifyEmailLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,
@@ -15,6 +16,9 @@ const { registerSchema } = require('../schemas/register.schema');
 const { loginSchema } = require('../schemas/login.schema');
 const { verifyEmailSchema } = require('../schemas/verify-email.schema');
 const authController = require('../controllers/auth.controller');
+const mfaController = require('../controllers/mfa.controller');
+const requireMfaChallenge = require('../middleware/requireMfaChallenge');
+const { mfaVerifySchema } = require('../schemas/mfa.schema');
 
 const router = Router();
 
@@ -26,6 +30,15 @@ router.post('/register', registerLimiter, validate(registerSchema), authControll
 
 // POST /api/auth/login - public, at most 10 per 15 minutes per IP (SEC-PW-06).
 router.post('/login', loginLimiter, validate(loginSchema), authController.login);
+
+// POST /api/auth/mfa/verify - second login step. Needs the cc_mfa challenge (CC-91).
+router.post(
+  '/mfa/verify',
+  mfaLimiter,
+  validate(mfaVerifySchema),
+  requireMfaChallenge,
+  mfaController.verify,
+);
 
 // POST /api/auth/verify-email - public: the token in the body is the proof (CC-38, CC-30 4.3).
 // The token is never accepted in the URL, so it does not end up in request logs.

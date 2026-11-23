@@ -1,6 +1,7 @@
 // Login and logout (CC-33). Design: CC-30 sections 3 and 4.4, CC-74 UC-03 and UC-04.
 const prisma = require('../lib/prisma');
 const audit = require('../lib/audit');
+const { issueToken } = require('../lib/account-token');
 const { verifyPassword } = require('../lib/password');
 const { httpError } = require('../lib/http-error');
 const { createSession, revokeSession } = require('../lib/session');
@@ -20,6 +21,7 @@ async function login({ email, password }, { ip, userAgent } = {}) {
       passwordHash: true,
       isActive: true,
       lockedUntil: true,
+      mfaEnabledAt: true,
       role: { select: { code: true } },
     },
   });
@@ -53,8 +55,13 @@ async function login({ email, password }, { ip, userAgent } = {}) {
     throw invalid();
   }
 
-  // Sprint 4: an administrator with the second factor set up gets an MFA challenge here
-  // instead of a session (CC-30 4.8). Until then every role logs in with the password.
+  // An administrator with the second factor set up gets a 5-minute challenge instead of a
+  // session. The failure counters are reset only after the code step (CC-91, CC-30 4.8).
+  if (user.role.code === 'ADMIN' && user.mfaEnabledAt) {
+    const challenge = await issueToken(prisma, { userId: user.id, purpose: 'MFA_CHALLENGE' });
+    await audit.record('MFA_CHALLENGE_CREATED', { userId: user.id, recordId: user.id, ip });
+    return { mfaChallenge: challenge };
+  }
 
   // The whole login succeeded: reset the counter and create a NEW session together.
   const cookie = await prisma.$transaction(async (tx) => {
