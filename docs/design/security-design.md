@@ -271,7 +271,7 @@ sequenceDiagram
    **Why two requests cannot both use one link:** step 1 is a single update and the database checks `usedAt` while it holds a lock on that row. If two requests arrive at the same moment, the second waits, then finds `usedAt` already set and updates 0 rows, so it fails. If any later step fails, the whole transaction is rolled back, including `usedAt`, so the link still works for a retry.
 5. After the commit, the confirmation email is sent (as in 4.2): "Your password was changed. If this was not you, contact the clinic."
 
-Changing the password while logged in (`POST /api/auth/change-password`, current password required) revokes all **other** sessions and keeps the current one (SEC-ID-04).
+Changing the password while logged in (`POST /api/auth/change-password`, current password required) revokes all **other** sessions and keeps the current one (SEC-ID-04). It also cancels unused reset links. A wrong current password counts as a failed login and answers `400`, because `401` would mean the session has ended (CC-95).
 
 ### 4.7 Staff and walk-in account setup (Sprint 3)
 
@@ -317,7 +317,7 @@ SEC-AC-05 was agreed as **Should** at CC-16 (CC-9 Q1, D-18). CC-16 left the meth
 - **Why 30 days and not longer:** session rows hold the IP address and browser of the user, which is personal data (PRV-02). The long-term record of who logged in and out is the audit log (section 8), not the session table. The existing `expiresAt` indexes in CC-26 keep the job fast.
 - Sessions are also ended **at once**, without waiting for the job, on logout, password reset or change, role change, deactivation (revoked) and account closure (deleted, section 6).
 - A user may have more than one active session (for example phone and laptop). Each one follows the 30-minute idle and 8-hour limits (3.2).
-- Until the job is built, old rows stay in the table but cannot be used, so this is a tidiness and privacy task, not a gap in access control.
+- **Built in CC-57:** the daily clean-up inside the API and `npm run job:audit-retention -w server`. The scheduler and the `chronocare_retention` account are set up with deployment (Sprint 5).
 
 ## 5. Authorisation (RBAC)
 
@@ -551,7 +551,7 @@ The security fields agreed with Chavinda are in `server/prisma/schema.prisma` (C
 | `POST /api/auth/forgot-password` | Public | Send a reset link | Sprint 3 |
 | `POST /api/auth/reset-password` | Public (token) | Set a new password | Sprint 3 |
 | `POST /api/auth/setup-account` | Public (token) | Staff or walk-in patient chooses a password | Sprint 3 |
-| `POST /api/auth/change-password` | Logged in | Change own password | Sprint 3 |
+| `POST /api/auth/change-password` | Logged in | Change own password | **Built (CC-95)** |
 | `POST /api/auth/mfa/verify` | Pre-authentication: valid `cc_mfa` challenge (`requireMfaChallenge`, not `requireAuth`, 4.8 and 5.2) | Second factor code | Sprint 4 (if Should is kept) |
 | `POST /api/auth/mfa/setup`, `POST /api/auth/mfa/setup/confirm` | Admin | Scan the QR code and confirm the first code | Sprint 4 (if Should is kept) |
 | `POST /api/auth/mfa/recovery-codes` | Admin (logged in, MFA done) | Replace the 10 recovery codes | Sprint 4 (if Should is kept) |
@@ -617,7 +617,7 @@ Priority is from CC-12, as agreed at the CC-16 requirements review (6 Nov 2026).
 | SEC-PW-03 | bcrypt cost 12+, never readable | Must | bcrypt 12, explicit `select`, never logged | 4.1, 6 | CC-32 |
 | SEC-PW-04 | Generic login and registration messages | Must | Same response for every failure, dummy hash timing | 4.2, 4.4 | CC-32, CC-33 |
 | SEC-PW-05 | Temporary lock after 5 failures, email owner | Must | `failedLoginCount`, `lockedUntil`, reset still allowed | 4.4 | CC-33 |
-| SEC-PW-06 | Per-IP limits on login, register, reset | Should | `express-rate-limit` | 4.4, 7 | CC-32 (register), CC-33 (login), Sprint 4 hardening |
+| SEC-PW-06 | Per-IP limits on login, register, reset | Should | `express-rate-limit` | 4.4, 7 | CC-32, CC-33, CC-38 to CC-40, CC-57 (admin unlock and resend) |
 | SEC-SES-01 | 30 min idle, 8 h total, on the server | Must | `lastActivityAt`, `expiresAt` checked in `requireAuth` | 3.2, 3.3 | CC-33, CC-34 |
 | SEC-SES-02 | HttpOnly, Secure, SameSite cookie | Must | `cc_session` settings | 3.2 | CC-33 |
 | SEC-SES-03 | Server-side revocation | Must | `UserSession` rows revoked on logout, reset, role change, deactivation | 3.1, 4.5 | CC-33, CC-34 |
@@ -637,10 +637,10 @@ Priority is from CC-12, as agreed at the CC-16 requirements review (6 Nov 2026).
 | SEC-IN-03 | Encode user text | Must | React escaping, `react/no-danger` lint rule | 7 | CC-34 (lint rule), every UI ticket |
 | SEC-IN-04 | Security headers, strict CORS | Should | helmet, CORS to `CLIENT_ORIGIN` | 7 | **Built (CC-31)** |
 | SEC-IN-05 | CSRF protection | Must | `SameSite=Lax` + `checkOrigin` (required `X-ChronoCare-Request` header, exact `Origin` when present, `null` or wrong origin refused, no `Referer` fallback); security tests for each case | 7 | CC-32 (`checkOrigin`), CC-33 (`SameSite` cookie) |
-| SEC-LOG-01 | Audit security events | Must | Event list, `audit.record()` | 8 | CC-33 (login events), Sprint 4 hardening |
+| SEC-LOG-01 | Audit security events | Must | Event list, `audit.record()` | 8 | CC-33 (login events), CC-57 (admin view) |
 | SEC-LOG-02 | Audit staff access to patient records | Must | `PATIENT_RECORD_VIEWED/CHANGED` | 8 | Sprint 3–4 feature tickets |
-| SEC-LOG-03 | Audit fields, no secrets | Must | Field list and never-stored list | 8 | Sprint 4 hardening |
-| SEC-LOG-04 | Audit log read-only, admin only | Should | No update/delete routes, INSERT/SELECT grant | 8 | Sprint 4 hardening |
+| SEC-LOG-03 | Audit fields, no secrets | Must | Field list and never-stored list | 8 | **Built (CC-57 view shows only these fields)** |
+| SEC-LOG-04 | Audit log read-only, admin only | Should | No update/delete routes, INSERT/SELECT grant | 8 | **Routes built (CC-57)**; database grant with deployment (Sprint 5) |
 | PRV-01 | Privacy notice and recorded consent | Must | Notice shown on the registration page with its version, unticked box that records an **acknowledgement** of that version (not consent as the lawful basis, decision 14), an acknowledgement of an old version refused, `PrivacyConsent` row | 4.2 | CC-32 |
 | PRV-02 | Collect only needed data | Must | CC-2 fields only, explicit `select` | 6 | CC-32, every ticket |
 | PRV-03 | View and correct own data | Must | Own profile routes | 5.3 | Sprint 4 patient profile |

@@ -148,4 +148,4 @@ async function logout(session, { ip } = {}) {
   });
 }
 
-module.exports = { login, logout, MAX_FAILURES, LOCK_MS };
+module.exports = { login, logout, countFailure, MAX_FAILURES, LOCK_MS };

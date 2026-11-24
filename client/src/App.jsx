@@ -8,11 +8,13 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MfaSetupPage from './pages/admin/MfaSetupPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
+import AuditLogPage from './pages/admin/AuditLogPage.jsx';
 import DoctorListPage from './pages/DoctorListPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SetupAccountPage from './pages/SetupAccountPage.jsx';
+import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import UserAccountsPage from './pages/admin/UserAccountsPage.jsx';
 import UserFormPage from './pages/admin/UserFormPage.jsx';
 import DoctorsPage from './pages/admin/DoctorsPage.jsx';
@@ -44,6 +46,14 @@ export default function App() {
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="setup-account" element={<SetupAccountPage />} />
+        <Route
+          path="change-password"
+          element={
+            <RequireRole roles={['PATIENT', 'DOCTOR', 'RECEPTIONIST', 'ADMIN']}>
+              <ChangePasswordPage />
+            </RequireRole>
+          }
+        />
 
         {/* Administrator dashboard */}
         <Route
@@ -51,6 +61,16 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AdminPage />
+            </RequireRole>
+          }
+        />
+
+        {/* Administrator audit log (CC-57) */}
+        <Route
+          path="admin/audit-log"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AuditLogPage />
             </RequireRole>
           }
         />

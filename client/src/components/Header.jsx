@@ -38,6 +38,9 @@ export default function Header() {
                   Admin
                 </NavLink>
               )}
+              <NavLink to="/change-password" className={linkClass}>
+                Change password
+              </NavLink>
               <span className="px-3 py-2 text-sm text-white">Hi, {user.fullName}</span>
               <button
                 type="button"
