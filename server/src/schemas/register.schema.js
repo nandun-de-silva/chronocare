@@ -43,11 +43,15 @@ const registerSchema = z
     preferredContactMethod: z.enum(['EMAIL', 'SMS', 'PHONE']).optional(),
     // The version the patient was shown; the server checks it is still the current one.
     privacyNoticeVersion: z
-      .string({ required_error: 'Read the privacy notice before you register' })
+      .string({
+        // Zod 4: the message is used only when the field is missing, as required_error was in Zod 3.
+        error: (issue) =>
+          issue.input === undefined ? 'Read the privacy notice before you register' : undefined,
+      })
       .min(1)
       .max(30),
     privacyConsent: z.literal(true, {
-      errorMap: () => ({ message: 'Confirm that you have read the privacy notice to register' }),
+      error: 'Confirm that you have read the privacy notice to register',
     }),
   })
   .strict() // any extra field (for example "role") is refused, FR-REG-06

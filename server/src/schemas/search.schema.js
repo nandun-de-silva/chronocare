@@ -36,7 +36,8 @@ const page = z.preprocess(
     .string()
     .regex(/^[1-9]\d{0,5}$/, 'Page must be a whole number from 1.')
     .transform(Number)
-    .default('1'),
+    // Zod 4 returns a default as it is, without the checks above, so it must already be a number.
+    .default(1),
 );
 const limit = z.preprocess(
   blankToUndefined,
@@ -45,7 +46,7 @@ const limit = z.preprocess(
     .regex(/^[1-9]\d{0,2}$/, 'Limit must be a whole number from 1 to 100.')
     .transform(Number)
     .refine((n) => n <= 100, 'Limit must be a whole number from 1 to 100.')
-    .default('20'),
+    .default(20),
 );
 
 // GET /api/doctors. Filters can be combined; a doctor must match all of them (FR-SRCH-07).
@@ -65,7 +66,7 @@ const doctorSearchQuery = z
     // UC-08 5b: the end date cannot be before the start date.
     if (q.availableFrom && q.availableTo && q.availableTo < q.availableFrom) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['availableTo'],
         message: 'The end date must be on or after the start date.',
       });

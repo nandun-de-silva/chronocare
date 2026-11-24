@@ -4,7 +4,7 @@ const { z } = require('zod');
 const closureRequestSchema = z
   .object({
     confirm: z.literal(true, {
-      errorMap: () => ({ message: 'Tick the box to confirm that your data will be erased.' }),
+      error: 'Tick the box to confirm that your data will be erased.',
     }),
   })
   .strict();

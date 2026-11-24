@@ -3,8 +3,8 @@
 const { z } = require('zod');
 
 // The message for a field that is missing altogether.
-const text = (message) => z.string({ required_error: message, invalid_type_error: message });
-const number = (message) => z.number({ required_error: message, invalid_type_error: message });
+const text = (message) => z.string({ error: message });
+const number = (message) => z.number({ error: message });
 
 const name = text('Enter the service name').trim().min(2, 'Enter the service name').max(150);
 const description = text('Enter a short description')
