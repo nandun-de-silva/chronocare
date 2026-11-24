@@ -25,6 +25,9 @@ import LookupListsPage from './pages/admin/LookupListsPage.jsx';
 import ServicesPage from './pages/admin/ServicesPage.jsx';
 import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
 import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
+import PatientDashboardPage from './pages/PatientDashboardPage.jsx';
+import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
+import AppointmentDetailPage from './pages/AppointmentDetailPage.jsx';
 import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -41,6 +44,32 @@ export default function App() {
         <Route path="doctors/:doctorId" element={<DoctorProfilePage />} />
         <Route path="booking/summary" element={<BookingSummaryPage />} />
         <Route path="booking/confirmation" element={<BookingConfirmationPage />} />
+
+        {/* CC-51 patient dashboard and own appointments */}
+        <Route
+          path="dashboard"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <PatientDashboardPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="appointments"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <MyAppointmentsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="appointments/:appointmentId"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <AppointmentDetailPage />
+            </RequireRole>
+          }
+        />
 
         {/* Authentication */}
         <Route path="login" element={<LoginPage />} />
