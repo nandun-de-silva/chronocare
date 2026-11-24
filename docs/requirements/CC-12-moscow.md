@@ -104,7 +104,7 @@ The original requirement IDs are retained. Where two requirements describe overl
 | FR-BOOK-01 | Allow a verified, logged-in patient to book a free slot from a doctor's profile. | Must | Core purpose of ChronoCare. Depends on SEC-ID-01. |
 | FR-BOOK-02 | Display a booking summary containing doctor, clinic, time, consultation type and fee, and request confirmation. | Must | Reduces incorrect bookings. The fee is paid at the clinic under AS-20. |
 | FR-BOOK-03 | Allow an optional visit reason of up to 500 characters. | Could | Booking can operate without this optional information. |
-| FR-BOOK-04 | Hold the appointment as Pending for up to 10 minutes; when the patient selects Book appointment before the hold expires, change it to Confirmed, assign a reference number and show a confirmation screen. | Must | Gives the patient evidence of a successful booking. |
+| FR-BOOK-04 | Hold the appointment as Pending for up to 10 minutes; when the patient selects Book appointment before the hold expires, change it to Confirmed and show its reference number on a confirmation screen. | Must | Gives the patient evidence of a successful booking. |
 | FR-BOOK-05 | Prevent more than one appointment from being booked into the same slot, including simultaneous requests. | Must | Essential booking-integrity control. |
 | FR-BOOK-06 | Reject appointments for slots in the past. | Must | Prevents invalid bookings. |
 | FR-BOOK-07 | Reject a booking that overlaps the patient's other active appointment. | Must | Prevents conflicting patient appointments. |

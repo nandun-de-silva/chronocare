@@ -420,7 +420,7 @@ The following table maps the CC-3 booking requirement groups to the use cases in
 | FR-BOOK-01 | UC-12 | Patient selects a free slot and must meet the login and email-verification requirements. |
 | FR-BOOK-02 | UC-12 | Booking summary displays doctor, specialisation, clinic, date, time, consultation type and fee. |
 | FR-BOOK-03 | UC-12 | Optional reason for visit, up to 500 characters. |
-| FR-BOOK-04 | UC-12 | Book appointment changes Pending to Confirmed and gives a unique reference after the patient confirms within the 10-minute hold (A1). |
+| FR-BOOK-04 | UC-12 | Book appointment changes Pending to Confirmed within the 10-minute hold and shows the unique reference on the confirmation screen (A1). |
 | FR-BOOK-05 | UC-12, UC-13 | Server-side prevention of double booking and validation of new slots during rescheduling. |
 | FR-BOOK-06 | UC-12, UC-13 | Past or already-started slots are rejected. |
 | FR-BOOK-07 | UC-12, UC-13 | Overlapping active appointments for the same patient are rejected. |
