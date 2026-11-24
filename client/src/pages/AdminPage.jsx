@@ -46,6 +46,12 @@ export default function AdminPage() {
           Doctors
         </Link>
         <Link
+          to="/admin/closure-requests"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Account closure requests
+        </Link>
+        <Link
           to="/admin/services"
           className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
         >

@@ -650,7 +650,8 @@ Receptionists are view-only for doctor schedules. They may book appointments usi
 |---|---|---|---|
 | GET | `/api/users/me` | Authenticated | View own profile |
 | PATCH | `/api/users/me` | Authenticated | Update permitted profile fields |
-| POST | `/api/users/me/close-account` | Authenticated | Submit account closure request, subject to approved policy |
+| GET | `/api/users/me/close-account` | Patient | Has a closure request been sent (CC-93) |
+| POST | `/api/users/me/close-account` | Patient | Submit account closure request, subject to approved policy |
 | GET | `/api/patients/me/dashboard` | Patient | Retrieve patient dashboard |
 | GET | `/api/patients/me/appointments` | Patient | Retrieve own appointments |
 | GET | `/api/patients/me/feedback` | Patient | View own feedback |

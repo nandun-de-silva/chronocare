@@ -17,6 +17,8 @@ import SetupAccountPage from './pages/SetupAccountPage.jsx';
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import UserAccountsPage from './pages/admin/UserAccountsPage.jsx';
 import UserFormPage from './pages/admin/UserFormPage.jsx';
+import ClosureRequestsPage from './pages/admin/ClosureRequestsPage.jsx';
+import CloseAccountPage from './pages/CloseAccountPage.jsx';
 import DoctorsPage from './pages/admin/DoctorsPage.jsx';
 import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
@@ -141,6 +143,24 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <LookupListsPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-93 account closure: the patient asks, an administrator closes */}
+        <Route
+          path="account"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <CloseAccountPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/closure-requests"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ClosureRequestsPage />
             </RequireRole>
           }
         />

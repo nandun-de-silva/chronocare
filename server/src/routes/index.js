@@ -49,6 +49,9 @@ const PROTECTED = [
   ['', availabilityRouter],
 ];
 
+// CC-93: the logged-in user's own account (/api/users/me/...).
+PROTECTED.push(['/users', require('./users.routes')]);
+
 // The only public routes allowed.
 const PUBLIC_ROUTES = [
   'GET /health',

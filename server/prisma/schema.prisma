@@ -142,10 +142,14 @@ model User {
   privacyConsents       PrivacyConsent[]
   escalatedRequests     SupportRequest[]           @relation("SupportEscalatedBy")
   faqEntries            FaqEntry[]
+  // Account closure (CC-93, UC-49): the patient asks, an administrator closes
+  closureRequestedAt    DateTime?
+  closedAt              DateTime?
 
   @@index([fullName])
   @@index([roleId, isActive])
   @@index([isActive, createdAt])
+  @@index([closureRequestedAt, closedAt])
 }
 
 model Patient {
