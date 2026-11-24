@@ -38,6 +38,11 @@ export default function Header() {
                   Admin
                 </NavLink>
               )}
+              {user.role === 'PATIENT' && (
+                <NavLink to="/profile" className={linkClass}>
+                  Profile
+                </NavLink>
+              )}
               <NavLink to="/change-password" className={linkClass}>
                 Change password
               </NavLink>
