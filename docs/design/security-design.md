@@ -526,7 +526,7 @@ The security fields agreed with Chavinda are in `server/prisma/schema.prisma` (C
 | `PrivacyNotice`, `PrivacyConsent` | notice `version`; acknowledgement `userId`, `privacyNoticeId`, `acceptedAt` | PRV-01: which notice version each user **acknowledged** having been shown, and when. Despite the CC-26 table name, it is an acknowledgement, not consent as the lawful basis (4.2 step 1, decision 14) |
 | `ConsultationNote` | separate from `Appointment` | Reception queries cannot select notes by accident (SEC-DATA-03) |
 
-**Account closure (PRV-04, Sprint 4):** CC-26 has no separate "closed" status. Closing an account sets `isActive = false` and erases or anonymises the personal fields, so it cannot be reactivated by mistake. If the team needs to list closed accounts separately, a `closedAt` field is added in Sprint 4.
+**Account closure (PRV-04, Sprint 4):** CC-26 has no separate "closed" status. Closing an account sets `isActive = false` and erases or anonymises the personal fields, so it cannot be reactivated by mistake. **Built in CC-93:** `User.closureRequestedAt` records the patient's request and `User.closedAt` the closure. The administrator closes the account from **Account closure requests**; the API refuses while the patient has upcoming appointments (UC-49 5a). The 7-year job that deletes notes and unlinks appointment rows is not built yet.
 
 **Accounts without a password:** login treats a `NULL` `passwordHash` exactly like a wrong password: same `401` message, same failed-login count, and the server still runs one bcrypt comparison against a fixed dummy hash so the response time does not reveal that the account has no password yet (SEC-PW-04). Such an account can only be completed through its setup link (4.7).
 

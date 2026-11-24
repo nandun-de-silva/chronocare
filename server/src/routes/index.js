@@ -47,6 +47,7 @@ const PROTECTED = [
   ['/admin', require('./admin.routes')],
   ['', bookingRouter],
   ['', availabilityRouter],
+  ['/users', require('./users.routes')], // CC-93
 ];
 
 // The only public routes allowed.

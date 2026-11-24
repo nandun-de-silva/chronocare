@@ -10,6 +10,7 @@ const {
   setClinicsSchema,
 } = require('../schemas/admin-users.schema');
 const doctorsController = require('../controllers/admin-doctors.controller');
+const closureController = require('../controllers/account-closure.controller');
 const {
   createDoctorSchema,
   updateDoctorSchema,
@@ -102,5 +103,9 @@ for (const kind of ['specialisations', 'consultation-types']) {
   router.post(`/${kind}`, validate(addItemSchema), doctorsController.addItem(kind));
   router.patch(`/${kind}/:id`, validate(updateItemSchema), doctorsController.updateItem(kind));
 }
+
+// Account closure requests (CC-93, UC-49 step 5).
+router.get('/closure-requests', closureController.listRequests);
+router.post('/users/:id/close', closureController.close);
 
 module.exports = router;
