@@ -43,6 +43,7 @@ enum AccountTokenPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
   ACCOUNT_SETUP
+  MFA_CHALLENGE
 }
 
 // Patient's preferred contact method (CC-2 FR-REG-05, CC-5 FR-PPROF-04)
@@ -103,21 +104,26 @@ model Role {
 }
 
 model User {
-  id               Int       @id @default(autoincrement())
-  roleId           Int
-  fullName         String    @db.VarChar(150)
-  email            String    @unique @db.VarChar(255)
-  passwordHash     String?   @db.VarChar(255)
-  isActive         Boolean   @default(true)
-  emailVerifiedAt  DateTime?
-  failedLoginCount Int       @default(0)
-  lockedUntil      DateTime?
-  lastLoginAt      DateTime?
+  id                 Int       @id @default(autoincrement())
+  roleId             Int
+  fullName           String    @db.VarChar(150)
+  email              String    @unique @db.VarChar(255)
+  passwordHash       String?   @db.VarChar(255)
+  isActive           Boolean   @default(true)
+  emailVerifiedAt    DateTime?
+  failedLoginCount   Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  // Administrator second factor (CC-91, CC-30 4.8)
+  mfaSecretEncrypted String?   @db.VarChar(255)
+  mfaEnabledAt       DateTime?
+  mfaLastUsedStep    Int?
+  mfaFailedCount     Int       @default(0)
   // Optional notifications the user can turn off (CC-4 FR-NOT-11, FR-NOT-13)
-  remindersEnabled Boolean   @default(true)
-  emailCopyEnabled Boolean   @default(true)
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  remindersEnabled   Boolean   @default(true)
+  emailCopyEnabled   Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   role                  Role                       @relation(fields: [roleId], references: [id], onDelete: Restrict)
   patient               Patient?
@@ -125,6 +131,7 @@ model User {
   receptionistClinics   ReceptionistClinic[]
   sessions              UserSession[]
   accountTokens         AccountToken[]
+  mfaRecoveryCodes      MfaRecoveryCode[]
   notifications         Notification[]
   supportRequests       SupportRequest[]           @relation("SupportRequester")
   supportReplies        SupportReply[]             @relation("SupportReplyAuthor")
@@ -671,6 +678,18 @@ model AccountToken {
 // ------------------------------------------------------
 // AUDIT LOGGING
 // ------------------------------------------------------
+
+model MfaRecoveryCode {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  codeHash  String    @unique @db.VarChar(255)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, usedAt])
+}
 
 model AuditLog {
   id         BigInt   @id @default(autoincrement())

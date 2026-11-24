@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
+import MfaCodeForm from '../components/MfaCodeForm.jsx';
 
 // Where each role goes after logging in (FR-LOG-04). The dashboards come with their
 // own tickets; until then everyone goes to the home page.
@@ -27,9 +28,30 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [mfaStep, setMfaStep] = useState(false); // CC-91: password was right, code is next
 
   function update(event) {
     setForm((f) => ({ ...f, [event.target.name]: event.target.value }));
+  }
+
+  // The one navigation after login, for the password step or the code step.
+  async function finishLogin(data) {
+    await refresh();
+
+    // Go back to the page the user wanted, but only to a page inside this app.
+    const safeFrom =
+      typeof from === 'string' &&
+      from.startsWith('/') &&
+      !from.startsWith('//') &&
+      !from.startsWith('/login')
+        ? from
+        : null;
+
+    // Restore the booking information when returning to the booking summary.
+    navigate(safeFrom || DASHBOARD[data.role] || '/', {
+      replace: true,
+      state: returnState || null,
+    });
   }
 
   async function handleSubmit(event) {
@@ -42,23 +64,12 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.ok) {
-        await refresh();
-
-        // Go back to the page the user wanted, but only to a page inside this app.
-        const safeFrom =
-          typeof from === 'string' &&
-          from.startsWith('/') &&
-          !from.startsWith('//') &&
-          !from.startsWith('/login')
-            ? from
-            : null;
-
-        // Restore the booking information when returning to the booking summary.
-        navigate(safeFrom || DASHBOARD[data.role] || '/', {
-          replace: true,
-          state: returnState || null,
-        });
-
+        if (data.mfaRequired) {
+          setForm({ email: '', password: '' }); // not kept while the code is entered
+          setMfaStep(true);
+          return;
+        }
+        await finishLogin(data);
         return;
       }
 
@@ -74,6 +85,18 @@ export default function LoginPage() {
     } finally {
       setSending(false);
     }
+  }
+
+  if (mfaStep && !user) {
+    return (
+      <MfaCodeForm
+        onSuccess={finishLogin}
+        onRestart={(message) => {
+          setMfaStep(false);
+          setError(message);
+        }}
+      />
+    );
   }
 
   if (user) {

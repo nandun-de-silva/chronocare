@@ -190,6 +190,8 @@ JWT_SECRET=<second result>
 
 The two keys must be different. Never share them or commit them. If you change `PASSWORD_PEPPER` later, the passwords of accounts you already registered stop working (register them again); changing `JWT_SECRET` only logs you out.
 
+**Optional: administrator two-step sign-in (CC-91).** To try it on your laptop, run the same command once more and add `MFA_ENCRYPTION_KEY=<third result>` to `server/.env`. Then log in as an administrator, open **Administration > Sign-in security** and scan the QR code with Google or Microsoft Authenticator. After pulling this change, run `npm run prisma:migrate -w server` and `npm run prisma:generate -w server`. Do not change this key after setting up the app, or the saved secret can no longer be read.
+
 > **Already have a `server/.env` from before CC-33?** Add the `JWT_SECRET` line yourself (copy it from `server/.env.example`), otherwise the API stops at start-up with `JWT_SECRET must be at least 32 characters`.
 
 > **Never commit `server/.env`.** It is listed in `.gitignore`, so Git ignores it.

@@ -6,6 +6,7 @@ import RequireRole from './auth/RequireRole.jsx';
 import HomePage from './pages/HomePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import MfaSetupPage from './pages/admin/MfaSetupPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import AuditLogPage from './pages/admin/AuditLogPage.jsx';
 import DoctorListPage from './pages/DoctorListPage.jsx';
@@ -96,6 +97,16 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <UserFormPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-91 administrator sign-in security */}
+        <Route
+          path="admin/security"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <MfaSetupPage />
             </RequireRole>
           }
         />

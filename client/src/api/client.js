@@ -27,7 +27,7 @@ export async function apiFetch(path, { body, headers, ...options } = {}) {
     window.dispatchEvent(new Event(API_ACTIVITY));
   }
   // A wrong password is also 401, but that is not an ended session.
-  if (res.status === 401 && path !== '/auth/login') {
+  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/mfa/verify') {
     window.dispatchEvent(new Event(SESSION_ENDED));
   }
   return res;

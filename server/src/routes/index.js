@@ -55,6 +55,7 @@ const PUBLIC_ROUTES = [
   'GET /privacy-notice/current',
   'POST /auth/register',
   'POST /auth/login',
+  'POST /auth/mfa/verify', // CC-91: guarded by the cc_mfa challenge
   'POST /auth/verify-email', // CC-38
   'POST /auth/forgot-password', // CC-39
   'POST /auth/reset-password', // CC-39

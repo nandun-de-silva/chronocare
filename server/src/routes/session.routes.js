@@ -5,7 +5,11 @@ const { changePasswordLimiter } = require('../middleware/rateLimit');
 const validateBody = require('../middleware/validate');
 const { changePasswordSchema } = require('../schemas/change-password.schema');
 const authController = require('../controllers/auth.controller');
-const { resendVerificationLimiter } = require('../middleware/rateLimit');
+const mfaController = require('../controllers/mfa.controller');
+const { requireRole } = require('../middleware/auth');
+const { mfaLimiter, resendVerificationLimiter } = require('../middleware/rateLimit');
+const validate = require('../middleware/validate');
+const { mfaConfirmSchema, mfaResetSchema } = require('../schemas/mfa.schema');
 
 const router = Router();
 
@@ -20,5 +24,24 @@ router.post(
 );
 // POST /api/auth/resend-verification - a logged-in, unverified user asks for a new link (CC-38)
 router.post('/resend-verification', resendVerificationLimiter, authController.resendVerification);
+
+// Administrator second factor set-up (CC-91, CC-30 4.8).
+const requireAdmin = requireRole('ADMIN');
+router.get('/mfa/status', requireAdmin, mfaController.status);
+router.post('/mfa/setup', requireAdmin, mfaLimiter, mfaController.startSetup);
+router.post(
+  '/mfa/setup/confirm',
+  requireAdmin,
+  mfaLimiter,
+  validate(mfaConfirmSchema),
+  mfaController.confirmSetup,
+);
+router.post(
+  '/mfa/reset',
+  requireAdmin,
+  mfaLimiter,
+  validate(mfaResetSchema),
+  mfaController.resetSetup,
+);
 
 module.exports = router;

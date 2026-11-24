@@ -12,6 +12,11 @@ const schema = z.object({
   PASSWORD_PEPPER: z.string().min(32, 'must be at least 32 characters (see .env.example)'),
   // Signs the cc_session cookie (CC-30 3.2). Different from the pepper.
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters (see .env.example)'),
+  // Encrypts administrators' TOTP secrets (CC-91): 64 hex characters. Needed in production.
+  MFA_ENCRYPTION_KEY: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/, 'must be 64 hex characters (see .env.example)')
+    .optional(),
   // Email (CC-38). In development Mailpit catches every email: SMTP on 1025, inbox on http://localhost:8025.
   SMTP_HOST: z.string().min(1).default('localhost'),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
@@ -25,7 +30,17 @@ const schema = z.object({
   MAIL_FROM: z.string().min(3).default('ChronoCare <no-reply@chronocare.test>'),
 });
 
-const parsed = schema.safeParse(process.env);
+const parsed = schema
+  .superRefine((value, ctx) => {
+    if (value.NODE_ENV === 'production' && !value.MFA_ENCRYPTION_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MFA_ENCRYPTION_KEY'],
+        message: 'is required in production',
+      });
+    }
+  })
+  .safeParse(process.env);
 
 if (!parsed.success) {
   const problems = parsed.error.issues.map((i) => `  - ${i.path.join('.')} ${i.message}`);

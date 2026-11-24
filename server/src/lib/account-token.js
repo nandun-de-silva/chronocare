@@ -11,6 +11,7 @@ const TOKEN_TTL_MS = {
   EMAIL_VERIFICATION: 24 * 60 * 60 * 1000, // 24 hours (CC-30 4.3)
   PASSWORD_RESET: 30 * 60 * 1000, // 30 minutes (CC-30 4.6)
   ACCOUNT_SETUP: 72 * 60 * 60 * 1000, // 72 hours (CC-30 4.7)
+  MFA_CHALLENGE: 5 * 60 * 1000, // 5 minutes (CC-30 4.8)
 };
 
 // Creates a new token and returns the plain value, which goes ONLY into the emailed link.

@@ -6,6 +6,7 @@ const passwordReset = require('../services/password-reset.service');
 const accountSetup = require('../services/account-setup.service');
 const changePasswordService = require('../services/change-password.service');
 const session = require('../lib/session');
+const { setMfaCookie } = require('../lib/mfa-cookie');
 
 async function register(req, res, next) {
   try {
@@ -19,10 +20,15 @@ async function register(req, res, next) {
 // POST /api/auth/login -> 200 { role } and the cc_session cookie (CC-30 4.4).
 async function login(req, res, next) {
   try {
-    const { cookie, role } = await loginService.login(req.body, {
+    const { cookie, role, mfaChallenge } = await loginService.login(req.body, {
       ip: req.ip,
       userAgent: req.get('User-Agent'),
     });
+    if (mfaChallenge) {
+      setMfaCookie(res, mfaChallenge); // no session yet (CC-91)
+      res.json({ mfaRequired: true });
+      return;
+    }
     session.setSessionCookie(res, cookie);
     res.json({ role });
   } catch (err) {

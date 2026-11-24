@@ -34,6 +34,12 @@ export default function AdminPage() {
           User accounts
         </Link>
         <Link
+          to="/admin/security"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Sign-in security
+        </Link>
+        <Link
           to="/admin/doctors"
           className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
         >
