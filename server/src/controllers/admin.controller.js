@@ -2,6 +2,8 @@
 const audit = require('../lib/audit');
 const { httpError } = require('../lib/http-error');
 const adminUsers = require('../services/admin-users.service');
+const auditLogService = require('../services/audit-log.service');
+const { auditLogQuery } = require('../schemas/audit-log.schema');
 const { listUsersQuery, userIdParam } = require('../schemas/admin-users.schema');
 
 // Shown only to administrators; the public /api/health never shows it (CC-30 8).
@@ -31,6 +33,20 @@ function userId(req) {
 
 // Who is doing it, for the audit log.
 const ctx = (req) => ({ actor: req.user, ip: req.ip });
+
+// GET /api/admin/audit-log (CC-57, UC-07).
+const auditLog = handle(async (req, res) => {
+  const parsed = auditLogQuery.safeParse(req.query);
+  if (!parsed.success) {
+    throw httpError(
+      400,
+      'VALIDATION_ERROR',
+      'Check the search and filters.',
+      parsed.error.flatten().fieldErrors,
+    );
+  }
+  res.json(await auditLogService.listAuditLog(parsed.data));
+});
 
 const listUsers = handle(async (req, res) => {
   const parsed = listUsersQuery.safeParse(req.query);
@@ -66,6 +82,7 @@ const resendSetup = handle(async (req, res) =>
 );
 
 module.exports = {
+  auditLog,
   systemStatus,
   listUsers,
   getUser,

@@ -1,7 +1,7 @@
 // Administrator page (CC-34): the first page only an Administrator can open.
 // It links to the admin features: user accounts (CC-40), doctors and the specialisation
-// and consultation-type lists (CC-45), healthcare services (CC-46); reports and the audit
-// log later.
+// and consultation-type lists (CC-45), healthcare services (CC-46) and the audit log
+// (CC-57); reports later.
 // It shows GET /api/admin/system-status, which the API also limits to ADMIN.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -23,10 +23,7 @@ export default function AdminPage() {
     <section className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Administration</h1>
-        <p className="mt-2 text-slate-600">
-          Only administrators can open this page. Reports and the audit log are added here in later
-          sprints.
-        </p>
+        <p className="mt-2 text-slate-600">Only administrators can open this page.</p>
       </div>
 
       <nav aria-label="Administration" className="flex flex-wrap gap-2">
@@ -35,6 +32,12 @@ export default function AdminPage() {
           className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
         >
           User accounts
+        </Link>
+        <Link
+          to="/admin/security"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Sign-in security
         </Link>
         <Link
           to="/admin/doctors"
@@ -59,6 +62,12 @@ export default function AdminPage() {
           className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
         >
           Specialisations and consultation types
+        </Link>
+        <Link
+          to="/admin/audit-log"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Audit log
         </Link>
       </nav>
 
