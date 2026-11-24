@@ -286,7 +286,7 @@ class DoctorCatalogService {
 
     if (!doctor) {
       throw new DoctorCatalogError(
-        'This doctor is not currently available.',
+        'This doctor is no longer available.',
         404,
         'DOCTOR_NOT_AVAILABLE',
       );
@@ -321,7 +321,7 @@ class DoctorCatalogService {
 
     if (!doctor) {
       throw new DoctorCatalogError(
-        'This doctor is not currently available.',
+        'This doctor is no longer available.',
         404,
         'DOCTOR_NOT_AVAILABLE',
       );
