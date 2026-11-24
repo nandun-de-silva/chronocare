@@ -1,5 +1,5 @@
 // The list of pages. Every page sits inside Layout (header + footer).
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
 import RequireRole from './auth/RequireRole.jsx';
@@ -18,7 +18,7 @@ import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import UserAccountsPage from './pages/admin/UserAccountsPage.jsx';
 import UserFormPage from './pages/admin/UserFormPage.jsx';
 import ClosureRequestsPage from './pages/admin/ClosureRequestsPage.jsx';
-import CloseAccountPage from './pages/CloseAccountPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import DoctorsPage from './pages/admin/DoctorsPage.jsx';
 import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
@@ -147,15 +147,17 @@ export default function App() {
           }
         />
 
-        {/* CC-93 account closure: the patient asks, an administrator closes */}
+        {/* CC-50 My profile. It also holds the CC-93 account closure section. */}
         <Route
-          path="account"
+          path="profile"
           element={
             <RequireRole roles={['PATIENT']}>
-              <CloseAccountPage />
+              <ProfilePage />
             </RequireRole>
           }
         />
+        {/* The closure section's temporary page (CC-93) now lives on the profile. */}
+        <Route path="account" element={<Navigate to="/profile" replace />} />
         <Route
           path="admin/closure-requests"
           element={
