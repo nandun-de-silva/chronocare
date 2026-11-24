@@ -6,7 +6,7 @@ const id = z.number().int().positive();
 const ids = z.array(id).max(50);
 
 // The message for a field that is missing altogether.
-const text = (message) => z.string({ required_error: message, invalid_type_error: message });
+const text = (message) => z.string({ error: message });
 
 const fullName = text('Enter the full name').trim().min(2, 'Enter the full name').max(150);
 const email = text('Enter the email address')
@@ -28,14 +28,14 @@ const slmcNumber = text('Enter the SLMC registration number')
   .toUpperCase()
   .regex(/^[A-Z0-9-]{3,50}$/, 'Enter the SLMC registration number (letters, digits and dashes)');
 const specialisationId = z
-  .number({
-    required_error: 'Choose a specialisation',
-    invalid_type_error: 'Choose a specialisation',
-  })
+  .number({ error: 'Choose a specialisation' })
   .int()
   .positive('Choose a specialisation');
 const clinicIds = z
-  .array(id, { required_error: 'Choose at least one clinic' })
+  .array(id, {
+    // Zod 4: the message is used only when the field is missing, as required_error was in Zod 3.
+    error: (issue) => (issue.input === undefined ? 'Choose at least one clinic' : undefined),
+  })
   .min(1, 'Choose at least one clinic')
   .max(50);
 
