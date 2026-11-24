@@ -18,6 +18,7 @@ const LIMITS = {
   // password-reset.service.js, because it needs the database.
   forgotPassword: { windowMs: 60 * 60 * 1000, limit: 5 }, // 5 per hour per IP
   resetPassword: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
+  changePassword: { windowMs: 15 * 60 * 1000, limit: 10 }, // CC-95, 10 per 15 minutes per IP
   // CC-40: setup-account and its details call (CC-30 section 7 table).
   setupAccount: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
   // CC-57: admin unlock and resend setup link (CC-30 section 7 table).
@@ -49,6 +50,7 @@ const verifyEmailLimiter = createLimiter(LIMITS.verifyEmail);
 const resendVerificationLimiter = createLimiter(LIMITS.resendVerification);
 const forgotPasswordLimiter = createLimiter(LIMITS.forgotPassword);
 const resetPasswordLimiter = createLimiter(LIMITS.resetPassword);
+const changePasswordLimiter = createLimiter(LIMITS.changePassword);
 const setupAccountLimiter = createLimiter(LIMITS.setupAccount);
 const adminAccountLimiter = createLimiter(LIMITS.adminAccountAction);
 const adminTargetLimiter = createLimiter({
@@ -62,6 +64,7 @@ module.exports = {
   setupAccountLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,
+  changePasswordLimiter,
   LIMITS,
   createLimiter,
   registerLimiter,
