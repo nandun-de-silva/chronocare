@@ -1128,7 +1128,7 @@ The ten-minute pending hold follows CC-11 AS-17 and AS-33 and the CC-76 booking 
 - Confirm and expiry are both conditional updates on `status = PENDING`, so only one can succeed. The other updates 0 rows and stops without writing history, sending notifications or releasing the slot. A late confirm gets `409 HOLD_EXPIRED`.
 - Cleanup must not release a confirmed or otherwise valid allocation, and the job must be safe to retry.
 
-The CC-76 change request asks the CC-16 review to update the FR-BOOK-04 wording to match this design.
+CC-3 FR-BOOK-04 now describes the Pending-to-Confirmed transition used by this booking flow.
 
 ### 14.6 Timezone handling
 
@@ -1231,7 +1231,7 @@ The following items must be confirmed against the approved requirements and secu
 | Item | Current position | Dependency |
 |---|---|---|
 | Public doctor and service directory | Conditional public access | CC-11 AS-04, CC-30 |
-| Ten-minute temporary booking hold | Designed in CC-76 (`createdAt + 10 minutes`); FR-BOOK-04 wording change requested | CC-3, CC-11 AS-17/AS-33, CC-16 |
+| Ten-minute temporary booking hold | Designed in CC-76 (`createdAt + 10 minutes`); FR-BOOK-04 wording aligned with the Pending-to-Confirmed flow | CC-3, CC-11 AS-17/AS-33, CC-16 |
 | Two-hour cancellation/rescheduling restriction | Proposed policy | CC-3, CC-11 AS-18 |
 | Receptionist schedule permissions | View-only | CC-4, CC-11 AS-13, CC-30 |
 | Doctor cancellation permissions | Not included unless approved | CC-30 |

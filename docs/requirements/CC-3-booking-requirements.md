@@ -61,7 +61,7 @@ Type (same as CC-2):
 | FR-BOOK-01 | The system shall allow a logged-in patient *with a verified email address (CC-9 SEC-ID-01)* to book a free time slot chosen from a doctor's profile (CC-5 FR-DPROF-07). | S1, S3 | E/D |
 | FR-BOOK-02 | Before booking, the system shall show a summary of the doctor, specialisation, clinic, date, time, consultation type and fee, and ask the patient to confirm. | S1, S3 | D |
 | FR-BOOK-03 | The patient may add a short reason for the visit (optional, up to 500 characters). | S1 | D |
-| FR-BOOK-04 | When the patient confirms, the system shall create the appointment with status Confirmed, *give it a unique reference number, and show a confirmation screen*. | S1, S4 | E/D |
+| FR-BOOK-04 | When the patient selects Book appointment while the 10-minute Pending hold is active, the system shall change the appointment status to Confirmed and show its unique reference number on a confirmation screen. | S1, S4 | E/D |
 | FR-BOOK-05 | The system shall allow only one appointment per time slot. If two patients try to book the same slot at the same moment, only one booking shall succeed and the other patient shall be told the slot is no longer free (CC-9 O1). The check shall be made on the server when the booking is saved. | S3 | D |
 | FR-BOOK-06 | The system shall reject a booking for a slot that has already started or is in the past (CC-9 O2). | S3 | D |
 | FR-BOOK-07 | The system shall reject a booking that overlaps another active appointment of the same patient (CC-9 O2). | S3 | D |
@@ -159,7 +159,7 @@ Type (same as CC-2):
 
 | ID | Assumption | Reason |
 | --- | --- | --- |
-| A1 | Appointments are confirmed immediately when booked; clinics do not approve each booking by hand. | The brief lists "confirmation" with booking. Instant confirmation is how eChannelling and Doc990 work (CC-7). |
+| A1 | A booking is held as Pending for up to 10 minutes while the patient completes the booking. When the patient selects Book appointment before the hold expires, the system changes the appointment to Confirmed; clinics do not approve each booking by hand. | The booking flow uses a temporary Pending hold to protect the selected slot. Confirmation occurs when the patient selects Book appointment before the hold expires. |
 | A2 | Patients can reschedule or cancel online up to 2 hours before the appointment. | Gives the clinic time to fill the slot. The brief gives no limit. To be confirmed at the review. |
 | A3 | Doctors (this document), administrators (CC-6) and the reception staff of the doctor's clinic (CC-4) can edit schedules, but only the clinic handles slots that are already booked. | S2 and S5 give availability to doctors; CC-6 gives schedules to admins; CC-2 FR-RBAC-08 lets receptionists manage their clinic's schedules. |
 | A4 | Without online payment, the consultation fee is paid at the clinic. | Online payment is optional in S7. |
@@ -175,3 +175,7 @@ Type (same as CC-2):
 4. Do we include online payment and calendar files (FR-BOOK-10, FR-BOOK-11), or leave them as Could?
 5. Can doctors, administrators and reception staff all edit schedules (A3, CC-6 A3, CC-4 Q2)?
 6. Is a 10-minute hold on a slot while the patient completes the booking right (FR-STAT-02)?
+
+## 10. Change history
+
+- **CC-89:** Updated FR-BOOK-04 following the CC-76 booking design clarification. The unique reference number is generated when the Pending hold begins; the requirement now focuses on changing the appointment to Confirmed and displaying the reference on the confirmation screen.
