@@ -400,7 +400,7 @@ Must 173, Should 64, Could 19, Won't 2.
 | FR-BOOK-01 | Verified logged-in patient books a free slot from a doctor profile | Must | A, E, UAT | TC-BOOK-01 |  |
 | FR-BOOK-02 | Show booking summary (doctor, clinic, time, type, fee) and ask to confirm | Must | A | TC-BOOK-02 |  |
 | FR-BOOK-03 | Optional reason for the visit (up to 500 characters) | Could | A | TC-BOOK-03 |  |
-| FR-BOOK-04 | Create appointment as Confirmed with reference number and confirmation screen | Must | A, E, UAT | TC-BOOK-04 |  |
+| FR-BOOK-04 | Change appointment status to Confirmed and show its unique reference number on a confirmation screen | Must | A, E, UAT | TC-BOOK-04 |  |
 | FR-BOOK-05 | Only one appointment per slot, even for simultaneous bookings | Must | U, A | TC-BOOK-05 |  |
 | FR-BOOK-06 | Reject a booking for a slot in the past | Must | U, A | TC-BOOK-06 |  |
 | FR-BOOK-07 | Reject a booking overlapping the patient's other active appointment | Must | U, A | TC-BOOK-07 |  |
