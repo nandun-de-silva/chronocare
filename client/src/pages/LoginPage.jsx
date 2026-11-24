@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
+import MfaCodeForm from '../components/MfaCodeForm.jsx';
 
 // Where each role goes after logging in (FR-LOG-04). The dashboards come with their
 // own tickets; until then everyone goes to the home page.
@@ -14,43 +15,66 @@ const DASHBOARD = { PATIENT: '/', DOCTOR: '/', RECEPTIONIST: '/', ADMIN: '/' };
 export default function LoginPage() {
   const { user, refresh, logout } = useAuth();
   const navigate = useNavigate();
+
   // sessionEnded: set by AuthProvider when the server ended the session (CC-74 UC-04 2a).
   // from: the protected page the user tried to open (RequireRole), to return to it.
   // passwordChanged: set by the reset page after a new password was saved (CC-39).
   // accountReady: set by the setup page after a new user chose their password (CC-40).
-  const { sessionEnded, from, passwordChanged, accountReady } = useLocation().state || {};
+  // returnState: preserves booking information when a patient is redirected here.
+  const { sessionEnded, from, passwordChanged, accountReady, returnState } =
+    useLocation().state || {};
+
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [mfaStep, setMfaStep] = useState(false); // CC-91: password was right, code is next
 
   function update(event) {
     setForm((f) => ({ ...f, [event.target.name]: event.target.value }));
+  }
+
+  // The one navigation after login, for the password step or the code step.
+  async function finishLogin(data) {
+    await refresh();
+
+    // Go back to the page the user wanted, but only to a page inside this app.
+    const safeFrom =
+      typeof from === 'string' &&
+      from.startsWith('/') &&
+      !from.startsWith('//') &&
+      !from.startsWith('/login')
+        ? from
+        : null;
+
+    // Restore the booking information when returning to the booking summary.
+    navigate(safeFrom || DASHBOARD[data.role] || '/', {
+      replace: true,
+      state: returnState || null,
+    });
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setSending(true);
     setError('');
+
     try {
       const res = await apiFetch('/auth/login', { method: 'POST', body: form });
       const data = await res.json();
+
       if (res.ok) {
-        await refresh();
-        // The one navigation after login. Go back to the page the user wanted, but
-        // only a page inside this app ("/..." and not "//other-site"), never /login.
-        const safeFrom =
-          typeof from === 'string' &&
-          from.startsWith('/') &&
-          !from.startsWith('//') &&
-          !from.startsWith('/login')
-            ? from
-            : null;
-        // replace: the Back button does not return to the login form.
-        navigate(safeFrom || DASHBOARD[data.role] || '/', { replace: true });
+        if (data.mfaRequired) {
+          setForm({ email: '', password: '' }); // not kept while the code is entered
+          setMfaStep(true);
+          return;
+        }
+        await finishLogin(data);
         return;
       }
-      setForm((f) => ({ ...f, password: '' })); // never keep a wrong password on screen
+
+      setForm((f) => ({ ...f, password: '' }));
+
       setError(
         res.status === 429
           ? 'Too many attempts. Please wait a few minutes and try again.'
@@ -61,6 +85,18 @@ export default function LoginPage() {
     } finally {
       setSending(false);
     }
+  }
+
+  if (mfaStep && !user) {
+    return (
+      <MfaCodeForm
+        onSuccess={finishLogin}
+        onRestart={(message) => {
+          setMfaStep(false);
+          setError(message);
+        }}
+      />
+    );
   }
 
   if (user) {
@@ -82,6 +118,7 @@ export default function LoginPage() {
   return (
     <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
       <h1 className="text-2xl font-bold">Log in</h1>
+
       <p className="mt-1 text-sm text-slate-600">
         New to ChronoCare?{' '}
         <Link to="/register" className="text-brand-600 underline">
@@ -146,6 +183,7 @@ export default function LoginPage() {
           <label htmlFor="password" className="block text-sm font-medium">
             Password
           </label>
+
           <div className="mt-1 flex gap-2">
             <input
               id="password"
@@ -157,6 +195,7 @@ export default function LoginPage() {
               onChange={update}
               className="w-full rounded border border-slate-300 px-3 py-2"
             />
+
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
@@ -165,6 +204,7 @@ export default function LoginPage() {
               {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
+
           <p className="mt-1 text-right text-sm">
             <Link to="/forgot-password" className="text-brand-600 underline">
               Forgot password?

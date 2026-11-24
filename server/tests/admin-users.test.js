@@ -303,7 +303,7 @@ describe('clinics, unlock and setup links', () => {
     await api('post', '/admin/users/21/unlock');
     expect(prisma.tx.user.update).toHaveBeenCalledWith({
       where: { id: 21 },
-      data: { failedLoginCount: 0, lockedUntil: null },
+      data: { failedLoginCount: 0, mfaFailedCount: 0, lockedUntil: null },
     });
     expect(auditActions()).toEqual(['ACCOUNT_UNLOCKED']);
   });

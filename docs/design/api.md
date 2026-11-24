@@ -650,7 +650,8 @@ Receptionists are view-only for doctor schedules. They may book appointments usi
 |---|---|---|---|
 | GET | `/api/users/me` | Authenticated | View own profile |
 | PATCH | `/api/users/me` | Authenticated | Update permitted profile fields |
-| POST | `/api/users/me/close-account` | Authenticated | Submit account closure request, subject to approved policy |
+| GET | `/api/users/me/close-account` | Patient | Has a closure request been sent (CC-93) |
+| POST | `/api/users/me/close-account` | Patient | Submit account closure request, subject to approved policy |
 | GET | `/api/patients/me/dashboard` | Patient | Retrieve patient dashboard |
 | GET | `/api/patients/me/appointments` | Patient | Retrieve own appointments |
 | GET | `/api/patients/me/feedback` | Patient | View own feedback |
@@ -958,7 +959,7 @@ The cancellation-rate formula must be defined once and applied consistently.
 |---|---|---|---|
 | GET | `/api/admin/audit-log` | Admin | View audit events |
 
-The audit endpoint is read-only.
+The audit endpoint is read-only. Query parameters: `search` (user name or email, or an exact record ID), `action`, `from` and `to` (`YYYY-MM-DD`, Sri Lanka days) and `page`. Each page has 20 entries, newest first.
 
 Audit events may include:
 

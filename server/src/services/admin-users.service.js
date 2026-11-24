@@ -329,7 +329,10 @@ async function setClinics(id, { clinicIds }, { actor, ip }) {
 async function unlock(id, { actor, ip }) {
   await loadUser(prisma, id);
   await prisma.$transaction(async (tx) => {
-    await tx.user.update({ where: { id }, data: { failedLoginCount: 0, lockedUntil: null } });
+    await tx.user.update({
+      where: { id },
+      data: { failedLoginCount: 0, mfaFailedCount: 0, lockedUntil: null },
+    });
     await auditRow(tx, 'ACCOUNT_UNLOCKED', { actor, targetId: id, ip });
   });
   return getUser(id);

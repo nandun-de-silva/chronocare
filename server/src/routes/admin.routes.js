@@ -10,6 +10,7 @@ const {
   setClinicsSchema,
 } = require('../schemas/admin-users.schema');
 const doctorsController = require('../controllers/admin-doctors.controller');
+const closureController = require('../controllers/account-closure.controller');
 const {
   createDoctorSchema,
   updateDoctorSchema,
@@ -27,12 +28,17 @@ const {
   setServiceDoctorsSchema,
 } = require('../schemas/admin-services.schema');
 
+const { adminAccountLimiter, adminTargetLimiter } = require('../middleware/rateLimit');
+
 const router = Router();
 
 router.use(requireRole('ADMIN'));
 
 // GET /api/admin/system-status - audit-write failures since start-up (CC-30 8).
 router.get('/system-status', adminController.systemStatus);
+
+// GET /api/admin/audit-log - read-only; there are no update or delete routes (CC-57, UC-07).
+router.get('/audit-log', adminController.auditLog);
 
 // User management (CC-40, UC-06, CC-75 11.1).
 router.get('/clinics', adminController.listClinics);
@@ -44,8 +50,13 @@ router.patch('/users/:id/role', validate(changeRoleSchema), adminController.chan
 router.post('/users/:id/deactivate', adminController.deactivate);
 router.post('/users/:id/reactivate', adminController.reactivate);
 router.put('/users/:id/clinics', validate(setClinicsSchema), adminController.setClinics);
-router.post('/users/:id/unlock', adminController.unlock);
-router.post('/users/:id/resend-setup', adminController.resendSetup);
+router.post('/users/:id/unlock', adminAccountLimiter, adminTargetLimiter, adminController.unlock);
+router.post(
+  '/users/:id/resend-setup',
+  adminAccountLimiter,
+  adminTargetLimiter,
+  adminController.resendSetup,
+);
 
 // Doctor management (CC-45, UC-39, CC-75 11.2). "options" comes before ":id".
 router.get('/doctors/options', doctorsController.formOptions);
@@ -102,5 +113,9 @@ for (const kind of ['specialisations', 'consultation-types']) {
   router.post(`/${kind}`, validate(addItemSchema), doctorsController.addItem(kind));
   router.patch(`/${kind}/:id`, validate(updateItemSchema), doctorsController.updateItem(kind));
 }
+
+// Account closure requests (CC-93, UC-49 step 5).
+router.get('/closure-requests', closureController.listRequests);
+router.post('/users/:id/close', closureController.close);
 
 module.exports = router;

@@ -16,6 +16,7 @@
     "test": "jest",
     "test:integration": "jest --config jest.integration.config.js --runInBand",
     "test:integration:reset": "node tests/integration/reset-db.js",
+    "job:audit-retention": "node src/jobs/audit-retention.js",
     "lint": "eslint ."
   },
   "prisma": {
@@ -43,6 +44,7 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^10.5.0",
+    "qrcode": "1.5.4",
     "zod": "^3.25.76"
   },
   "devDependencies": {

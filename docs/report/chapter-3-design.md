@@ -20,8 +20,8 @@ The design was produced in Sprints 1 and 2. Each design document was its own Jir
 
 The chapter is in three parts:
 
-- **3.2 Design process:** the architecture and the UML models (use case, class, entity relationship, activity and sequence diagrams).
-- **3.3 Design techniques:** how the database was normalised, the security measures, disaster recovery and how the components are kept separate.
+- **3.2 Design process:** the architecture, how the components communicate, and the UML models (use case, class, entity relationship, activity and sequence diagrams).
+- **3.3 Design techniques:** how the database was normalised, the security measures and disaster recovery.
 - **3.4 Wireframes:** the screen designs and the style guide they follow.
 
 Three ideas run through the whole design:
@@ -89,6 +89,27 @@ A controller never talks to the database, and a service never reads the HTTP req
 ![Figure 3.4: Deployment view](../design/architecture-deployment.png)
 
 *Figure 3.4: Deployment (CC-25).*
+
+#### Component Communication and Separation of Concerns
+
+*Sources: CC-75 `docs/design/api.md`; CC-85 component diagram; CC-25 section 4.*
+
+**Separation of concerns** means each part of the system has one job and talks to the others only through a defined interface (Sommerville, 2016). In ChronoCare this is achieved at three levels:
+
+1. **Website and API are separate applications.** The React website talks to the server only through the REST API. It never connects to the database, and it calls the API through one module (`client/src/api/client.js`), which sends the session cookie and the CSRF header.
+2. **Layers inside the API.** Routes, middleware, controllers, services and data access each have one job (Figure 3.2). Only services use the Prisma client, and only Prisma talks to MySQL, so no feature writes SQL or opens its own connection.
+3. **Feature components.** Each feature (auth, booking, availability, search, support, notifications, admin) has its own route, controller and service files, so a change to one feature does not reach into another.
+
+**The REST API (CC-75).** The API is the contract between the website and the server. It follows REST conventions: resource URLs under `/api` (for example `/api/appointments`, `/api/admin/doctors`), standard HTTP methods (`GET` to read, `POST` to create or run an action, `PATCH` to change part of a record, `PUT` to replace a list), JSON bodies, and standard status codes: `400` for invalid input, `401` when not logged in, `403` for the wrong role, `404` for a record that does not exist or belongs to someone else, `409` for a conflict such as a taken slot, and `429` for too many requests. Every error has the same shape, `{ "error": { "code", "message", "fields" } }`, so the website can show the message under the right field.
+
+**Other communication paths.**
+
+| From | To | How | Rule |
+| --- | --- | --- | --- |
+| Website | API | HTTPS, JSON, session cookie | Every request that changes data passes the CSRF check |
+| Services | MySQL | Prisma query API, parameterised | Changes that belong together run in one transaction |
+| Notification service | Email service | SMTP | Only after the database commit; a failure is recorded, never undoes the change |
+| Scheduled jobs | Services | Function calls inside the API process | Jobs reuse the feature services, so they follow the same rules as the API |
 
 ### 3.2.2 Use Case Diagram
 
@@ -198,6 +219,8 @@ Activity diagrams show the order of the steps in a workflow and who does each st
 
 Every branch in the three diagrams is traced to a requirement in the CC-84 document (for example the double-booking check to CC-3 FR-BOOK-05).
 
+Three design assumptions from CC-84 are still to be confirmed by the team: the 10-minute hold starts when the booking summary is shown, a patient who logs in or verifies their email returns to the same slot, and the patient's confirmation in the cancel diagram is a separate step from the 2-hour check.
+
 ### 3.2.6 Sequence Diagram
 
 *Sources: CC-74 `use-cases/auth.md`, CC-76 `use-cases/booking.md`, CC-28 `use-cases/search.md`, CC-29 `use-cases/admin.md`, CC-81 `use-cases/support.md`.*
@@ -216,7 +239,7 @@ Sequence diagrams show which part of the system talks to which, and in what orde
 
 *Figure 3.12: Booking (CC-76).*
 
-**Search with filters and choose a free slot (Figure 3.13).** A visitor searches doctors by name, specialisation, clinic, consultation type and date range, opens a profile with its free slots, and is handed over to booking.
+**Search with filters and choose a free slot (Figure 3.13).** A visitor searches doctors by name, specialisation, clinic, service, consultation type and date range, opens a profile with its free slots, and is handed over to booking.
 
 ![Figure 3.13: Sequence diagram, search](../design/use-cases/search-sequence.png)
 
@@ -304,27 +327,6 @@ The recovery targets come from the non-functional requirements: the database is 
 
 Backups and the restore test are built with the production hosting in Sprint 5.
 
-### 3.3.4 Component Communication and Separation of Concerns
-
-*Sources: CC-75 `docs/design/api.md`; CC-85 component diagram; CC-25 section 4.*
-
-**Separation of concerns** means each part of the system has one job and talks to the others only through a defined interface (Sommerville, 2016). In ChronoCare this is achieved at three levels:
-
-1. **Website and API are separate applications.** The React website talks to the server only through the REST API. It never connects to the database, and it calls the API through one module (`client/src/api/client.js`), which sends the session cookie and the CSRF header.
-2. **Layers inside the API.** Routes, middleware, controllers, services and data access each have one job (Figure 3.2). Only services use the Prisma client, and only Prisma talks to MySQL, so no feature writes SQL or opens its own connection.
-3. **Feature components.** Each feature (auth, booking, availability, search, support, notifications, admin) has its own route, controller and service files, so a change to one feature does not reach into another.
-
-**The REST API (CC-75).** The API is the contract between the website and the server. It follows REST conventions: resource URLs under `/api` (for example `/api/appointments`, `/api/admin/doctors`), standard HTTP methods (`GET` to read, `POST` to create or run an action, `PATCH` to change part of a record, `PUT` to replace a list), JSON bodies, and standard status codes: `400` for invalid input, `401` when not logged in, `403` for the wrong role, `404` for a record that does not exist or belongs to someone else, `409` for a conflict such as a taken slot, and `429` for too many requests. Every error has the same shape, `{ "error": { "code", "message", "fields" } }`, so the website can show the message under the right field.
-
-**Other communication paths.**
-
-| From | To | How | Rule |
-| --- | --- | --- | --- |
-| Website | API | HTTPS, JSON, session cookie | Every request that changes data passes the CSRF check |
-| Services | MySQL | Prisma query API, parameterised | Changes that belong together run in one transaction |
-| Notification service | Email service | SMTP | Only after the database commit; a failure is recorded, never undoes the change |
-| Scheduled jobs | Services | Function calls inside the API process | Jobs reuse the feature services, so they follow the same rules as the API |
-
 ---
 
 ## 3.4 Wireframes
@@ -376,11 +378,7 @@ Figures 3.16 to 3.19 show one screen from each area at all three levels.
 
 **From wireframe to screen.** The wireframes were used directly when the screens were built. For example, the User accounts screen shows a table on a desktop and one card per user on a phone, exactly as in the wireframe (CC-40), and the Set up account screen shows the name, role and email read-only before the new user chooses a password (CC-74 `set-up-account.png`).
 
----
-
-## 3.5 Summary
-
-The design meets the requirements in Chapter 2 in a way the team can build and test in six sprints. A three-tier, layered architecture keeps the website, the API and the database separate (NFR-MNT-03). The UML models describe the system from the user's view (use cases and activities), the structure (classes and tables) and the behaviour over time (sequences). The database is normalised to 3NF, with one recorded exception, and its unique keys and transactions make double booking and half-finished changes impossible. The security design applies recognised guidance (NIST and OWASP) and is checked on the server for every request. The wireframes and the style guide give every screen the same look and behaviour. Chapter 4 describes how this design was implemented.
+**Chapter summary.** The design meets the requirements in Chapter 2 in a way the team can build and test in six sprints. A three-tier, layered architecture keeps the website, the API and the database separate (NFR-MNT-03). The UML models describe the system from the user's view (use cases and activities), the structure (classes and tables) and the behaviour over time (sequences). The database is normalised to 3NF, with one recorded exception, and its unique keys and transactions make double booking and half-finished changes impossible. The security design applies recognised guidance (NIST and OWASP) and is checked on the server for every request. The wireframes and the style guide give every screen the same look and behaviour. Chapter 4 describes how this design was implemented.
 
 ---
 

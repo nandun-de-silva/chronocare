@@ -1,8 +1,4 @@
 // The list of pages. Every page sits inside Layout (header + footer).
-// Each feature adds its own pages here, for example:
-//   <Route path="profile" element={<ProfilePage />} />
-// A page for some roles only is wrapped in RequireRole (CC-34), for example:
-//   <Route path="my-appointments" element={<RequireRole roles={['PATIENT']}><MyAppointments /></RequireRole>} />
 import { Route, Routes } from 'react-router-dom';
 
 import Layout from './components/Layout.jsx';
@@ -10,19 +6,27 @@ import RequireRole from './auth/RequireRole.jsx';
 import HomePage from './pages/HomePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import MfaSetupPage from './pages/admin/MfaSetupPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
+import AuditLogPage from './pages/admin/AuditLogPage.jsx';
 import DoctorListPage from './pages/DoctorListPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import SetupAccountPage from './pages/SetupAccountPage.jsx';
+import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import UserAccountsPage from './pages/admin/UserAccountsPage.jsx';
 import UserFormPage from './pages/admin/UserFormPage.jsx';
+import ClosureRequestsPage from './pages/admin/ClosureRequestsPage.jsx';
+import CloseAccountPage from './pages/CloseAccountPage.jsx';
 import DoctorsPage from './pages/admin/DoctorsPage.jsx';
 import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
 import ServicesPage from './pages/admin/ServicesPage.jsx';
 import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
+import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
+import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
+import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -31,12 +35,29 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="register" element={<RegisterPage />} />
+
+        {/* Patient-facing doctor discovery and booking */}
         <Route path="doctors" element={<DoctorListPage />} />
+        <Route path="doctors/:doctorId" element={<DoctorProfilePage />} />
+        <Route path="booking/summary" element={<BookingSummaryPage />} />
+        <Route path="booking/confirmation" element={<BookingConfirmationPage />} />
+
+        {/* Authentication */}
         <Route path="login" element={<LoginPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="setup-account" element={<SetupAccountPage />} />
+        <Route
+          path="change-password"
+          element={
+            <RequireRole roles={['PATIENT', 'DOCTOR', 'RECEPTIONIST', 'ADMIN']}>
+              <ChangePasswordPage />
+            </RequireRole>
+          }
+        />
+
+        {/* Administrator dashboard */}
         <Route
           path="admin"
           element={
@@ -45,6 +66,18 @@ export default function App() {
             </RequireRole>
           }
         />
+
+        {/* Administrator audit log (CC-57) */}
+        <Route
+          path="admin/audit-log"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AuditLogPage />
+            </RequireRole>
+          }
+        />
+
+        {/* Administrator user management */}
         <Route
           path="admin/users"
           element={
@@ -69,6 +102,17 @@ export default function App() {
             </RequireRole>
           }
         />
+
+        {/* CC-91 administrator sign-in security */}
+        <Route
+          path="admin/security"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <MfaSetupPage />
+            </RequireRole>
+          }
+        />
+
         {/* CC-45 doctor management and the specialisation and consultation-type lists */}
         <Route
           path="admin/doctors"
@@ -102,6 +146,25 @@ export default function App() {
             </RequireRole>
           }
         />
+
+        {/* CC-93 account closure: the patient asks, an administrator closes */}
+        <Route
+          path="account"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <CloseAccountPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/closure-requests"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ClosureRequestsPage />
+            </RequireRole>
+          }
+        />
+
         {/* CC-46 healthcare services */}
         <Route
           path="admin/services"
@@ -127,6 +190,7 @@ export default function App() {
             </RequireRole>
           }
         />
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

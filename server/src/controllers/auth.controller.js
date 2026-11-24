@@ -4,7 +4,9 @@ const loginService = require('../services/login.service');
 const emailVerification = require('../services/email-verification.service');
 const passwordReset = require('../services/password-reset.service');
 const accountSetup = require('../services/account-setup.service');
+const changePasswordService = require('../services/change-password.service');
 const session = require('../lib/session');
+const { setMfaCookie } = require('../lib/mfa-cookie');
 
 async function register(req, res, next) {
   try {
@@ -18,10 +20,15 @@ async function register(req, res, next) {
 // POST /api/auth/login -> 200 { role } and the cc_session cookie (CC-30 4.4).
 async function login(req, res, next) {
   try {
-    const { cookie, role } = await loginService.login(req.body, {
+    const { cookie, role, mfaChallenge } = await loginService.login(req.body, {
       ip: req.ip,
       userAgent: req.get('User-Agent'),
     });
+    if (mfaChallenge) {
+      setMfaCookie(res, mfaChallenge); // no session yet (CC-91)
+      res.json({ mfaRequired: true });
+      return;
+    }
     session.setSessionCookie(res, cookie);
     res.json({ role });
   } catch (err) {
@@ -46,6 +53,21 @@ async function logout(req, res, next) {
 function me(req, res) {
   const { userId, fullName, email, role, emailVerified } = req.user;
   res.json({ user: { id: userId, fullName, email, role, emailVerified } });
+}
+
+// POST /api/auth/change-password -> 200, or 400 with a message per field (CC-95).
+async function changePassword(req, res, next) {
+  try {
+    res.json(
+      await changePasswordService.changePassword(req.body, {
+        actor: req.user,
+        sessionId: req.sessionId,
+        ip: req.ip,
+      }),
+    );
+  } catch (err) {
+    next(err);
+  }
 }
 
 // POST /api/auth/verify-email -> 200, or 400 LINK_INVALID for any bad link (CC-38).
@@ -100,6 +122,7 @@ async function setupAccount(req, res, next) {
 }
 
 module.exports = {
+  changePassword,
   setupAccountDetails,
   setupAccount,
   register,

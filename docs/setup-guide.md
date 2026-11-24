@@ -190,6 +190,8 @@ JWT_SECRET=<second result>
 
 The two keys must be different. Never share them or commit them. If you change `PASSWORD_PEPPER` later, the passwords of accounts you already registered stop working (register them again); changing `JWT_SECRET` only logs you out.
 
+**Optional: administrator two-step sign-in (CC-91).** To try it on your laptop, run the same command once more and add `MFA_ENCRYPTION_KEY=<third result>` to `server/.env`. Then log in as an administrator, open **Administration > Sign-in security** and scan the QR code with Google or Microsoft Authenticator. After pulling this change, run `npm run prisma:migrate -w server` and `npm run prisma:generate -w server`. Do not change this key after setting up the app, or the saved secret can no longer be read.
+
 > **Already have a `server/.env` from before CC-33?** Add the `JWT_SECRET` line yourself (copy it from `server/.env.example`), otherwise the API stops at start-up with `JWT_SECRET must be at least 32 characters`.
 
 > **Never commit `server/.env`.** It is listed in `.gitignore`, so Git ignores it.
@@ -325,7 +327,7 @@ npm run test:integration
 - **You do not create `chronocare_test` yourself.** The first run creates it, applies the migrations and runs the seed (about 15 seconds). Later runs only apply new migrations and take a few seconds. This works because `DATABASE_URL` uses the MySQL `root` account (section 3), which may create databases. If you use another MySQL account, create the database once in MySQL Workbench as root, `CREATE DATABASE chronocare_test;` then `GRANT ALL PRIVILEGES ON chronocare_test.* TO 'your_user'@'localhost';`, and the tests do the rest.
 - MySQL must be running (see P1001 in [9. Troubleshooting](#9-troubleshooting)).
 - To empty the test database and seed it again: `npm run test:integration:reset -w server`.
-- Expect `Tests: 10 passed, 10 total` (the number grows as we add tests). New tests go in `server/tests/integration/` with names ending in `.int.test.js`. `helpers.js` there has `createPatient()`, `createBookingFixture()` and `bookSlot()` for booking tests (CC-41).
+- Expect `Tests: 10 passed, 10 total` (the number grows as we add tests). New tests go in `server/tests/integration/` with names ending in `.int.test.js`. `helpers.js` there provides shared test helpers such as `createPatient()` and `createBookingFixture()` for integration tests.
 
 ---
 
