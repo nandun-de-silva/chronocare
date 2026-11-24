@@ -271,7 +271,7 @@ sequenceDiagram
    **Why two requests cannot both use one link:** step 1 is a single update and the database checks `usedAt` while it holds a lock on that row. If two requests arrive at the same moment, the second waits, then finds `usedAt` already set and updates 0 rows, so it fails. If any later step fails, the whole transaction is rolled back, including `usedAt`, so the link still works for a retry.
 5. After the commit, the confirmation email is sent (as in 4.2): "Your password was changed. If this was not you, contact the clinic."
 
-Changing the password while logged in (`POST /api/auth/change-password`, current password required) revokes all **other** sessions and keeps the current one (SEC-ID-04).
+Changing the password while logged in (`POST /api/auth/change-password`, current password required) revokes all **other** sessions and keeps the current one (SEC-ID-04). It also cancels unused reset links. A wrong current password counts as a failed login and answers `400`, because `401` would mean the session has ended (CC-95).
 
 ### 4.7 Staff and walk-in account setup (Sprint 3)
 
@@ -551,7 +551,7 @@ The security fields agreed with Chavinda are in `server/prisma/schema.prisma` (C
 | `POST /api/auth/forgot-password` | Public | Send a reset link | Sprint 3 |
 | `POST /api/auth/reset-password` | Public (token) | Set a new password | Sprint 3 |
 | `POST /api/auth/setup-account` | Public (token) | Staff or walk-in patient chooses a password | Sprint 3 |
-| `POST /api/auth/change-password` | Logged in | Change own password | Sprint 3 |
+| `POST /api/auth/change-password` | Logged in | Change own password | **Built (CC-95)** |
 | `POST /api/auth/mfa/verify` | Pre-authentication: valid `cc_mfa` challenge (`requireMfaChallenge`, not `requireAuth`, 4.8 and 5.2) | Second factor code | Sprint 4 (if Should is kept) |
 | `POST /api/auth/mfa/setup`, `POST /api/auth/mfa/setup/confirm` | Admin | Scan the QR code and confirm the first code | Sprint 4 (if Should is kept) |
 | `POST /api/auth/mfa/recovery-codes` | Admin (logged in, MFA done) | Replace the 10 recovery codes | Sprint 4 (if Should is kept) |
