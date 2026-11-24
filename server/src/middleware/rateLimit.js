@@ -21,13 +21,17 @@ const LIMITS = {
   changePassword: { windowMs: 15 * 60 * 1000, limit: 10 }, // CC-95, 10 per 15 minutes per IP
   // CC-40: setup-account and its details call (CC-30 section 7 table).
   setupAccount: { windowMs: 15 * 60 * 1000, limit: 10 }, // 10 per 15 minutes per IP
+  // CC-57: admin unlock and resend setup link (CC-30 section 7 table).
+  adminAccountAction: { windowMs: 60 * 60 * 1000, limit: 10 }, // 10 per hour per IP
+  adminAccountTarget: { windowMs: 60 * 60 * 1000, limit: 3 }, // 3 per hour per target user
 };
 
 // Builds a limiter. Too many requests -> 429 with our usual JSON error shape.
 // The automated tests send many requests from one address, so the limiters are
 // switched off in tests unless a test turns them on (skipInTests: false).
-function createLimiter({ windowMs, limit, skipInTests = true }) {
+function createLimiter({ windowMs, limit, skipInTests = true, keyGenerator }) {
   return rateLimit({
+    ...(keyGenerator ? { keyGenerator } : {}),
     windowMs,
     limit,
     standardHeaders: 'draft-7', // tells the browser when it may try again
@@ -48,8 +52,15 @@ const forgotPasswordLimiter = createLimiter(LIMITS.forgotPassword);
 const resetPasswordLimiter = createLimiter(LIMITS.resetPassword);
 const changePasswordLimiter = createLimiter(LIMITS.changePassword);
 const setupAccountLimiter = createLimiter(LIMITS.setupAccount);
+const adminAccountLimiter = createLimiter(LIMITS.adminAccountAction);
+const adminTargetLimiter = createLimiter({
+  ...LIMITS.adminAccountTarget,
+  keyGenerator: (req) => `target:${req.params.id}`,
+});
 
 module.exports = {
+  adminAccountLimiter,
+  adminTargetLimiter,
   setupAccountLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,

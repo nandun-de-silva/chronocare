@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
+import AuditLogPage from './pages/admin/AuditLogPage.jsx';
 import DoctorListPage from './pages/DoctorListPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
@@ -59,6 +60,16 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AdminPage />
+            </RequireRole>
+          }
+        />
+
+        {/* Administrator audit log (CC-57) */}
+        <Route
+          path="admin/audit-log"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <AuditLogPage />
             </RequireRole>
           }
         />

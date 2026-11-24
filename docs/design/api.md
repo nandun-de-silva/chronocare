@@ -958,7 +958,7 @@ The cancellation-rate formula must be defined once and applied consistently.
 |---|---|---|---|
 | GET | `/api/admin/audit-log` | Admin | View audit events |
 
-The audit endpoint is read-only.
+The audit endpoint is read-only. Query parameters: `search` (user name or email, or an exact record ID), `action`, `from` and `to` (`YYYY-MM-DD`, Sri Lanka days) and `page`. Each page has 20 entries, newest first.
 
 Audit events may include:
 
