@@ -199,6 +199,45 @@ describe('ProfilePage', () => {
     );
   });
 
+  // Review of PR #69: the saved clinic (9) was deactivated, so it is not in the list any more.
+  it('clears a preference that is no longer available, says why, and still saves', async () => {
+    apiFetch.mockImplementation(async (path, options = {}) => {
+      if (path === '/users/me' && options.method === 'PATCH') {
+        return reply(200, { profile: { ...PROFILE, ...options.body } });
+      }
+      if (path === '/users/me') return reply(200, { ...PROFILE, preferredClinicId: 9 });
+      return reply(200, LISTS[path]);
+    });
+    renderPage();
+
+    const clinic = await screen.findByLabelText('Preferred clinic');
+    expect(clinic.value).toBe('');
+    expect(screen.getByText(/Your previous clinic is no longer available/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Mobile number/), {
+      target: { name: 'mobileNumber', value: '0777654321' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText(/Your profile changes were saved/)).toBeTruthy();
+    expect(patchCalls()[0][1].body).toMatchObject({
+      mobileNumber: '0777654321',
+      preferredClinicId: null,
+    });
+  });
+
+  it('keeps the saved preference when the clinic list could not be loaded', async () => {
+    apiFetch.mockImplementation(async (path) => {
+      if (path === '/users/me') return reply(200, { ...PROFILE, preferredClinicId: 9 });
+      if (path === '/clinics') return reply(500, {});
+      return reply(200, LISTS[path]);
+    });
+    renderPage();
+
+    await screen.findByLabelText('Preferred clinic');
+    expect(screen.queryByText(/Your previous clinic is no longer available/)).toBeNull();
+  });
+
   it('says so when the profile cannot be loaded', async () => {
     apiFetch.mockRejectedValue(new TypeError('Failed to fetch'));
     renderPage();

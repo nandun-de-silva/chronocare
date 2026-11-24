@@ -215,6 +215,52 @@ describe('PATCH /api/users/me', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
+  // Review of PR #69: a preference that was valid when saved, and is later deactivated by an
+  // administrator, must not block the patient's other changes.
+  it('still saves other changes when the saved preferred clinic is now inactive', async () => {
+    prisma.clinic.findFirst.mockResolvedValue(null); // clinic 1 has been deactivated
+
+    // The page sends every field, so the saved clinic ID (1) comes back unchanged.
+    const res = await api('patch', { mobileNumber: '0777654321', preferredClinicId: 1 });
+
+    expect(res.status).toBe(200);
+    expect(prisma.clinic.findFirst).not.toHaveBeenCalled();
+    expect(prisma.tx.patient.update.mock.calls[0][0].data).toEqual({
+      mobileNumber: '0777654321',
+      preferredClinicId: 1,
+    });
+  });
+
+  it('still saves other changes when the saved consultation type is now inactive', async () => {
+    prisma.tx.user.findUnique.mockResolvedValue(PROFILE_ROW);
+    prisma.user.findUnique.mockResolvedValue({
+      ...PROFILE_ROW,
+      patient: { ...PROFILE_ROW.patient, preferredConsultationTypeId: 2 },
+    });
+    prisma.consultationType.findFirst.mockResolvedValue(null); // type 2 has been deactivated
+
+    const res = await api('patch', { fullName: 'Kasun Perera', preferredConsultationTypeId: 2 });
+
+    expect(res.status).toBe(200);
+    expect(prisma.consultationType.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('still refuses changing TO an inactive clinic', async () => {
+    prisma.clinic.findFirst.mockResolvedValue(null);
+
+    const res = await api('patch', { mobileNumber: '0777654321', preferredClinicId: 3 });
+
+    expect(res.status).toBe(400);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('gives a clear message when the name is not text', async () => {
+    const res = await api('patch', { fullName: 5 });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields.fullName).toEqual(['Enter your full name']);
+  });
+
   it('refuses an empty change', async () => {
     const res = await api('patch', {});
     expect(res.status).toBe(400);

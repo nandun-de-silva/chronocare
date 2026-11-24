@@ -42,6 +42,32 @@ const toBody = (f) => ({
   emailCopyEnabled: f.emailCopyEnabled,
 });
 
+// A saved preference may point at a clinic or consultation type that an administrator has
+// since deactivated, so it is no longer in the drop-down. The form then shows "No
+// preference" and the page says why (review of PR #69). A list that failed to load is
+// null, and then nothing is cleared, because we cannot tell what is still available.
+function dropUnavailable(f, clinicList, typeList) {
+  const missing = (id, list) =>
+    Boolean(id) && list !== null && !list.some((x) => String(x.id) === id);
+  const clinicGone = missing(f.preferredClinicId, clinicList);
+  const typeGone = missing(f.preferredConsultationTypeId, typeList);
+  return {
+    form: {
+      ...f,
+      preferredClinicId: clinicGone ? '' : f.preferredClinicId,
+      preferredConsultationTypeId: typeGone ? '' : f.preferredConsultationTypeId,
+    },
+    gone: { preferredClinicId: clinicGone, preferredConsultationTypeId: typeGone },
+  };
+}
+
+const NO_LONGER_AVAILABLE = {
+  preferredClinicId:
+    'Your previous clinic is no longer available. Choose another one or leave it as No preference.',
+  preferredConsultationTypeId:
+    'Your previous consultation type is no longer available. Choose another one or leave it as No preference.',
+};
+
 const inputClass = (hasError) =>
   `mt-1 w-full rounded border px-3 py-2 ${hasError ? 'border-red-600' : 'border-slate-300'}`;
 const readOnlyClass = 'mt-1 w-full rounded border border-slate-200 bg-slate-100 px-3 py-2';
@@ -66,6 +92,16 @@ export default function ProfilePage() {
   const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
+  // null = that list could not be loaded (see dropUnavailable)
+  const [lists, setLists] = useState({ clinics: null, types: null });
+  const [gone, setGone] = useState({});
+
+  // Fills the form from a saved profile, leaving out preferences that are no longer offered.
+  function fillForm(saved) {
+    const result = dropUnavailable(toForm(saved), lists.clinics, lists.types);
+    setForm(result.form);
+    setGone(result.gone);
+  }
 
   useEffect(() => {
     let current = true;
@@ -79,11 +115,14 @@ export default function ProfilePage() {
         if (!profileRes.ok) throw new Error('profile');
         const loaded = await profileRes.json();
         // The lists only fill the drop-downs, so the page still works without them.
-        const clinicList = clinicsRes.ok ? (await clinicsRes.json()).data : [];
-        const typeList = typesRes.ok ? (await typesRes.json()).data : [];
+        const clinicList = clinicsRes.ok ? ((await clinicsRes.json()).data ?? []) : null;
+        const typeList = typesRes.ok ? ((await typesRes.json()).data ?? []) : null;
         if (!current) return;
         setProfile(loaded);
-        setForm(toForm(loaded));
+        setLists({ clinics: clinicList, types: typeList });
+        const filled = dropUnavailable(toForm(loaded), clinicList, typeList);
+        setForm(filled.form);
+        setGone(filled.gone);
         setClinics(clinicList || []);
         setTypes(typeList || []);
         setStatus('ready');
@@ -106,7 +145,7 @@ export default function ProfilePage() {
 
   // UC-10 5a: Cancel puts back the saved profile.
   function cancel() {
-    setForm(toForm(profile));
+    fillForm(profile);
     setErrors({});
     setMessage('');
     setSaved(false);
@@ -123,7 +162,7 @@ export default function ProfilePage() {
       const body = await res.json();
       if (res.ok) {
         setProfile(body.profile);
-        setForm(toForm(body.profile));
+        fillForm(body.profile);
         setSaved(true);
         refresh?.(); // the header shows the patient's name, so it may have changed
       } else if (body.error?.fields) {
@@ -279,7 +318,7 @@ export default function ProfilePage() {
               value={form.preferredClinicId}
               onChange={update}
               aria-invalid={Boolean(errors.preferredClinicId)}
-              aria-describedby="preferredClinicId-error"
+              aria-describedby="preferredClinicId-note preferredClinicId-error"
               className={inputClass(errors.preferredClinicId)}
             >
               <option value="">No preference</option>
@@ -289,6 +328,11 @@ export default function ProfilePage() {
                 </option>
               ))}
             </select>
+            {gone.preferredClinicId && (
+              <p id="preferredClinicId-note" className="mt-1 text-sm text-slate-700">
+                ℹ {NO_LONGER_AVAILABLE.preferredClinicId}
+              </p>
+            )}
             <FieldError id="preferredClinicId-error" messages={errors.preferredClinicId} />
           </div>
 
@@ -302,7 +346,7 @@ export default function ProfilePage() {
               value={form.preferredConsultationTypeId}
               onChange={update}
               aria-invalid={Boolean(errors.preferredConsultationTypeId)}
-              aria-describedby="preferredConsultationTypeId-error"
+              aria-describedby="preferredConsultationTypeId-note preferredConsultationTypeId-error"
               className={inputClass(errors.preferredConsultationTypeId)}
             >
               <option value="">No preference</option>
@@ -312,6 +356,11 @@ export default function ProfilePage() {
                 </option>
               ))}
             </select>
+            {gone.preferredConsultationTypeId && (
+              <p id="preferredConsultationTypeId-note" className="mt-1 text-sm text-slate-700">
+                ℹ {NO_LONGER_AVAILABLE.preferredConsultationTypeId}
+              </p>
+            )}
             <FieldError
               id="preferredConsultationTypeId-error"
               messages={errors.preferredConsultationTypeId}

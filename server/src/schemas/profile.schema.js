@@ -12,7 +12,12 @@ const optionalId = z.number().int().positive().nullable().optional();
 
 const updateProfileSchema = z
   .object({
-    fullName: z.string().trim().min(2, 'Enter your full name').max(150).optional(),
+    fullName: z
+      .string({ message: 'Enter your full name' })
+      .trim()
+      .min(2, 'Enter your full name')
+      .max(150)
+      .optional(),
     mobileNumber: z
       .preprocess(
         digitsOnly,

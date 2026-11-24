@@ -67,16 +67,21 @@ async function getProfile(actor) {
   return toView(await loadProfile(prisma, actor));
 }
 
-// A preference must point at something a patient could actually choose.
-async function checkPreferences(changes) {
-  if (changes.preferredClinicId) {
+// A NEW preference must point at something a patient could actually choose. A value that
+// is already saved is not checked again: if an administrator has since deactivated that
+// clinic or consultation type, the patient must still be able to save other changes.
+async function checkPreferences(changes, saved) {
+  if (changes.preferredClinicId && changes.preferredClinicId !== saved.preferredClinicId) {
     const clinic = await prisma.clinic.findFirst({
       where: { id: changes.preferredClinicId, isActive: true },
       select: { id: true },
     });
     if (!clinic) throw fieldError('preferredClinicId', 'Choose a clinic from the list.');
   }
-  if (changes.preferredConsultationTypeId) {
+  if (
+    changes.preferredConsultationTypeId &&
+    changes.preferredConsultationTypeId !== saved.preferredConsultationTypeId
+  ) {
     const type = await prisma.consultationType.findFirst({
       where: { id: changes.preferredConsultationTypeId, isActive: true },
       select: { id: true },
@@ -90,7 +95,8 @@ async function checkPreferences(changes) {
 // PATCH /api/users/me (FR-PPROF-03 to 06). All or nothing: every check runs before
 // anything is saved, and the change and its audit row are one transaction.
 async function updateProfile(actor, changes, { ip } = {}) {
-  await checkPreferences(changes);
+  const current = await loadProfile(prisma, actor);
+  await checkPreferences(changes, current.patient);
   const userData = pick(changes, USER_FIELDS);
   const patientData = pick(changes, PATIENT_FIELDS);
 
