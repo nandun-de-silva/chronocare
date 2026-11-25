@@ -99,8 +99,9 @@ describe('Error handler middleware', () => {
     expect(console.error).toHaveBeenCalledWith(error);
   });
 
-  it('uses the default BAD_REQUEST code when a client error has no code', () => {
-    const error = new Error('Invalid input.');
+  it('uses BAD_REQUEST and a generic message when a client error is not one of ours', () => {
+    // CC-58 F-01: a library's message may be technical, so it is not shown.
+    const error = new Error('Some library detail at /srv/app/node_modules/x.js');
     error.status = 400;
 
     errorHandler(error, req, res, next);
@@ -109,8 +110,53 @@ describe('Error handler middleware', () => {
     expect(res.json).toHaveBeenCalledWith({
       error: {
         code: 'BAD_REQUEST',
-        message: 'Invalid input.',
+        message: 'The request could not be processed.',
       },
+    });
+  });
+
+  it('does not repeat the request body when the JSON is broken (CC-58 F-01)', () => {
+    const error = Object.assign(
+      new SyntaxError(`Unexpected token 'x', "{"email": x" is not valid JSON`),
+      {
+        status: 400,
+        type: 'entity.parse.failed',
+        body: '{"email": x',
+      },
+    );
+
+    errorHandler(error, req, res, next);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error: { code: 'INVALID_JSON', message: 'The request body is not valid JSON.' },
+    });
+  });
+
+  it('answers a body over the 100 kB limit with 413 PAYLOAD_TOO_LARGE', () => {
+    const error = Object.assign(new Error('request entity too large'), {
+      status: 413,
+      type: 'entity.too.large',
+    });
+
+    errorHandler(error, req, res, next);
+
+    expect(res.status).toHaveBeenCalledWith(413);
+    expect(res.json).toHaveBeenCalledWith({
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'The request is too large.' },
+    });
+  });
+
+  it('never shows a database error code such as Prisma P2002', () => {
+    const error = Object.assign(new Error('Unique constraint failed on User_email_key'), {
+      code: 'P2002',
+    });
+
+    errorHandler(error, req, res, next);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({
+      error: { code: 'INTERNAL_ERROR', message: 'Something went wrong. Please try again later.' },
     });
   });
 });

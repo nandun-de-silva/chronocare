@@ -154,9 +154,21 @@ async function listUsers({ search, role, status, page }) {
   return { users: users.map(toView), total, page, pageSize: PAGE_SIZE };
 }
 
-// GET /api/admin/users/:id (FR-USR-03)
-async function getUser(id) {
+// The account as the admin pages show it, after a change (the change has its own audit row).
+async function viewUser(id) {
   return toView(await loadUser(prisma, id));
+}
+
+// GET /api/admin/users/:id (FR-USR-03)
+// Opening a patient's account is a read of a patient record, so it is audited before
+// the details are returned (SEC-LOG-02, CC-30 5.3; CC-58 F-02). If the audit row
+// cannot be written, nothing is shown.
+async function getUser(id, { actor, ip }) {
+  const user = await loadUser(prisma, id);
+  if (user.role.code === 'PATIENT') {
+    await auditRow(prisma, 'PATIENT_RECORD_VIEWED', { actor, targetId: id, ip });
+  }
+  return toView(user);
 }
 
 // POST /api/admin/users (FR-USR-01, SEC-ID-05): no password; a setup link is sent.
@@ -188,7 +200,7 @@ async function createStaff({ fullName, email, role, clinicIds }, { actor, ip }) 
   }
 
   sendSetupLinkLater({ userId: created.id, email, fullName, role, token: created.token });
-  return getUser(created.id);
+  return viewUser(created.id);
 }
 
 // PATCH /api/admin/users/:id (FR-USR-03): name and email.
@@ -213,7 +225,7 @@ async function updateDetails(id, changes, { actor, ip }) {
     if (err.code === 'P2002') throw emailTaken();
     throw err;
   }
-  return getUser(id);
+  return viewUser(id);
 }
 
 // PATCH /api/admin/users/:id/role (FR-USR-04, FR-USR-07, SEC-AC-04)
@@ -243,7 +255,7 @@ async function changeRole(id, { role }, { actor, ip }) {
     await revokeSessions(tx, id);
     await auditRow(tx, 'ROLE_CHANGED', { actor, targetId: id, ip });
   });
-  return getUser(id);
+  return viewUser(id);
 }
 
 // POST /api/admin/users/:id/deactivate (FR-USR-05, FR-USR-07)
@@ -265,7 +277,7 @@ async function deactivate(id, { actor, ip }) {
     });
     await auditRow(tx, 'ACCOUNT_DEACTIVATED', { actor, targetId: id, ip });
   });
-  return getUser(id);
+  return viewUser(id);
 }
 
 // POST /api/admin/users/:id/reactivate (FR-USR-05)
@@ -278,7 +290,7 @@ async function reactivate(id, { actor, ip }) {
     await tx.user.update({ where: { id }, data: { isActive: true } });
     await auditRow(tx, 'ACCOUNT_REACTIVATED', { actor, targetId: id, ip });
   });
-  return getUser(id);
+  return viewUser(id);
 }
 
 // PUT /api/admin/users/:id/clinics (FR-USR-06). Receptionists only: a doctor's clinics
@@ -313,7 +325,7 @@ async function setClinics(id, { clinicIds }, { actor, ip }) {
     await revokeSessions(tx, id);
     await auditRow(tx, 'CLINIC_ASSIGNMENT_CHANGED', { actor, targetId: id, ip });
   });
-  return getUser(id);
+  return viewUser(id);
 }
 
 // POST /api/admin/users/:id/unlock: ends a lock-out early (CC-30 4.4).
@@ -326,7 +338,7 @@ async function unlock(id, { actor, ip }) {
     });
     await auditRow(tx, 'ACCOUNT_UNLOCKED', { actor, targetId: id, ip });
   });
-  return getUser(id);
+  return viewUser(id);
 }
 
 // POST /api/admin/users/:id/resend-setup (UC-06 3b): the old link stops working.

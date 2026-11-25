@@ -1,0 +1,117 @@
+# ChronoCare security test report (CC-58)
+
+| | |
+| --- | --- |
+| Ticket | CC-58 Security testing: injection, XSS, broken access control and brute force |
+| Owner / reviewer | Nandun / Chavinda |
+| Plan | `docs/testing/CC-36-test-plan.md` A.7 (TC-SEC-*), CC-30 sections 7, 8 and 11 |
+| System tested | Our own build only: `develop` plus this branch, on the test laptop and on the GitHub Actions MySQL 8 database. Fictional test accounts only (`@cc58.test`). |
+| Status | **Round 1, 25 Nov 2026.** CC-48, CC-52, CC-53, CC-54 and the CC-49 doctor page are not merged yet, so their routes are re-tested in round 2 (section 6). |
+
+## 1. How we tested
+
+| Method | Tool | Where |
+| --- | --- | --- |
+| Automated attacks on the real API and real MySQL | Jest + Supertest | `server/tests/integration/security.int.test.js` (new, 26 tests), run by CI on every pull request |
+| Unit tests of each control | Jest, Vitest | `server/tests/*.test.js`, `client/src/**/*.test.jsx` |
+| Manual checks | `curl`, browser | HTTPS, headers and error answers on a running server (CC-96) |
+| Code review | `grep` over `server/src` | Raw SQL, secrets, `dangerouslySetInnerHTML` |
+
+No outside scanner (for example OWASP ZAP) was used, because nothing new is downloaded without the team agreeing first. This is listed as a limitation in section 7.
+
+## 2. Results by attack (OWASP Top 10 2021)
+
+| # | OWASP | What we tried | Expected | Result |
+| --- | --- | --- | --- | --- |
+| 1 | A01 Broken access control | 12 protected routes × no login and each of the 4 roles (patient, doctor, receptionist, admin) | 401 without login; 403 for every role except the allowed one | *Waiting for CI run* |
+| 2 | A01 IDOR | Patient A reads, lists and confirms patient B's appointment by changing the ID | 404, nothing changes, B still sees it | *Waiting for CI run* |
+| 3 | A01 Mass assignment | Profile update with `email`, `role`, `roleId`, `nicNumber` | 400, nothing changes | *Waiting for CI run* |
+| 4 | A01 CSRF | Logged-in request with no `X-ChronoCare-Request` header; with `Origin: https://evil.example`; with `Origin: null`; CORS preflight from another site | 403, no change, session still valid; no CORS permission | *Waiting for CI run*; unit tests `check-origin.test.js` **pass** |
+| 5 | A03 SQL injection | 6 payloads (`' OR '1'='1`, `UNION SELECT`, `DROP TABLE`, `%`, `_`) in the login password, login email, doctor search name, and query and URL IDs | 401 / 400 / empty results, never 500; database unchanged | *Waiting for CI run* |
+| 6 | A03 SQL injection (code) | Every raw SQL in `server/src` checked | Only Prisma tagged templates, no `$queryRawUnsafe` | **Pass** (25 Nov). 16 uses, all `` $queryRaw`...` `` or `` $executeRaw`...` ``. `Prisma.raw` is used only with fixed column names in `admin-reports.service.js`. |
+| 7 | A03 Stored XSS | `<script>` and `<img onerror>` saved as a profile address, read back; same text rendered in a doctor card | Stored as plain text, sent as JSON with `nosniff` and a CSP without inline scripts; React shows it as text | API: *waiting for CI run*. Browser side: `client/src/components/xss.test.jsx` **pass** (no `script` or `img` element created) |
+| 8 | A07 Brute force | 5 wrong passwords, then the right one | Locked for 15 minutes, right password also refused, same message as an unknown email, no session cookie | *Waiting for CI run*; unit tests `login.test.js` **pass** |
+| 9 | A07 Login messages | Unknown email vs wrong password vs locked | Identical answer | *Waiting for CI run* |
+| 10 | A07 Sessions | Cookie flags; new token per login; reuse of a saved cookie after logout; 31 minutes idle; past 8 hours; forged cookie (`alg: none`, wrong key, garbage); deactivation and role change during a session | HttpOnly, SameSite=Lax, Path=/api; all refused at once | *Waiting for CI run*; unit tests `auth-middleware.test.js` **pass** |
+| 11 | A07 MFA replay | Same TOTP code twice, 5 wrong codes, recovery code twice | Refused, locked, single use | **Pass**: `mfa.int.test.js` (CI, CC-91) |
+| 12 | A02 / A05 Transport and headers | HTTP, TLS 1.1, TLS 1.2; CSP, HSTS, `X-Powered-By` | Redirect, refuse, accept; headers present | **Pass**: manual `curl` check 25 Nov (CC-96) and `deployment.test.js` |
+| 13 | A04 / A05 Error details | Broken JSON body, body over 100 kB, database error | Fixed messages, no request text, stack or database codes | **Fail → fixed (F-01)**. Unit tests **pass**; API on MySQL *waiting for CI run* |
+| 14 | A09 Logging | Audit rows after failed logins; an admin opening a patient's account | Rows written, no password in any column; the view is audited | Failed logins: *waiting for CI run*. View: **Fail → fixed (F-02)**, unit tests pass |
+| 15 | A06 Vulnerable components | `npm audit` | 0 known vulnerabilities | **Pass**: 0 after CC-90 (24 Nov) |
+| 16 | A08 Integrity | Backup files changed by one byte, or the wrong key | Restore refused | **Pass**: `backup.test.js`, `backup-restore.int.test.js` (CI, CC-96) |
+| 17 | A10 SSRF | Any route that fetches a URL given by a user | None exists | **Not applicable**: the API never fetches user-supplied URLs (code review) |
+
+Local run on 25 Nov 2026 before the CI run: **647 of 647** API unit tests and **120 of 120** web tests passed.
+
+## 3. Findings
+
+| ID | Severity | Finding | Requirement | Status |
+| --- | --- | --- | --- | --- |
+| F-01 | Low | Sending broken JSON returned the parser's own message, which repeats part of the request (`Unexpected token 'x', "{"email": x" is not valid JSON`). A body over 100 kB answered with the code `BAD_REQUEST`. A Prisma error code (for example `P2002`) would have been shown on a 500 answer. No stack trace, file path or data leaked. | SEC-DATA-05 | **Fixed** in `errorHandler.js` and retested (unit). Broken JSON now gets `INVALID_JSON` with a fixed message, a large body gets `413 PAYLOAD_TOO_LARGE`, and database codes become `INTERNAL_ERROR`. Jira Bug **CC-103** |
+| F-02 | Medium | An administrator opening a patient's account (`GET /api/admin/users/:id`: name, email, status, last login) wrote no audit row, although CC-30 section 8 lists `PATIENT_RECORD_VIEWED` and SEC-LOG-02 is a Must. Changes were already audited. | SEC-LOG-02 | **Fixed** in `admin-users.service.js`: opening a patient's account writes `PATIENT_RECORD_VIEWED` (actor, patient's user ID, IP) **before** the details are returned, and nothing is shown if the audit row cannot be written. Staff accounts are not audited (not a patient record). Retested (unit). Jira Bug **CC-104** |
+
+No Critical or High findings in round 1. The admin user **list** can be filtered to patients and shows name, email and status, but it is not audited per search. This is accepted for now (section 5). The receptionist patient search (`PATIENT_SEARCH`, CC-30 5.3) is checked in round 2.
+
+## 4. SEC requirements (CC-36 A.7)
+
+| Requirement | Test case | Evidence | Result |
+| --- | --- | --- | --- |
+| SEC-ID-01 verification email, unverified cannot book | TC-SEC-ID-01 | `email-verification.test.js`; `booking.service.test.js` ("rejects a patient whose account has not verified their email") | Pass |
+| SEC-ID-02 verification link single use, 24 h | TC-SEC-ID-02 | `email-verification.test.js` (used or expired link refused). The 24 hours is a constant in `lib/account-token.js`, checked by code review; no test changes the clock to 24 h | Pass |
+| SEC-ID-03 reset link single use, 30 min | TC-SEC-ID-03 | `password-reset.test.js` ("makes a 30-minute PASSWORD_RESET token") | Pass |
+| SEC-ID-04 end other sessions after reset or change | TC-SEC-ID-04 | `change-password.int.test.js`, `password-reset.test.js` | Pass |
+| SEC-ID-05 setup link, admins never see passwords | TC-SEC-ID-05 | `admin-users.test.js` | Pass |
+| SEC-PW-01 15 to 64 characters | TC-SEC-PW-01 | `password-rules.test.js`, `register.schema.test.js` | Pass |
+| SEC-PW-02 common or breached passwords refused | TC-SEC-PW-02 | `password-rules.test.js` | Pass |
+| SEC-PW-03 bcrypt hash only | TC-SEC-PW-03 | `password.test.js` | Pass |
+| SEC-PW-04 generic messages | TC-SEC-PW-04 | `security.int.test.js` #9, `login.test.js` | Unit pass; CI pending |
+| SEC-PW-05 lock 15 min after 5 failures | TC-SEC-PW-05 | `security.int.test.js` #8, `login.test.js` | Unit pass; CI pending |
+| SEC-PW-06 limits per IP | TC-SEC-PW-06 | `rate-limit.test.js` | Pass |
+| SEC-SES-01 30 min idle, 8 h total | TC-SEC-SES-01 | `security.int.test.js` #10 | CI pending |
+| SEC-SES-02 cookie HttpOnly, Secure, SameSite | TC-SEC-SES-02 | `security.int.test.js` #10. `Secure` is set in production only (checked in code, `session.js`) | CI pending |
+| SEC-SES-03 logout etc. end the session on the server | TC-SEC-SES-03 | `security.int.test.js` #10 | CI pending |
+| SEC-SES-04 new session ID per login | TC-SEC-SES-04 | `security.int.test.js` #10, `mfa.int.test.js` | CI pending |
+| SEC-AC-01 deny by default | TC-SEC-AC-01 | `route-safety.test.js`, `security.int.test.js` #1 | Unit pass; CI pending |
+| SEC-AC-02 ownership on every request | TC-SEC-AC-02 | `security.int.test.js` #2, `patient-dashboard.test.js` | Unit pass; CI pending |
+| SEC-AC-03 least privilege | TC-SEC-AC-03 | `security.int.test.js` #1, #3 | CI pending |
+| SEC-AC-04 role change or deactivation at once | TC-SEC-AC-04 | `security.int.test.js` #10, `auth-middleware.test.js` | Unit pass; CI pending |
+| SEC-AC-05 admin second factor | TC-SEC-AC-05 | `mfa.int.test.js`, `totp.test.js` | Pass |
+| SEC-DATA-01 HTTPS, TLS 1.2+ | TC-SEC-DATA-01 | CC-96 manual check, `deployment.test.js` | Pass |
+| SEC-DATA-02 secrets outside Git | TC-SEC-DATA-02 | `git ls-files` shows no `.env`, key or certificate; CI needs no secrets | Pass |
+| SEC-DATA-03 consultation notes restricted | TC-SEC-DATA-03 | Notes routes are not built yet (CC-49 FR-DOC-05) | **Round 2** |
+| SEC-DATA-04 backup and tested restore | TC-SEC-DATA-04 | `backup-restore.int.test.js` (CI). The real restore on the demo laptop is recorded in `docs/deployment.md` 6.2 | CI pass; laptop run pending |
+| SEC-DATA-05 no technical details in errors | TC-SEC-DATA-05 | F-01, `errorHandler.test.js`, `security.int.test.js` #13 | Fixed; unit pass |
+| SEC-IN-01 server-side validation | TC-SEC-IN-01 | Zod schemas with `.strict()`; `register.schema.test.js`, `zod-messages.test.js` | Pass |
+| SEC-IN-02 parameterised queries | TC-SEC-IN-02 | #5, #6 | Code review pass; CI pending |
+| SEC-IN-03 encode user text | TC-SEC-IN-03 | #7, `xss.test.jsx`, ESLint `react/no-danger` | Web pass; CI pending |
+| SEC-IN-04 headers and strict CORS | TC-SEC-IN-04 | `health.test.js`, #4, #12 | Pass |
+| SEC-IN-05 CSRF | TC-SEC-IN-05 | `check-origin.test.js`, #4 | Unit pass; CI pending |
+| SEC-LOG-01 security events logged | TC-SEC-LOG-01 | `audit-log.test.js`, `audit-log.int.test.js` | Pass |
+| SEC-LOG-02 staff views and changes logged | TC-SEC-LOG-02 | Changes: every admin change writes its own action (`ROLE_CHANGED`, `ACCOUNT_UPDATED`, `DOCTOR_UPDATED` ...). Views: **F-02**, fixed, `admin-users.test.js`. Doctor and receptionist views come with CC-49 and CC-54 (round 2) | Fixed; unit pass |
+| SEC-LOG-03 no passwords or tokens in audit rows | TC-SEC-LOG-03 | #14 | CI pending |
+| SEC-LOG-04 audit log read-only, admin view only | TC-SEC-LOG-04 | No update or delete routes (`admin.routes.js`); `audit-log.int.test.js` | Pass |
+
+## 5. Accepted risks
+
+| Risk | Why accepted |
+| --- | --- |
+| Rate limits are kept in memory | One API process (CC-30 section 7, decision 10). Must move to a shared store before running more than one process. |
+| Self-signed certificate on the demo laptop | Demo only (CC-96 section 10). |
+| The admin user list (filtered to patients) is not audited per search | Administrators are trusted with all clinics (AS-07). Each patient they **open** is audited (F-02), and the list shows no medical or contact details beyond the email. |
+| No outside scanner run | See section 7. |
+
+## 6. Round 2 (after Sprint 4 merges, by Thu 3 Dec)
+
+Run the whole suite again, and add the new routes to the matrix in `security.int.test.js`:
+
+- CC-48 reschedule and cancel: another patient's appointment, past appointments, the 24-hour rule.
+- CC-49 doctor page: open appointment (FR-DOC-03), mark Completed (FR-DOC-04), consultation notes (FR-DOC-05, SEC-DATA-03): another doctor's patient, a receptionist and a patient must be refused.
+- CC-52 support requests: stored XSS in the request text, another patient's request.
+- CC-53 notifications: no medical details in emails (PRV-06).
+- CC-54 receptionist: only their own clinics' appointments, and never consultation notes.
+
+## 7. Limitations
+
+- No dynamic scanner (OWASP ZAP, Burp) was run. The tests cover the OWASP categories by hand-written attacks only.
+- The attacks were run on the test laptop and the CI database, not on a hosted copy (CC-96 section 1).
+- The tests are written by the team that built the system, so a missed rule may be missed in both the code and the test.
