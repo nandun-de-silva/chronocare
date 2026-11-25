@@ -148,7 +148,7 @@ describe('DoctorDashboardService', () => {
       expect(database.appointment.findMany).not.toHaveBeenCalled();
     });
 
-    it('returns today appointments with patient, clinic and consultation details', async () => {
+    it('returns the permitted patient, clinic and consultation details', async () => {
       const appointment = createAppointment();
 
       database.appointment.findMany.mockResolvedValueOnce([appointment]).mockResolvedValueOnce([]);
@@ -160,7 +160,6 @@ describe('DoctorDashboardService', () => {
           id: 1,
           reference: 'APT-1',
           status: 'Confirmed',
-          reason: 'General consultation',
           serviceName: 'General Veterinary Consultation',
           consultationType: {
             id: 1,
@@ -169,7 +168,6 @@ describe('DoctorDashboardService', () => {
           patient: {
             id: 10,
             name: 'Amara Perera',
-            mobileNumber: '0771234567',
           },
           timeSlot: {
             startsAt: new Date('2026-11-25T03:30:00.000Z'),
@@ -183,6 +181,9 @@ describe('DoctorDashboardService', () => {
           },
         },
       ]);
+
+      expect(result.todayAppointments[0].patient).not.toHaveProperty('mobileNumber');
+      expect(result.todayAppointments[0]).not.toHaveProperty('reason');
     });
 
     it('orders appointments by their scheduled start time', async () => {
@@ -204,7 +205,7 @@ describe('DoctorDashboardService', () => {
 
       const todayQuery = database.appointment.findMany.mock.calls[0][0];
 
-      expect(todayQuery.where.AND[0].lastTimeSlot.is.startsAt).toEqual({
+      expect(todayQuery.where.lastTimeSlot.is.startsAt).toEqual({
         gte: parseColomboDateTime('2026-11-25', '00:00'),
         lt: parseColomboDateTime('2026-11-26', '00:00'),
       });
@@ -212,22 +213,99 @@ describe('DoctorDashboardService', () => {
       expect(todayQuery.where.lastTimeSlot.is.session.is.doctorId).toBe(doctorId);
     });
 
-    it('includes all appointment statuses in the daily list', async () => {
+    it('includes all confirmed appointment statuses in the daily list', async () => {
       await service.getDashboard({ doctorId }, now);
 
       const todayQuery = database.appointment.findMany.mock.calls[0][0];
 
       expect(todayQuery.where.status).toBeUndefined();
+      expect(todayQuery.where.confirmedAt).toEqual({
+        not: null,
+      });
     });
 
-    it('filters upcoming appointments to active booking statuses', async () => {
+    it('filters upcoming appointments to confirmed active booking statuses', async () => {
       await service.getDashboard({ doctorId }, now);
 
       const upcomingQuery = database.appointment.findMany.mock.calls[1][0];
 
       expect(upcomingQuery.where.status).toEqual({
-        in: ['Pending', 'Confirmed', 'Rescheduled'],
+        in: ['Confirmed', 'Rescheduled'],
       });
+
+      expect(upcomingQuery.where.confirmedAt).toEqual({
+        not: null,
+      });
+    });
+
+    it('requires confirmed bookings in all four appointment queries', async () => {
+      await service.getDashboard({ doctorId }, now);
+
+      expect(database.appointment.findMany).toHaveBeenCalledTimes(2);
+      expect(database.appointment.count).toHaveBeenCalledTimes(2);
+
+      for (const [query] of database.appointment.findMany.mock.calls) {
+        expect(query.where.confirmedAt).toEqual({
+          not: null,
+        });
+      }
+
+      for (const [query] of database.appointment.count.mock.calls) {
+        expect(query.where.confirmedAt).toEqual({
+          not: null,
+        });
+      }
+    });
+
+    it.each([
+      {
+        description: 'a Pending booking hold',
+        status: 'Pending',
+      },
+      {
+        description: 'an expired hold stored as Cancelled',
+        status: 'Cancelled',
+      },
+    ])('does not display or count $description', async ({ status }) => {
+      const unconfirmedHold = {
+        ...createAppointment({ status }),
+        confirmedAt: null,
+      };
+
+      // The mocked database returns no matching records because the service
+      // must filter for confirmedAt != null in every relevant query.
+      database.appointment.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+
+      database.appointment.count.mockResolvedValueOnce(0).mockResolvedValueOnce(0);
+
+      const result = await service.getDashboard({ doctorId }, now);
+
+      expect(result.todayAppointments).toEqual([]);
+      expect(result.upcomingAppointments).toEqual([]);
+      expect(result.counts).toEqual({
+        today: 0,
+        thisWeek: 0,
+      });
+
+      expect(unconfirmedHold.confirmedAt).toBeNull();
+
+      for (const [query] of database.appointment.findMany.mock.calls) {
+        expect(query.where.confirmedAt).toEqual({
+          not: null,
+        });
+      }
+
+      for (const [query] of database.appointment.count.mock.calls) {
+        expect(query.where.confirmedAt).toEqual({
+          not: null,
+        });
+      }
+
+      if (status === 'Pending') {
+        const upcomingQuery = database.appointment.findMany.mock.calls[1][0];
+
+        expect(upcomingQuery.where.status.in).not.toContain('Pending');
+      }
     });
 
     it('uses the default upcoming date range after today', async () => {
@@ -381,7 +459,7 @@ describe('DoctorDashboardService', () => {
       });
     });
 
-    it('does not return consultation notes or confidential clinical fields', async () => {
+    it('does not select mobile numbers, visit reasons or confidential clinical fields', async () => {
       const appointment = {
         ...createAppointment(),
         consultationNote: {
@@ -398,10 +476,15 @@ describe('DoctorDashboardService', () => {
       expect(result.todayAppointments[0]).not.toHaveProperty('consultationNote');
       expect(result.todayAppointments[0]).not.toHaveProperty('diagnosis');
       expect(result.todayAppointments[0]).not.toHaveProperty('treatment');
+      expect(result.todayAppointments[0]).not.toHaveProperty('reason');
+      expect(result.todayAppointments[0].patient).not.toHaveProperty('mobileNumber');
 
       const todayQuery = database.appointment.findMany.mock.calls[0][0];
 
-      expect(todayQuery.include).not.toHaveProperty('consultationNote');
+      expect(todayQuery.select).toBeDefined();
+      expect(todayQuery.select).not.toHaveProperty('reason');
+      expect(todayQuery.select).not.toHaveProperty('consultationNote');
+      expect(todayQuery.select.patient.select).not.toHaveProperty('mobileNumber');
     });
 
     it('does not query appointments belonging to another doctor', async () => {

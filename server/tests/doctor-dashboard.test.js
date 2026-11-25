@@ -138,7 +138,7 @@ describe('GET /api/doctors/me/dashboard', () => {
     });
   });
 
-  it('returns appointment details and dashboard counts', async () => {
+  it('returns only the permitted appointment details and dashboard counts', async () => {
     const row = appointmentRow(1, 'Confirmed', '2026-11-25T04:00:00.000Z');
 
     prisma.appointment.findMany.mockResolvedValue([row]);
@@ -158,7 +158,6 @@ describe('GET /api/doctors/me/dashboard', () => {
       patient: {
         id: 12,
         name: 'Kasun Silva',
-        mobileNumber: '0771234567',
       },
       consultationType: {
         id: 2,
@@ -170,6 +169,9 @@ describe('GET /api/doctors/me/dashboard', () => {
         city: 'Colombo',
       },
     });
+
+    expect(res.body.todayAppointments[0].patient).not.toHaveProperty('mobileNumber');
+    expect(res.body.todayAppointments[0]).not.toHaveProperty('reason');
 
     expect(res.body.upcomingAppointments[0].id).toBe(1);
   });
@@ -185,6 +187,25 @@ describe('GET /api/doctors/me/dashboard', () => {
 
     for (const [args] of prisma.appointment.count.mock.calls) {
       expect(args.where.lastTimeSlot.is.session.is.doctorId).toBe(DOCTOR_ID);
+    }
+  });
+
+  it('requires confirmed bookings in both appointment lists and both counts', async () => {
+    await get('/doctors/me/dashboard');
+
+    expect(prisma.appointment.findMany).toHaveBeenCalledTimes(2);
+    expect(prisma.appointment.count).toHaveBeenCalledTimes(2);
+
+    for (const [args] of prisma.appointment.findMany.mock.calls) {
+      expect(args.where.confirmedAt).toEqual({
+        not: null,
+      });
+    }
+
+    for (const [args] of prisma.appointment.count.mock.calls) {
+      expect(args.where.confirmedAt).toEqual({
+        not: null,
+      });
     }
   });
 
@@ -234,7 +255,6 @@ describe('GET /api/doctors/me/dashboard', () => {
     });
 
     expect(upcomingQuery.where.lastTimeSlot.is.startsAt.gte).toBeInstanceOf(Date);
-
     expect(upcomingQuery.where.lastTimeSlot.is.startsAt.lt).toBeInstanceOf(Date);
   });
 
@@ -264,7 +284,7 @@ describe('GET /api/doctors/me/dashboard', () => {
     expect(prisma.appointment.findMany).not.toHaveBeenCalled();
   });
 
-  it('does not return consultation notes', async () => {
+  it('does not select or return mobile numbers, visit reasons or consultation notes', async () => {
     prisma.appointment.findMany.mockResolvedValue([
       appointmentRow(1, 'Completed', '2026-11-25T04:00:00.000Z', {
         consultationNote: 'Confidential clinical notes',
@@ -274,11 +294,18 @@ describe('GET /api/doctors/me/dashboard', () => {
     const res = await get('/doctors/me/dashboard');
 
     expect(res.status).toBe(200);
-    expect(res.body.todayAppointments[0]).not.toHaveProperty('consultationNote');
-    expect(res.body.upcomingAppointments[0]).not.toHaveProperty('consultationNote');
+
+    for (const appointment of res.body.todayAppointments) {
+      expect(appointment).not.toHaveProperty('reason');
+      expect(appointment).not.toHaveProperty('consultationNote');
+      expect(appointment.patient).not.toHaveProperty('mobileNumber');
+    }
 
     for (const [args] of prisma.appointment.findMany.mock.calls) {
-      expect(args.include).not.toHaveProperty('consultationNote');
+      expect(args.select).toBeDefined();
+      expect(args.select).not.toHaveProperty('reason');
+      expect(args.select).not.toHaveProperty('consultationNote');
+      expect(args.select.patient.select).not.toHaveProperty('mobileNumber');
     }
   });
 

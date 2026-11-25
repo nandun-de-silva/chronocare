@@ -3,7 +3,7 @@
 const prisma = require('../lib/prisma');
 const { parseDateOnly, parseColomboDateTime, formatColomboDate } = require('../utils/colombo-time');
 
-const ACTIVE_STATUSES = ['Pending', 'Confirmed', 'Rescheduled'];
+const ACTIVE_STATUSES = ['Confirmed', 'Rescheduled'];
 const MAX_DATE_RANGE_DAYS = 31;
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
@@ -92,7 +92,6 @@ function mapAppointment(appointment) {
     id: appointment.id,
     reference: appointment.reference,
     status: appointment.status,
-    reason: appointment.reason,
     serviceName: appointment.serviceNameSnapshot,
     consultationType: {
       id: appointment.consultationType.id,
@@ -101,7 +100,6 @@ function mapAppointment(appointment) {
     patient: {
       id: appointment.patient.id,
       name: appointment.patient.user.fullName,
-      mobileNumber: appointment.patient.mobileNumber,
     },
     timeSlot: {
       startsAt: slot.startsAt,
@@ -116,22 +114,27 @@ function mapAppointment(appointment) {
   };
 }
 
-const appointmentInclude = {
+// Select only the appointment and related fields needed by the dashboard.
+// Patient contact details and the reason for visit are deliberately excluded.
+const appointmentSelect = {
+  id: true,
+  reference: true,
+  status: true,
+  serviceNameSnapshot: true,
+  consultationType: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
   patient: {
     select: {
       id: true,
-      mobileNumber: true,
       user: {
         select: {
           fullName: true,
         },
       },
-    },
-  },
-  consultationType: {
-    select: {
-      id: true,
-      name: true,
     },
   },
   lastTimeSlot: {
@@ -227,26 +230,27 @@ class DoctorDashboardService {
             end: parseColomboDateTime(addDays(today, 8), '00:00'),
           };
 
-    const ownershipFilter = {
-      lastTimeSlot: {
-        is: {
-          session: {
-            is: {
-              doctorId: parsedDoctorId,
-              ...(parsedClinicId ? { clinicId: parsedClinicId } : {}),
-            },
-          },
-        },
-      },
-    };
-
     const todayStart = parseColomboDateTime(today, '00:00');
     const tomorrowStart = parseColomboDateTime(tomorrow, '00:00');
 
-    const todayWhere = {
-      ...ownershipFilter,
+    // Build the ownership and optional date filters in one place so every
+    // query is scoped to this doctor and, when supplied, their selected clinic.
+    const buildAppointmentWhere = ({ statuses, startsAt } = {}) => ({
+      // A booking must have been confirmed. This excludes unconfirmed
+      // booking holds, including holds later expired as system-cancelled.
+      confirmedAt: {
+        not: null,
+      },
+      ...(statuses
+        ? {
+            status: {
+              in: statuses,
+            },
+          }
+        : {}),
       lastTimeSlot: {
         is: {
+          ...(startsAt ? { startsAt } : {}),
           session: {
             is: {
               doctorId: parsedDoctorId,
@@ -255,54 +259,43 @@ class DoctorDashboardService {
           },
         },
       },
-      // Include all appointment statuses for today so completed and
-      // cancelled appointments remain distinguishable in the daily view.
-      AND: [
-        {
-          lastTimeSlot: {
-            is: {
-              startsAt: {
-                gte: todayStart,
-                lt: tomorrowStart,
-              },
-            },
-          },
-        },
-      ],
-    };
+    });
 
-    const upcomingWhere = {
-      ...ownershipFilter,
-      status: {
-        in: ACTIVE_STATUSES,
+    const todayWhere = buildAppointmentWhere({
+      startsAt: {
+        gte: todayStart,
+        lt: tomorrowStart,
       },
-      lastTimeSlot: {
-        is: {
-          startsAt: {
-            gte: selectedRange.start,
-            lt: selectedRange.end,
-          },
-          session: {
-            is: {
-              doctorId: parsedDoctorId,
-              ...(parsedClinicId ? { clinicId: parsedClinicId } : {}),
-            },
-          },
-        },
-      },
-    };
+    });
 
-    const countWhere = {
-      ...ownershipFilter,
-      status: {
-        in: ACTIVE_STATUSES,
+    const upcomingWhere = buildAppointmentWhere({
+      statuses: ACTIVE_STATUSES,
+      startsAt: {
+        gte: selectedRange.start,
+        lt: selectedRange.end,
       },
-    };
+    });
+
+    const todayCountWhere = buildAppointmentWhere({
+      statuses: ACTIVE_STATUSES,
+      startsAt: {
+        gte: todayStart,
+        lt: tomorrowStart,
+      },
+    });
+
+    const weekCountWhere = buildAppointmentWhere({
+      statuses: ACTIVE_STATUSES,
+      startsAt: {
+        gte: weekRange.start,
+        lt: weekRange.end,
+      },
+    });
 
     const [todayAppointments, upcomingAppointments, todayCount, weekCount] = await Promise.all([
       this.prisma.appointment.findMany({
         where: todayWhere,
-        include: appointmentInclude,
+        select: appointmentSelect,
         orderBy: {
           lastTimeSlot: {
             startsAt: 'asc',
@@ -311,7 +304,7 @@ class DoctorDashboardService {
       }),
       this.prisma.appointment.findMany({
         where: upcomingWhere,
-        include: appointmentInclude,
+        select: appointmentSelect,
         orderBy: {
           lastTimeSlot: {
             startsAt: 'asc',
@@ -319,42 +312,10 @@ class DoctorDashboardService {
         },
       }),
       this.prisma.appointment.count({
-        where: {
-          ...countWhere,
-          lastTimeSlot: {
-            is: {
-              startsAt: {
-                gte: todayStart,
-                lt: tomorrowStart,
-              },
-              session: {
-                is: {
-                  doctorId: parsedDoctorId,
-                  ...(parsedClinicId ? { clinicId: parsedClinicId } : {}),
-                },
-              },
-            },
-          },
-        },
+        where: todayCountWhere,
       }),
       this.prisma.appointment.count({
-        where: {
-          ...countWhere,
-          lastTimeSlot: {
-            is: {
-              startsAt: {
-                gte: weekRange.start,
-                lt: weekRange.end,
-              },
-              session: {
-                is: {
-                  doctorId: parsedDoctorId,
-                  ...(parsedClinicId ? { clinicId: parsedClinicId } : {}),
-                },
-              },
-            },
-          },
-        },
+        where: weekCountWhere,
       }),
     ]);
 
