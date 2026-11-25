@@ -622,8 +622,11 @@ History must be append-only through ordinary API operations.
 | GET | `/api/doctors/me/availability-blocks` | Doctor | View own blocked periods (built in CC-35) |
 | POST | `/api/doctors/me/availability-blocks` | Doctor | Block a date/time range, for example leave (built in CC-35) |
 | GET | `/api/clinics/:clinicId/sessions` | Receptionist, Admin; Doctor within own scope | View clinic schedules |
-| POST | `/api/admin/sessions` | Admin | Create or manage sessions |
-| PATCH | `/api/admin/sessions/:sessionId` | Admin | Update sessions |
+| GET | `/api/admin/doctors/:doctorId/sessions` | Admin | View a doctor's sessions, with booked counts and the doctor's active clinics (built in CC-55) |
+| POST | `/api/admin/sessions` | Admin | Create a session for a doctor (built in CC-55) |
+| PATCH | `/api/admin/sessions/:sessionId` | Admin | Update a session (built in CC-55) |
+| POST | `/api/admin/sessions/:sessionId/remove` | Admin | End a session; nothing is deleted (built in CC-55) |
+| GET | `/api/admin/sessions/:sessionId/affected-appointments` | Admin | Future appointments in the session, optionally only `?appointmentIds=` (built in CC-55) |
 
 The endpoints marked "built in CC-35" are in `server/src/routes/availability.routes.js`, mounted behind `requireAuth` and `requireRole('DOCTOR')` (CC-34). The doctor ID always comes from the session, never from the request. Request and response details, error codes such as `BOOKED_SLOTS_AFFECTED` and the scheduling rules are in [api-doctor-availability.md](api-doctor-availability.md).
 
@@ -639,6 +642,8 @@ The API must reject:
 - Schedule changes that silently remove existing bookings.
 
 A schedule change affecting booked appointments must require an approved reassignment or cancellation process before the change is committed.
+
+The administrator routes (CC-55) use the same rules as the doctor's own sessions (`utils/availability-rules.js`). A change or removal that would take away a booked slot answers `409 BOOKED_SLOTS_AFFECTED` with the appointments in `error.details`; the administrator reassigns or cancels them (UC-40) and saves again. A slot held by a patient who is still booking answers `409 SLOT_BEING_BOOKED`. If the clinic and slot length stay the same, the session keeps its ID and the slots that stay keep their bookings; otherwise the old session ends and a new one is created. Slots inside a blocked period are created as not bookable.
 
 Receptionists are view-only for doctor schedules. They may book appointments using available slots but cannot create, edit or block doctor sessions.
 
@@ -908,8 +913,11 @@ Doctor deactivation must account for future appointments. A doctor must not be d
 | PATCH | `/api/admin/clinics/:clinicId` | Update clinic |
 | POST | `/api/admin/clinics/:clinicId/deactivate` | Deactivate clinic |
 | POST | `/api/admin/clinics/:clinicId/reactivate` | Reactivate clinic |
+| GET | `/api/admin/clinics/:clinicId/affected-appointments` | Future appointments at the clinic (UC-40) |
 
 Clinic deactivation must account for future appointments and associated schedules.
+
+Built in CC-55. `GET /api/admin/clinics` takes `?status=ACTIVE|DEACTIVATED` and `?search=` (name or city); the user form asks for `?status=ACTIVE`. Opening hours are sent as seven days (`weekday` 0 = Sunday to 6), each `{ isClosed }` or `{ opensAt, closesAt }` in 24-hour Sri Lanka time. Deactivation answers `409 FUTURE_APPOINTMENTS` until every future appointment is reassigned (only to another clinic: `excludeClinicId` on `reassign-options` and `reassign`) or cancelled; then the clinic's future sessions and slots end in the same transaction. Reactivation does not bring ended sessions back.
 
 ### 11.5 Lookup and catalogue management
 
