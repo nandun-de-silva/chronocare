@@ -57,7 +57,6 @@ const listUsers = handle(async (req, res) => {
 });
 
 const getUser = handle(async (req, res) => res.json(await adminUsers.getUser(userId(req))));
-const listClinics = handle(async (req, res) => res.json(await adminUsers.listClinics()));
 const createUser = handle(async (req, res) =>
   res.status(201).json(await adminUsers.createStaff(req.body, ctx(req))),
 );
@@ -86,7 +85,6 @@ module.exports = {
   systemStatus,
   listUsers,
   getUser,
-  listClinics,
   createUser,
   updateUser,
   changeRole,

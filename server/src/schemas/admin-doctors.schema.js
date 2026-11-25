@@ -83,7 +83,14 @@ const listDoctorsQuery = z.object({
 // UC-40: the status the administrator saw, so a change made meanwhile is not overwritten.
 const expectedStatus = z.enum(['Confirmed', 'Rescheduled']);
 const cancelAppointmentSchema = z.object({ expectedStatus }).strict();
-const reassignSchema = z.object({ doctorId: id, expectedStatus }).strict();
+// excludeClinicId: set when the clinic itself is being deactivated (CC-55, UC-42 3a.2).
+const reassignSchema = z
+  .object({ doctorId: id, expectedStatus, excludeClinicId: id.optional() })
+  .strict();
+// GET /api/admin/appointments/:id/reassign-options?excludeClinicId=2
+const reassignOptionsQuery = z.object({
+  excludeClinicId: z.coerce.number().int().positive().optional(),
+});
 
 const idParam = z.coerce.number().int().positive();
 
@@ -96,5 +103,6 @@ module.exports = {
   listDoctorsQuery,
   cancelAppointmentSchema,
   reassignSchema,
+  reassignOptionsQuery,
   idParam,
 };

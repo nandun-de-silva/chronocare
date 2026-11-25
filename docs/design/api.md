@@ -622,8 +622,11 @@ History must be append-only through ordinary API operations.
 | GET | `/api/doctors/me/availability-blocks` | Doctor | View own blocked periods (built in CC-35) |
 | POST | `/api/doctors/me/availability-blocks` | Doctor | Block a date/time range, for example leave (built in CC-35) |
 | GET | `/api/clinics/:clinicId/sessions` | Receptionist, Admin; Doctor within own scope | View clinic schedules |
-| POST | `/api/admin/sessions` | Admin | Create or manage sessions |
-| PATCH | `/api/admin/sessions/:sessionId` | Admin | Update sessions |
+| GET | `/api/admin/doctors/:doctorId/sessions` | Admin | View a doctor's sessions, with booked counts and the doctor's active clinics (built in CC-55) |
+| POST | `/api/admin/sessions` | Admin | Create a session for a doctor (built in CC-55) |
+| PATCH | `/api/admin/sessions/:sessionId` | Admin | Update a session (built in CC-55) |
+| POST | `/api/admin/sessions/:sessionId/remove` | Admin | End a session; nothing is deleted (built in CC-55) |
+| GET | `/api/admin/sessions/:sessionId/affected-appointments` | Admin | Future appointments in the session, optionally only `?appointmentIds=` (built in CC-55) |
 
 The endpoints marked "built in CC-35" are in `server/src/routes/availability.routes.js`, mounted behind `requireAuth` and `requireRole('DOCTOR')` (CC-34). The doctor ID always comes from the session, never from the request. Request and response details, error codes such as `BOOKED_SLOTS_AFFECTED` and the scheduling rules are in [api-doctor-availability.md](api-doctor-availability.md).
 
@@ -639,6 +642,8 @@ The API must reject:
 - Schedule changes that silently remove existing bookings.
 
 A schedule change affecting booked appointments must require an approved reassignment or cancellation process before the change is committed.
+
+The administrator routes (CC-55) use the same rules as the doctor's own sessions (`utils/availability-rules.js`). A change or removal that would take away a booked slot answers `409 BOOKED_SLOTS_AFFECTED` with the appointments in `error.details`; the administrator reassigns or cancels them (UC-40) and saves again. A slot held by a patient who is still booking answers `409 SLOT_BEING_BOOKED`. If the clinic and slot length stay the same, the session keeps its ID and the slots that stay keep their bookings; otherwise the old session ends and a new one is created. Slots inside a blocked period are created as not bookable.
 
 Receptionists are view-only for doctor schedules. They may book appointments using available slots but cannot create, edit or block doctor sessions.
 
@@ -908,8 +913,11 @@ Doctor deactivation must account for future appointments. A doctor must not be d
 | PATCH | `/api/admin/clinics/:clinicId` | Update clinic |
 | POST | `/api/admin/clinics/:clinicId/deactivate` | Deactivate clinic |
 | POST | `/api/admin/clinics/:clinicId/reactivate` | Reactivate clinic |
+| GET | `/api/admin/clinics/:clinicId/affected-appointments` | Future appointments at the clinic (UC-40) |
 
 Clinic deactivation must account for future appointments and associated schedules.
+
+Built in CC-55. `GET /api/admin/clinics` takes `?status=ACTIVE|DEACTIVATED` and `?search=` (name or city); the user form asks for `?status=ACTIVE`. Opening hours are sent as seven days (`weekday` 0 = Sunday to 6), each `{ isClosed }` or `{ opensAt, closesAt }` in 24-hour Sri Lanka time. Deactivation answers `409 FUTURE_APPOINTMENTS` until every future appointment is reassigned (only to another clinic: `excludeClinicId` on `reassign-options` and `reassign`) or cancelled; then the clinic's future sessions and slots end in the same transaction. Reactivation does not bring ended sessions back.
 
 ### 11.5 Lookup and catalogue management
 
@@ -935,16 +943,16 @@ These endpoints depend on the final CC-12 priority decisions. Seeded lookup valu
 | GET | `/api/admin/reports` | Admin | List available report types |
 | GET | `/api/admin/reports/appointments` | Admin | Appointment activity |
 | GET | `/api/admin/reports/cancellations` | Admin | Cancellation totals and rate |
-| GET | `/api/admin/reports/clinics` | Admin, if implemented | Clinic activity |
-| GET | `/api/admin/reports/services` | Admin, if implemented | Service demand |
-| GET | `/api/admin/reports/users` | Admin, if implemented | User activity |
+| GET | `/api/admin/reports/clinics` | Admin | Clinic activity |
+| GET | `/api/admin/reports/services` | Admin | Service demand |
+| GET | `/api/admin/reports/users` | Admin | User activity |
 
 Common query parameters:
 
 - `from`
 - `to`
 - `clinicId`
-- `doctorId`
+- `doctorId` (not built in CC-56; the appointment activity report shows a by-doctor breakdown instead)
 - `groupBy`, where supported (`day`, `week`, `month`)
 
 The default reporting period is the last 30 days.
@@ -952,6 +960,17 @@ The default reporting period is the last 30 days.
 Reports should return aggregate totals and trends rather than identifiable patient details unless an explicitly approved report requires otherwise.
 
 The cancellation-rate formula must be defined once and applied consistently.
+
+Built in CC-56 (`services/admin-reports.service.js`). The definitions, used by every report:
+
+- **Period:** the appointment date (its time slot's start, Sri Lanka time), from `from` to `to` inclusive. `to` before `from` answers `400 VALIDATION_ERROR`; the longest period is one year. Unknown query parameters are refused.
+- **Booked:** the appointment reached Confirmed (`confirmedAt` is set), whatever its status is now. Pending holds that expired are not counted. A rescheduled appointment keeps its row, so it counts once.
+- **Cancellation rate:** cancelled ÷ booked × 100, to one decimal place (`null` when nothing was booked). *By patient* is `cancellationSource = PATIENT`; *by clinic* is DOCTOR, RECEPTIONIST or ADMIN.
+- **Week:** starts on Monday; the trend lists every day, week or month in the period, with 0 where there is nothing.
+- **Privacy (FR-RPT-09, PRV-05):** every figure comes from a `COUNT(*) ... GROUP BY` query; no patient field is selected. Doctor, clinic and service names are shown because they are public.
+- **User activity:** new patient registrations, `LOGIN_SUCCESS` and `LOGIN_FAILED` audit rows in the period, and accounts active today by role. Accounts are not tied to one clinic, so `clinicId` does not apply (`clinicFilterApplies: false`).
+
+Every answer has `type`, `name`, `from`, `to`, `clinicId`, `groupBy`, `generatedAt`, `empty` (true when there is nothing to show, FR-RPT-10), `totals` and `trend` (`[{ label, value }]`, or one count per measure for user activity), plus `byClinic` and `byDoctor` (appointments), `clinics` (clinic activity), or `services` and `specialisations` (service demand). The page shows each chart with the same figures in a table (FR-RPT-11) and can download them as CSV.
 
 ### 12.2 Audit log
 
