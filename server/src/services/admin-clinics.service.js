@@ -12,6 +12,7 @@
 const prisma = require('../lib/prisma');
 const { httpError } = require('../lib/http-error');
 const affected = require('./affected-appointments.service');
+const { HOLD_MINUTES } = require('./booking.service');
 const { validateSessionRules } = require('../utils/availability-rules');
 const { getColomboWeekday } = require('../utils/colombo-time');
 
@@ -191,8 +192,8 @@ async function deactivateClinic(id, { actor, ip }) {
   if (!clinic.isActive) return getClinic(id);
 
   await prisma.$transaction(async (tx) => {
-    // Lock the clinic row, THEN count again, so a booking made at the same moment is either
-    // found here or refused afterwards because the clinic is inactive (UC-42 3a.4a).
+    // Lock the clinic row, THEN count again, so a NEW hold made at the same moment is
+    // either found below or refused afterwards because the clinic is inactive (UC-42 3a.4a).
     await tx.$queryRaw`SELECT id FROM \`Clinic\` WHERE id = ${id} FOR UPDATE`;
     const remaining = await affected.countFuture(tx, { clinicId: id });
     if (remaining > 0) {
@@ -203,7 +204,26 @@ async function deactivateClinic(id, { actor, ip }) {
         { futureAppointments: [String(remaining)] },
       );
     }
+    // A Pending hold is a patient on the booking summary at this clinic right now
+    // (CC-3 FR-STAT-02). countFuture does not include it, and confirming a hold does not
+    // check the clinic, so deactivating now would leave a Confirmed appointment at a
+    // closed clinic. Wait until each hold is confirmed (and then reassigned or cancelled)
+    // or has expired.
     const now = new Date();
+    const holds = await tx.appointment.count({
+      where: {
+        status: 'Pending',
+        createdAt: { gt: new Date(now.getTime() - HOLD_MINUTES * 60 * 1000) },
+        lastTimeSlot: { session: { clinicId: id } },
+      },
+    });
+    if (holds > 0) {
+      throw httpError(
+        409,
+        'SLOT_BEING_BOOKED',
+        'A patient is booking at this clinic right now. Try again in about 10 minutes.',
+      );
+    }
     await tx.clinic.update({ where: { id }, data: { isActive: false } });
     // End the clinic's future sessions and their slots. Past sessions stay for history.
     const future = { clinicId: id, isActive: true, startsAt: { gt: now } };

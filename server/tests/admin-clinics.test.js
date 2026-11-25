@@ -311,6 +311,29 @@ describe('clinics: deactivate and reactivate (FR-ADM-15, UC-42 3a)', () => {
     expect(where.lastTimeSlot.session).toEqual({ clinicId: 2 });
   });
 
+  it('refuses while a patient holds a slot at the clinic, and saves nothing', async () => {
+    // 1st count: no Confirmed/Rescheduled appointments. 2nd count: one live Pending hold.
+    prisma.appointment.count.mockResolvedValueOnce(0).mockResolvedValueOnce(1);
+
+    const res = await api('post', '/admin/clinics/2/deactivate');
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('SLOT_BEING_BOOKED');
+    expect(prisma.clinic.update).not.toHaveBeenCalled();
+    expect(prisma.session.updateMany).not.toHaveBeenCalled();
+    expect(auditActions()).toEqual([]);
+    // Only live holds (newer than 10 minutes) at this clinic are counted.
+    const where = prisma.appointment.count.mock.calls[1][0].where;
+    expect(where).toMatchObject({
+      status: 'Pending',
+      createdAt: { gt: expect.any(Date) },
+      lastTimeSlot: { session: { clinicId: 2 } },
+    });
+    const cutoff = where.createdAt.gt.getTime();
+    expect(Date.now() - cutoff).toBeGreaterThanOrEqual(10 * 60 * 1000 - 1000);
+    expect(Date.now() - cutoff).toBeLessThan(10 * 60 * 1000 + 5000);
+  });
+
   it('deactivates the clinic and ends only its future sessions and slots', async () => {
     const res = await api('post', '/admin/clinics/2/deactivate');
 
