@@ -4,7 +4,11 @@ const { httpError } = require('../lib/http-error');
 const doctors = require('../services/admin-doctors.service');
 const affected = require('../services/affected-appointments.service');
 const lookups = require('../services/admin-lookups.service');
-const { listDoctorsQuery, idParam } = require('../schemas/admin-doctors.schema');
+const {
+  listDoctorsQuery,
+  idParam,
+  reassignOptionsQuery,
+} = require('../schemas/admin-doctors.schema');
 
 // Runs an async handler and passes any error to the error handler.
 const handle = (fn) => async (req, res, next) => {
@@ -58,9 +62,11 @@ const doctorAffected = handle(async (req, res) =>
 const cancelAppointment = handle(async (req, res) =>
   res.json(await affected.cancelByClinic(idOf(req, 'Appointment'), req.body, ctx(req))),
 );
-const reassignOptions = handle(async (req, res) =>
-  res.json(await affected.reassignOptions(idOf(req, 'Appointment'))),
-);
+const reassignOptions = handle(async (req, res) => {
+  const parsed = reassignOptionsQuery.safeParse(req.query);
+  if (!parsed.success) throw httpError(400, 'VALIDATION_ERROR', 'Check the filters.');
+  res.json(await affected.reassignOptions(idOf(req, 'Appointment'), parsed.data));
+});
 const reassignAppointment = handle(async (req, res) =>
   res.json(await affected.reassign(idOf(req, 'Appointment'), req.body, ctx(req))),
 );

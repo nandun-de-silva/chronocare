@@ -34,7 +34,7 @@ export default function UserFormPage() {
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
-    apiFetch('/admin/clinics')
+    apiFetch('/admin/clinics?status=ACTIVE')
       .then((res) => (res.ok ? res.json() : []))
       .then(setClinics)
       .catch(() => setClinics([]));

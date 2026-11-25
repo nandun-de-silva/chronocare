@@ -58,6 +58,12 @@ export default function AdminPage() {
           Healthcare services
         </Link>
         <Link
+          to="/admin/clinics"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+        >
+          Clinics
+        </Link>
+        <Link
           to="/admin/lists"
           className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
         >
