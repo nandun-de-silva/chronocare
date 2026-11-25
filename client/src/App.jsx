@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import MfaSetupPage from './pages/admin/MfaSetupPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import AuditLogPage from './pages/admin/AuditLogPage.jsx';
+import ReportsPage from './pages/admin/ReportsPage.jsx';
 import DoctorListPage from './pages/DoctorListPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
@@ -105,6 +106,16 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AuditLogPage />
+            </RequireRole>
+          }
+        />
+
+        {/* Administrator reports (CC-56) */}
+        <Route
+          path="admin/reports"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ReportsPage />
             </RequireRole>
           }
         />
