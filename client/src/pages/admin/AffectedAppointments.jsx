@@ -1,5 +1,6 @@
 // Affected appointments (CC-45, UC-40; CC-6 FR-ADM-08). Shown before a doctor (or, from
-// CC-46, a service) is deactivated: the administrator reassigns or cancels each future
+// CC-46, a service; from CC-55, a clinic) is deactivated, or before a schedule change
+// that removes booked slots (CC-55): the administrator reassigns or cancels each future
 // appointment. Each action is one saved change on the server, so leaving half-way is safe.
 //
 // props:
@@ -7,12 +8,19 @@
 //   onChange  called after each reassign or cancel (the parent reloads its counts)
 //   allowReassign  false for a service (CC-46): moving the appointment to another doctor
 //                  would not help, because the service itself is being withdrawn
+//   excludeClinicId  set when that clinic is being deactivated (CC-55, UC-42 3a.2): only
+//                  doctors at OTHER clinics are offered
 import { useCallback, useEffect, useState } from 'react';
 
 import { apiFetch } from '../../api/client';
 import { formatWhen } from './admin-format';
 
-export default function AffectedAppointments({ listPath, onChange, allowReassign = true }) {
+export default function AffectedAppointments({
+  listPath,
+  onChange,
+  allowReassign = true,
+  excludeClinicId,
+}) {
   const [appointments, setAppointments] = useState(null);
   const [open, setOpen] = useState(null); // { id, mode: 'reassign' | 'cancel', options }
   const [message, setMessage] = useState('');
@@ -35,7 +43,8 @@ export default function AffectedAppointments({ listPath, onChange, allowReassign
   async function startReassign(a) {
     setProblem('');
     setMessage('');
-    const res = await apiFetch(`/admin/appointments/${a.id}/reassign-options`);
+    const query = excludeClinicId ? `?excludeClinicId=${excludeClinicId}` : '';
+    const res = await apiFetch(`/admin/appointments/${a.id}/reassign-options${query}`);
     const options = res.ok ? await res.json() : [];
     setOpen({ id: a.id, mode: 'reassign', options });
   }
@@ -114,6 +123,7 @@ export default function AffectedAppointments({ listPath, onChange, allowReassign
                             send(a, `/admin/appointments/${a.id}/reassign`, {
                               doctorId: o.doctorId,
                               expectedStatus: a.status,
+                              ...(excludeClinicId ? { excludeClinicId } : {}),
                             })
                           }
                           className="rounded border border-brand-600 px-3 py-1 text-brand-600 disabled:opacity-60"

@@ -27,6 +27,13 @@ const {
   updateServiceSchema,
   setServiceDoctorsSchema,
 } = require('../schemas/admin-services.schema');
+const clinicsController = require('../controllers/admin-clinics.controller');
+const {
+  createClinicSchema,
+  updateClinicSchema,
+  sessionSchema,
+  createSessionSchema,
+} = require('../schemas/admin-clinics.schema');
 
 const { adminAccountLimiter, adminTargetLimiter } = require('../middleware/rateLimit');
 
@@ -40,8 +47,8 @@ router.get('/system-status', adminController.systemStatus);
 // GET /api/admin/audit-log - read-only; there are no update or delete routes (CC-57, UC-07).
 router.get('/audit-log', adminController.auditLog);
 
-// User management (CC-40, UC-06, CC-75 11.1).
-router.get('/clinics', adminController.listClinics);
+// User management (CC-40, UC-06, CC-75 11.1). The clinic list for the user form is
+// GET /clinics?status=ACTIVE below (CC-55).
 router.get('/users', adminController.listUsers);
 router.post('/users', validate(createUserSchema), adminController.createUser);
 router.get('/users/:id', adminController.getUser);
@@ -78,6 +85,8 @@ router.put(
 router.post('/doctors/:id/deactivate', doctorsController.deactivateDoctor);
 router.post('/doctors/:id/reactivate', doctorsController.reactivateDoctor);
 router.get('/doctors/:id/affected-appointments', doctorsController.doctorAffected);
+// The doctor's schedule (CC-55, UC-44).
+router.get('/doctors/:id/sessions', clinicsController.listSessions);
 
 // Affected appointments: reassign or cancel before a deactivation (CC-45, UC-40).
 router.post(
@@ -106,6 +115,22 @@ router.put(
 router.post('/services/:id/deactivate', servicesController.deactivateService);
 router.post('/services/:id/reactivate', servicesController.reactivateService);
 router.get('/services/:id/affected-appointments', servicesController.affectedAppointments);
+
+// Clinics (CC-55, UC-42, CC-75 11.4).
+router.get('/clinics', clinicsController.listClinics);
+router.post('/clinics', validate(createClinicSchema), clinicsController.createClinic);
+router.get('/clinics/:id', clinicsController.getClinic);
+router.patch('/clinics/:id', validate(updateClinicSchema), clinicsController.updateClinic);
+router.post('/clinics/:id/deactivate', clinicsController.deactivateClinic);
+router.post('/clinics/:id/reactivate', clinicsController.reactivateClinic);
+router.get('/clinics/:id/affected-appointments', clinicsController.clinicAffected);
+
+// Doctor sessions (CC-55, UC-44, CC-75 6). A change that would remove booked slots is
+// refused with BOOKED_SLOTS_AFFECTED until those appointments are handled (FR-ADM-19).
+router.post('/sessions', validate(createSessionSchema), clinicsController.createSession);
+router.patch('/sessions/:id', validate(sessionSchema), clinicsController.updateSession);
+router.post('/sessions/:id/remove', clinicsController.removeSession);
+router.get('/sessions/:id/affected-appointments', clinicsController.sessionAffected);
 
 // Specialisations and consultation types (CC-45, UC-43, CC-75 11.5).
 for (const kind of ['specialisations', 'consultation-types']) {

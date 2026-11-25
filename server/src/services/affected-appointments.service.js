@@ -1,5 +1,6 @@
-// Handle affected appointments (UC-40; CC-6 FR-ADM-08). Before a doctor (CC-45) or a
-// service (CC-46) is deactivated, the administrator reassigns or cancels every future
+// Handle affected appointments (UC-40; CC-6 FR-ADM-08). Before a doctor (CC-45), a
+// service (CC-46) or a clinic (CC-55) is deactivated, or a schedule change removes booked
+// time slots (CC-55, FR-ADM-19), the administrator reassigns or cancels every future
 // appointment it still has. Design: CC-29 UC-40 and the "deactivate a doctor" sequence.
 //
 // "Future" = status Confirmed or Rescheduled and the start time has not passed (FR-ADM-08).
@@ -16,14 +17,21 @@ const { when, addNotices, sendNoticesLater } = require('./appointment-notices.se
 const FUTURE_STATUSES = ['Confirmed', 'Rescheduled'];
 const CLINIC_REASON = 'Cancelled by clinic'; // FR-ADM-08 wording
 
-// Prisma filter for the future appointments of a doctor or a service.
-function futureWhere({ doctorId, serviceId }, now = new Date()) {
+// Prisma filter for the future appointments of a doctor, a service, a clinic or one
+// session. appointmentIds narrows it to the ones a schedule change would remove (CC-55).
+function futureWhere(
+  { doctorId, serviceId, clinicId, sessionId, appointmentIds },
+  now = new Date(),
+) {
   const where = {
     status: { in: FUTURE_STATUSES },
     lastTimeSlot: { startsAt: { gt: now } },
   };
   if (doctorId) where.lastTimeSlot.session = { doctorId };
+  if (clinicId) where.lastTimeSlot.session = { ...where.lastTimeSlot.session, clinicId };
+  if (sessionId) where.lastTimeSlot.sessionId = sessionId;
   if (serviceId) where.serviceId = serviceId;
+  if (appointmentIds) where.id = { in: appointmentIds };
   return where;
 }
 
@@ -179,7 +187,9 @@ async function cancelByClinic(appointmentId, { expectedStatus }, { actor, ip }) 
 
 // Free slots of other active doctors with the same specialisation at the same start time
 // (UC-40 3a.1, FR-ADM-08). A slot is free when it is active and has no allocation.
-async function findFreeSlots(db, a, onlyDoctorId) {
+// excludeClinicId: when a clinic is being deactivated, only OTHER clinics are offered
+// (UC-42 3a.2), because the appointment cannot stay at the clinic that is closing.
+async function findFreeSlots(db, a, onlyDoctorId, excludeClinicId) {
   const { startsAt } = a.lastTimeSlot;
   const current = a.lastTimeSlot.session.doctor;
   return db.timeSlot.findMany({
@@ -189,7 +199,9 @@ async function findFreeSlots(db, a, onlyDoctorId) {
       activeAllocation: null,
       session: {
         isActive: true,
-        clinic: { isActive: true },
+        clinic: excludeClinicId
+          ? { isActive: true, id: { not: excludeClinicId } }
+          : { isActive: true },
         doctor: {
           id: onlyDoctorId ? onlyDoctorId : { not: current.id },
           isActive: true,
@@ -216,13 +228,13 @@ async function findFreeSlots(db, a, onlyDoctorId) {
 }
 
 // GET /api/admin/appointments/:id/reassign-options (UC-40 3a.1)
-async function reassignOptions(appointmentId) {
+async function reassignOptions(appointmentId, { excludeClinicId } = {}) {
   const a = await prisma.appointment.findUnique({
     where: { id: appointmentId },
     select: APPOINTMENT_SELECT,
   });
   if (!a) throw notFound();
-  const slots = await findFreeSlots(prisma, a);
+  const slots = await findFreeSlots(prisma, a, undefined, excludeClinicId);
   // Doctors at the same clinic first: the patient does not have to travel elsewhere.
   const sameClinic = a.lastTimeSlot.session.clinic.id;
   slots.sort((x, y) => (x.session.clinic.id !== sameClinic) - (y.session.clinic.id !== sameClinic));
@@ -241,12 +253,16 @@ async function reassignOptions(appointmentId) {
 }
 
 // POST /api/admin/appointments/:id/reassign (UC-40 3a.3)
-async function reassign(appointmentId, { doctorId, expectedStatus }, { actor, ip }) {
+async function reassign(
+  appointmentId,
+  { doctorId, expectedStatus, excludeClinicId },
+  { actor, ip },
+) {
   let notices;
   try {
     notices = await prisma.$transaction(async (tx) => {
       const a = await loadFuture(tx, appointmentId, expectedStatus);
-      const [slot] = await findFreeSlots(tx, a, doctorId);
+      const [slot] = await findFreeSlots(tx, a, doctorId, excludeClinicId);
       if (!slot) {
         throw httpError(
           409,

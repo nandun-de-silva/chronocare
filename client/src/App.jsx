@@ -25,6 +25,9 @@ import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
 import ServicesPage from './pages/admin/ServicesPage.jsx';
 import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
+import ClinicsPage from './pages/admin/ClinicsPage.jsx';
+import ClinicFormPage from './pages/admin/ClinicFormPage.jsx';
+import DoctorSchedulePage from './pages/admin/DoctorSchedulePage.jsx';
 import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
 import PatientDashboardPage from './pages/PatientDashboardPage.jsx';
 import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
@@ -229,6 +232,40 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <ServiceFormPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-55 clinics and doctor schedules */}
+        <Route
+          path="admin/clinics"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ClinicsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/clinics/new"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ClinicFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/clinics/:id"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <ClinicFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/doctors/:id/schedule"
+          element={
+            <RequireRole roles={['ADMIN']}>
+              <DoctorSchedulePage />
             </RequireRole>
           }
         />

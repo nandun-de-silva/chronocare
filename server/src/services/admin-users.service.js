@@ -159,15 +159,6 @@ async function getUser(id) {
   return toView(await loadUser(prisma, id));
 }
 
-// GET /api/admin/clinics: the clinic checkboxes on the user form.
-function listClinics() {
-  return prisma.clinic.findMany({
-    where: { isActive: true },
-    select: { id: true, name: true },
-    orderBy: { name: 'asc' },
-  });
-}
-
 // POST /api/admin/users (FR-USR-01, SEC-ID-05): no password; a setup link is sent.
 async function createStaff({ fullName, email, role, clinicIds }, { actor, ip }) {
   const clinics = role === 'RECEPTIONIST' ? clinicIds : [];
@@ -366,7 +357,6 @@ module.exports = {
   PAGE_SIZE,
   listUsers,
   getUser,
-  listClinics,
   createStaff,
   updateDetails,
   changeRole,
