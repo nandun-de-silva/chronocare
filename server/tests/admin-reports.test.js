@@ -127,6 +127,35 @@ describe('access and filters', () => {
     expect(p.endsBefore - p.startsAt).toBe(30 * 86400000);
   });
 
+  it('refuses more than a year even when only one date is sent', async () => {
+    for (const query of ['from=2000-01-01', 'from=2026-01-01&to=2027-06-01']) {
+      const res = await get(`/admin/reports/appointments?${query}`);
+      expect(res.status).toBe(400);
+      expect(res.body.error.fields.to).toEqual(['Choose a period of up to one year.']);
+    }
+    expect(prisma.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it('refuses dates outside the years 2000 to 2099', async () => {
+    for (const query of ['from=1900-01-01', 'to=9999-12-31']) {
+      const res = await get(`/admin/reports/appointments?${query}`);
+      expect(res.status).toBe(400);
+    }
+    expect(prisma.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it('refuses a start date after the default end date (today)', async () => {
+    const res = await get('/admin/reports/appointments?from=2099-01-01');
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields.to).toEqual(['The end date must be on or after the start date.']);
+    expect(prisma.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it('accepts up to 366 days, the same limit as when both dates are sent', () => {
+    expect(() => period({ from: '2026-01-01', to: '2027-01-01' })).not.toThrow();
+    expect(() => period({ from: '2026-01-01', to: '2027-01-02' })).toThrow();
+  });
+
   it('filters by clinic inside the query', async () => {
     await get('/admin/reports/appointments?clinicId=4');
     const call = prisma.$queryRaw.mock.calls[0];

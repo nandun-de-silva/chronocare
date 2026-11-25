@@ -1,10 +1,12 @@
 // Filters for the administrator reports (CC-56, UC-45; CC-6 FR-RPT-02, 03; CC-75 12.1).
 const { z } = require('zod');
 
+// Years 2000 to 2099 only: a far-off date such as 9999-12-31 is refused here with a
+// message, instead of failing later when the period is built.
 const date = (message) =>
   z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, message)
+    .regex(/^20\d{2}-\d{2}-\d{2}$/, message)
     .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), message);
 
 const MAX_DAYS = 366;

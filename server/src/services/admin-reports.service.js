@@ -19,6 +19,7 @@
 const { Prisma } = require('@prisma/client');
 
 const prisma = require('../lib/prisma');
+const { httpError } = require('../lib/http-error');
 const {
   COLOMBO_OFFSET_MINUTES,
   formatColomboDate,
@@ -26,6 +27,9 @@ const {
 } = require('../utils/colombo-time');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_DAYS = 366; // the same limit as the schema: at most one year
+const rangeError = (message) =>
+  httpError(400, 'VALIDATION_ERROR', 'Check the report filters.', { to: [message] });
 const STATUSES = ['Confirmed', 'Rescheduled', 'Cancelled', 'Completed']; // FR-RPT-04, no Pending
 const CLINIC_SOURCES = ['DOCTOR', 'RECEPTIONIST', 'ADMIN'];
 
@@ -45,11 +49,20 @@ function listReports() {
 // ---------------------------------------------------------------- periods and grouping
 
 // FR-RPT-02: the default is the last 30 days, ending today (Sri Lanka date).
+// The range is checked HERE, after the defaults are filled in, so sending only one date
+// cannot ask for more than a year (the schema can only check when both are sent).
 function period({ from, to }) {
   const today = formatColomboDate(new Date());
   const end = to || today;
   const start =
     from || formatColomboDate(new Date(parseColomboDateTime(end, '00:00').getTime() - 29 * DAY_MS));
+  const days = (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / DAY_MS;
+  if (days < 0) {
+    throw rangeError('The end date must be on or after the start date.');
+  }
+  if (days >= MAX_DAYS) {
+    throw rangeError('Choose a period of up to one year.');
+  }
   return {
     from: start,
     to: end,
