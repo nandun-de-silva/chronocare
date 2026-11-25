@@ -51,8 +51,12 @@ const PROTECTED = [
 
 // CC-93: the logged-in user's own account (/api/users/me/...).
 PROTECTED.push(['/users', require('./users.routes')]);
+
 // CC-51: the logged-in patient's dashboard and appointments (/api/patients/me/...).
 PROTECTED.push(['/patients', require('./patients.routes')]);
+
+// CC-49: the authenticated doctor's dashboard (/api/doctors/me/...).
+PROTECTED.push(['/doctors', require('./doctors.routes')]);
 
 // The only public routes allowed.
 const PUBLIC_ROUTES = [
