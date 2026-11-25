@@ -11,6 +11,7 @@ const prisma = require('../lib/prisma');
 const { httpError } = require('../lib/http-error');
 const { STAFF_ROLES } = require('../schemas/admin-users.schema');
 const { createSetupToken, sendSetupLinkLater } = require('./account-setup.service');
+const { literal } = require('../utils/like');
 
 const PAGE_SIZE = 20;
 
@@ -134,7 +135,9 @@ async function checkClinics(db, clinicIds) {
 async function listUsers({ search, role, status, page }) {
   const where = { AND: [] };
   if (search) {
-    where.AND.push({ OR: [{ fullName: { contains: search } }, { email: { contains: search } }] });
+    where.AND.push({
+      OR: [{ fullName: { contains: literal(search) } }, { email: { contains: literal(search) } }],
+    });
   }
   if (role) where.AND.push({ role: { code: role } });
   if (status === 'ACTIVE') where.AND.push({ isActive: true, passwordHash: { not: null } });

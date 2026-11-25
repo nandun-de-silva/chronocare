@@ -197,12 +197,22 @@ describe('SQL injection changes nothing and returns nothing extra (SEC-IN-02)', 
     expect(res.status).toBe(400);
   });
 
-  test('doctor search: injection in the name finds no doctors', async () => {
-    for (const payload of SQL) {
-      const res = await request(app).get('/api/doctors').query({ name: payload });
-      expect(res.status).toBe(200);
-      expect(res.body.data).toEqual([]);
-    }
+  test.each(SQL)('doctor search: the name %j finds no doctors', async (payload) => {
+    // "%" and "_" are LIKE wildcards: before F-03 they matched every doctor.
+    const res = await request(app).get('/api/doctors').query({ name: payload });
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual([]);
+  });
+
+  test('doctor search still finds a doctor by part of the name', async () => {
+    const doctor = await prisma.doctor.findFirstOrThrow({
+      where: { isActive: true, user: { isActive: true } },
+      include: { user: true },
+    });
+    const part = doctor.user.fullName.split(' ').pop();
+    const res = await request(app).get('/api/doctors').query({ name: part, limit: '100' });
+    expect(res.status).toBe(200);
+    expect(res.body.pagination.totalItems).toBeGreaterThan(0);
   });
 
   test('ids: injection in a query or URL id is refused, never a server error', async () => {
