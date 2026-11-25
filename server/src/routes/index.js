@@ -53,6 +53,8 @@ const PROTECTED = [
 PROTECTED.push(['/users', require('./users.routes')]);
 // CC-51: the logged-in patient's dashboard and appointments (/api/patients/me/...).
 PROTECTED.push(['/patients', require('./patients.routes')]);
+// CC-56: administrator reports (/api/admin/reports/...). Totals and trends only (PRV-05).
+PROTECTED.push(['/admin/reports', require('./admin-reports.routes')]);
 
 // The only public routes allowed.
 const PUBLIC_ROUTES = [

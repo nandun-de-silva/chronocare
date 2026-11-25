@@ -935,16 +935,16 @@ These endpoints depend on the final CC-12 priority decisions. Seeded lookup valu
 | GET | `/api/admin/reports` | Admin | List available report types |
 | GET | `/api/admin/reports/appointments` | Admin | Appointment activity |
 | GET | `/api/admin/reports/cancellations` | Admin | Cancellation totals and rate |
-| GET | `/api/admin/reports/clinics` | Admin, if implemented | Clinic activity |
-| GET | `/api/admin/reports/services` | Admin, if implemented | Service demand |
-| GET | `/api/admin/reports/users` | Admin, if implemented | User activity |
+| GET | `/api/admin/reports/clinics` | Admin | Clinic activity |
+| GET | `/api/admin/reports/services` | Admin | Service demand |
+| GET | `/api/admin/reports/users` | Admin | User activity |
 
 Common query parameters:
 
 - `from`
 - `to`
 - `clinicId`
-- `doctorId`
+- `doctorId` (not built in CC-56; the appointment activity report shows a by-doctor breakdown instead)
 - `groupBy`, where supported (`day`, `week`, `month`)
 
 The default reporting period is the last 30 days.
@@ -952,6 +952,17 @@ The default reporting period is the last 30 days.
 Reports should return aggregate totals and trends rather than identifiable patient details unless an explicitly approved report requires otherwise.
 
 The cancellation-rate formula must be defined once and applied consistently.
+
+Built in CC-56 (`services/admin-reports.service.js`). The definitions, used by every report:
+
+- **Period:** the appointment date (its time slot's start, Sri Lanka time), from `from` to `to` inclusive. `to` before `from` answers `400 VALIDATION_ERROR`; the longest period is one year. Unknown query parameters are refused.
+- **Booked:** the appointment reached Confirmed (`confirmedAt` is set), whatever its status is now. Pending holds that expired are not counted. A rescheduled appointment keeps its row, so it counts once.
+- **Cancellation rate:** cancelled ÷ booked × 100, to one decimal place (`null` when nothing was booked). *By patient* is `cancellationSource = PATIENT`; *by clinic* is DOCTOR, RECEPTIONIST or ADMIN.
+- **Week:** starts on Monday; the trend lists every day, week or month in the period, with 0 where there is nothing.
+- **Privacy (FR-RPT-09, PRV-05):** every figure comes from a `COUNT(*) ... GROUP BY` query; no patient field is selected. Doctor, clinic and service names are shown because they are public.
+- **User activity:** new patient registrations, `LOGIN_SUCCESS` and `LOGIN_FAILED` audit rows in the period, and accounts active today by role. Accounts are not tied to one clinic, so `clinicId` does not apply (`clinicFilterApplies: false`).
+
+Every answer has `type`, `name`, `from`, `to`, `clinicId`, `groupBy`, `generatedAt`, `empty` (true when there is nothing to show, FR-RPT-10), `totals` and `trend` (`[{ label, value }]`, or one count per measure for user activity), plus `byClinic` and `byDoctor` (appointments), `clinics` (clinic activity), or `services` and `specialisations` (service demand). The page shows each chart with the same figures in a table (FR-RPT-11) and can download them as CSV.
 
 ### 12.2 Audit log
 
