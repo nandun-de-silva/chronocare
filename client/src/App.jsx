@@ -85,7 +85,6 @@ export default function App() {
           }
         />
 
-
         {/* Authentication */}
         <Route path="login" element={<LoginPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
