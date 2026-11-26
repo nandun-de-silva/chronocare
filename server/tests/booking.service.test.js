@@ -86,7 +86,9 @@ describe('Booking service', () => {
     jest.clearAllMocks();
 
     tx = {
-      $queryRaw: jest.fn().mockResolvedValue([]),
+      // Row locks (Patient FOR UPDATE; CC-92 Doctor, Clinic, Service FOR SHARE).
+      // MySQL returns BOOLEAN columns as 1 or 0 in raw queries.
+      $queryRaw: jest.fn().mockResolvedValue([{ id: 1, isActive: 1 }]),
 
       patient: {
         findUnique: jest.fn().mockResolvedValue(patient),
@@ -325,6 +327,28 @@ describe('Booking service', () => {
       expect(tx.appointment.create).not.toHaveBeenCalled();
     });
 
+    // CC-92: the slot read can show an old "active" value; the locked row decides.
+    it.each([
+      ['doctor', 2, 'DOCTOR_NOT_AVAILABLE'],
+      ['clinic', 3, 'CLINIC_NOT_AVAILABLE'],
+      ['service', 4, 'SERVICE_NOT_AVAILABLE'],
+    ])(
+      'refuses when the locked %s row is inactive although the first read said active',
+      async (_name, call, code) => {
+        tx.$queryRaw.mockImplementation(async () => {
+          const n = tx.$queryRaw.mock.calls.length;
+          return [{ id: 1, isActive: n === call ? 0 : 1 }];
+        });
+
+        await expect(bookingService.createPendingBooking(validBookingInput)).rejects.toMatchObject({
+          status: 409,
+          code,
+        });
+
+        expect(tx.appointment.create).not.toHaveBeenCalled();
+      },
+    );
+
     it('rejects an unavailable service', async () => {
       tx.service.findUnique.mockResolvedValue({
         ...service,
@@ -472,8 +496,11 @@ describe('Booking service', () => {
           emailCopyEnabled: true,
         },
       },
+      serviceId: 30,
       lastTimeSlot: {
         session: {
+          doctorId: 5,
+          clinicId: 10,
           doctor: {
             user: {
               id: 8,
@@ -602,6 +629,42 @@ describe('Booking service', () => {
       });
 
       expect(tx.appointmentStatusHistory.create).not.toHaveBeenCalled();
+    });
+
+    // CC-92: a hold made just before a deactivation must not become Confirmed.
+    it.each([
+      ['doctor', 2],
+      ['clinic', 3],
+      ['service', 4],
+    ])('refuses to confirm when the %s was deactivated during the hold', async (_name, call) => {
+      tx.appointment.findFirst.mockResolvedValue(existingAppointment);
+      tx.$queryRaw.mockImplementation(async () => {
+        const n = tx.$queryRaw.mock.calls.length;
+        return [{ id: 1, isActive: n === call - 1 ? 0 : 1 }];
+      });
+
+      await expect(
+        bookingService.confirmBooking({ appointmentId: 100, patientId: 3, userId: 7 }),
+      ).rejects.toMatchObject({ status: 409, code: 'BOOKING_NO_LONGER_AVAILABLE' });
+
+      expect(tx.appointment.updateMany).not.toHaveBeenCalled();
+      expect(tx.appointmentStatusHistory.create).not.toHaveBeenCalled();
+    });
+
+    it('locks the doctor, clinic and service rows in that order before confirming', async () => {
+      tx.appointment.findFirst.mockResolvedValue(existingAppointment);
+      // Stop at the conditional update: only the locks taken before it matter here.
+      tx.appointment.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        bookingService.confirmBooking({ appointmentId: 100, patientId: 3, userId: 7 }),
+      ).rejects.toMatchObject({ code: 'HOLD_EXPIRED' });
+
+      const sql = tx.$queryRaw.mock.calls.map(([parts]) => parts.join('?'));
+      expect(sql[0]).toMatch(/FROM Doctor WHERE id = \? FOR SHARE/);
+      expect(sql[1]).toMatch(/FROM Clinic WHERE id = \? FOR SHARE/);
+      expect(sql[2]).toMatch(/FROM Service WHERE id = \? FOR SHARE/);
+      expect(tx.$queryRaw.mock.calls.map((c) => c[1])).toEqual([5, 10, 30]);
     });
   });
 
