@@ -595,9 +595,9 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
           include: {
             user: {
               select: {
-                        id: true,
-                        emailCopyEnabled: true,
-                      },
+                id: true,
+                emailCopyEnabled: true,
+              },
             },
           },
         },
