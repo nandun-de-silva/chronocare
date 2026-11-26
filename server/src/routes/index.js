@@ -60,9 +60,6 @@ PROTECTED.push(['/admin/reports', require('./admin-reports.routes')]);
 // CC-49: the authenticated doctor's dashboard (/api/doctors/me/...).
 PROTECTED.push(['/doctors', require('./doctors.routes')]);
 
-// CC-53: the logged-in user's in-app notifications (/api/notifications/...). Every role.
-PROTECTED.push(['/notifications', require('./notifications.routes')]);
-
 // The only public routes allowed.
 const PUBLIC_ROUTES = [
   'GET /health',
