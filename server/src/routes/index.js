@@ -63,6 +63,9 @@ PROTECTED.push(['/doctors', require('./doctors.routes')]);
 // CC-53: the logged-in user's in-app notifications (/api/notifications/...). Every role.
 PROTECTED.push(['/notifications', require('./notifications.routes')]);
 
+// CC-54: reception (/api/reception/...). Receptionists only.
+PROTECTED.push(['/reception', require('./reception.routes')]);
+
 // The only public routes allowed.
 const PUBLIC_ROUTES = [
   'GET /health',

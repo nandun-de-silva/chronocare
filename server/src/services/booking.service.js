@@ -233,6 +233,13 @@ async function expireExpiredPatientHolds(tx, patientId, cutoff, now) {
   return expiredCount;
 }
 
+/**
+ * staff (CC-54): { clinicIds, ip } when a receptionist books for a registered patient
+ * (FR-REC-04). The same checks run, with three differences: userId is the receptionist,
+ * the slot must be at one of their clinics, and there is no ten-minute hold: the
+ * appointment is Confirmed at once, because the patient is on the phone or at the desk.
+ * The patient and doctor are notified and the receptionist's action is audited (FR-REC-15).
+ */
 async function createPendingBooking({
   patientId,
   userId,
@@ -240,6 +247,7 @@ async function createPendingBooking({
   serviceId,
   consultationTypeId,
   reason,
+  staff,
 }) {
   validatePositiveId(patientId, 'patientId');
   validatePositiveId(userId, 'userId');
@@ -252,7 +260,7 @@ async function createPendingBooking({
   const holdCutoff = getHoldCutoff(now);
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    const booked = await prisma.$transaction(async (tx) => {
       // Serialise booking attempts made by the same patient. This protects
       // against simultaneous requests for overlapping, different time slots.
       await tx.$queryRaw`
@@ -275,7 +283,7 @@ async function createPendingBooking({
         },
       });
 
-      if (!patient || patient.userId !== userId || !patient.user.isActive) {
+      if (!patient || (!staff && patient.userId !== userId) || !patient.user.isActive) {
         throw new BookingServiceError(
           'A valid patient profile is required to book an appointment.',
           403,
@@ -283,7 +291,8 @@ async function createPendingBooking({
         );
       }
 
-      if (!patient.user.emailVerifiedAt) {
+      // A walk-in patient booked by reception has not set up the account yet (FR-REC-06).
+      if (!staff && !patient.user.emailVerifiedAt) {
         throw new BookingServiceError(
           'Please verify your email address before booking an appointment.',
           403,
@@ -314,6 +323,15 @@ async function createPendingBooking({
       });
 
       if (!slot || !slot.isActive || !slot.session.isActive) {
+        throw new BookingServiceError(
+          'The selected time slot is not available.',
+          409,
+          'SLOT_NOT_AVAILABLE',
+        );
+      }
+
+      // CC-54: reception books only at its own clinics (FR-RBAC-08).
+      if (staff && !staff.clinicIds.includes(slot.session.clinicId)) {
         throw new BookingServiceError(
           'The selected time slot is not available.',
           409,
@@ -499,7 +517,8 @@ async function createPendingBooking({
           timeSlotId,
           serviceId,
           consultationTypeId,
-          status: 'Pending',
+          status: staff ? 'Confirmed' : 'Pending',
+          ...(staff ? { confirmedAt: now } : {}),
           serviceNameSnapshot: service.name,
           feeSnapshot: doctor.consultationFee ?? 0,
           reason: cleanReason,
@@ -517,18 +536,67 @@ async function createPendingBooking({
         data: {
           appointmentId: appointment.id,
           previousStatus: null,
-          newStatus: 'Pending',
+          newStatus: staff ? 'Confirmed' : 'Pending',
           newTimeSlotId: timeSlotId,
           changedByUserId: userId,
-          reason: 'Appointment slot held for ten minutes.',
+          reason: staff
+            ? 'Booked by reception for the patient.'
+            : 'Appointment slot held for ten minutes.',
         },
       });
+
+      if (staff) {
+        await tx.auditLog.create({
+          data: {
+            userId,
+            action: 'APPOINTMENT_BOOKED_BY_RECEPTION',
+            recordType: 'Appointment',
+            recordId: String(appointment.id),
+            ipAddress: staff.ip || null,
+          },
+        });
+        // FR-NOT-01 and FR-NOT-04, as for a patient's own confirmation.
+        const [patientUser, doctorUser] = await Promise.all([
+          tx.user.findUnique({
+            where: { id: patient.userId },
+            select: notifications.NOTIFY_USER_SELECT,
+          }),
+          tx.user.findUnique({
+            where: { id: doctor.user.id },
+            select: notifications.NOTIFY_USER_SELECT,
+          }),
+        ]);
+        const what = notifications.describeAppointment({
+          reference: appointment.reference,
+          startsAt: slot.startsAt,
+          doctorName: doctorUser.fullName,
+          clinicName: clinic.name,
+        });
+        await notifications.notify(tx, {
+          user: patientUser,
+          appointmentId: appointment.id,
+          type: 'BOOKING_CONFIRMED',
+          title: 'Your ChronoCare appointment is confirmed',
+          message: `The clinic reception booked your appointment ${what}.`,
+        });
+        await notifications.notify(tx, {
+          user: doctorUser,
+          appointmentId: appointment.id,
+          type: 'BOOKING_CONFIRMED',
+          title: 'New appointment booked with you',
+          message: `Reception booked appointment ${appointment.reference} on ${notifications.when(
+            slot.startsAt,
+          )} at ${clinic.name}.`,
+        });
+      }
 
       return tx.appointment.findUnique({
         where: { id: appointment.id },
         include: buildAppointmentInclude(),
       });
     });
+    if (staff) notifications.deliverSoon();
+    return booked;
   } catch (error) {
     if (isSlotAllocationUniqueConstraintError(error)) {
       throw new BookingServiceError('This time slot has already been reserved.', 409, 'SLOT_TAKEN');
@@ -727,4 +795,5 @@ module.exports = {
   getHoldCutoff,
   expireExpiredHoldForSlot,
   isSlotAllocationUniqueConstraintError,
+  lockBookingRows,
 };

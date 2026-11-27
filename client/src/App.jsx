@@ -9,6 +9,11 @@ import LoginPage from './pages/LoginPage.jsx';
 import MfaSetupPage from './pages/admin/MfaSetupPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import AuditLogPage from './pages/admin/AuditLogPage.jsx';
+import ReceptionDayPage from './pages/reception/ReceptionDayPage.jsx';
+import ReceptionPatientsPage from './pages/reception/ReceptionPatientsPage.jsx';
+import ReceptionBookPage from './pages/reception/ReceptionBookPage.jsx';
+import ReceptionAppointmentPage from './pages/reception/ReceptionAppointmentPage.jsx';
+import ReceptionSchedulesPage from './pages/reception/ReceptionSchedulesPage.jsx';
 import ReportsPage from './pages/admin/ReportsPage.jsx';
 import DoctorListPage from './pages/DoctorListPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
@@ -127,6 +132,48 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AuditLogPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-54 reception */}
+        <Route
+          path="reception"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionDayPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reception/patients"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionPatientsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reception/book/:patientId"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionBookPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reception/appointments/:appointmentId"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionAppointmentPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reception/schedules"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionSchedulesPage />
             </RequireRole>
           }
         />

@@ -765,6 +765,24 @@ The server must:
 - Initiate the approved account setup process.
 - Record the receptionist actor and clinic context.
 
+### 8.4 As built (CC-54)
+
+All `/api/reception/...` routes are for receptionists only (administrators get `403`, FR-REC-14). The clinic scope is `req.user.clinicIds`; another clinic's appointment answers `404`.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/reception/day?date=&clinicId=&doctorId=&status=` | Day view: confirmed appointments at my clinics, arrival indicator, counts, open support requests (FR-REC-01, 02) |
+| GET | `/api/reception/schedules?date=` | Sessions and slots, free or booked, view only (FR-REC-11) |
+| GET | `/api/reception/patients?q=` | Search by name, phone, reference, NIC or passport; NIC masked (FR-REC-03) |
+| POST | `/api/reception/patients/walk-in` | Register a walk-in: same formats and duplicate checks as registration, no password, one-time setup link (FR-REC-06). A duplicate answers `409 PATIENT_EXISTS` (staff only, so not an enumeration risk) |
+| GET | `/api/reception/doctors` | Doctors at my clinics with services and consultation types, for the booking form |
+| POST | `/api/reception/appointments` | Book for a patient with the booking service; Confirmed at once, no hold (FR-REC-04, 05) |
+| GET | `/api/reception/appointments/:id` | One appointment |
+| POST, DELETE | `/api/reception/appointments/:id/arrival` | Mark or undo arrival, on the appointment day (FR-REC-09) |
+| POST | `/api/reception/appointments/:id/complete` | Completed after the start time, if the doctor has not (FR-REC-10) |
+
+Reschedule and cancel use the general `PATCH /api/appointments/:id/reschedule` and `POST /api/appointments/:id/cancel` (CC-48), which accept receptionists for their clinics. Reception is not bound by the patients' 2-hour limit and must give a reason to cancel (FR-REC-07, 08). Every action writes an audit row (FR-REC-15).
+
 ---
 
 ## 9. Support requests, replies and FAQs

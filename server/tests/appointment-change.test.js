@@ -57,7 +57,7 @@ function loggedInAs(role) {
       role: { code: role },
       patient: role === 'PATIENT' ? { id: PATIENT_ID } : null,
       doctor: role === 'DOCTOR' ? { id: 4 } : null,
-      receptionistClinics: [],
+      receptionistClinics: role === 'RECEPTIONIST' ? [{ clinicId: 1 }] : [],
     },
   });
 }
@@ -140,10 +140,50 @@ beforeEach(() => {
 });
 
 describe('who may change an appointment', () => {
-  it.each(['DOCTOR', 'RECEPTIONIST', 'ADMIN'])('%s gets 403 in CC-48', async (role) => {
+  it.each(['DOCTOR', 'ADMIN'])('%s gets 403', async (role) => {
     loggedInAs(role);
     const res = await send('post', '/appointments/300/cancel', { reason: 'x' });
     expect(res.status).toBe(403);
+  });
+
+  // CC-54: reception reschedules and cancels at its own clinics (FR-REC-07, 08).
+  it("a receptionist reaches only their clinics' appointments and must give a reason", async () => {
+    loggedInAs('RECEPTIONIST');
+    expect((await send('post', '/appointments/300/cancel', {})).status).toBe(400);
+
+    const res = await send('post', '/appointments/300/cancel', { reason: 'Patient phoned' });
+    expect(res.status).toBe(200);
+    expect(tx.appointment.findFirst.mock.calls[0][0].where).toEqual({
+      id: 300,
+      lastTimeSlot: { is: { session: { is: { clinicId: { in: [1] } } } } },
+    });
+    expect(tx.appointment.update.mock.calls[0][0].data).toMatchObject({
+      cancellationSource: 'RECEPTIONIST',
+      cancellationReason: 'Patient phoned',
+    });
+    expect(written()[0].message).toContain('cancelled by the clinic reception');
+  });
+
+  it('reception may still change it inside the 2 hours (FR-REC-07)', async () => {
+    loggedInAs('RECEPTIONIST');
+    tx.appointment.findFirst.mockImplementation(async ({ where }) =>
+      typeof where.id === 'number'
+        ? appointmentRow({
+            lastTimeSlot: { ...appointmentRow().lastTimeSlot, startsAt: inHours(1) },
+          })
+        : null,
+    );
+    const res = await send('post', '/appointments/300/cancel', { reason: 'Doctor ill' });
+    expect(res.status).toBe(200);
+  });
+
+  it('a new slot at another clinic is refused for reception', async () => {
+    loggedInAs('RECEPTIONIST');
+    tx.timeSlot.findUnique.mockResolvedValue(
+      newSlot({ session: { ...newSlot().session, clinicId: 2 } }),
+    );
+    const res = await send('patch', '/appointments/300/reschedule', { newTimeSlotId: 950 });
+    expect(res.body.error.code).toBe('SLOT_NOT_AVAILABLE');
   });
 
   it("another patient's appointment answers 404 (filtered by the session's patientId)", async () => {
