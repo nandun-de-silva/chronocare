@@ -778,6 +778,7 @@ The server must:
 | PATCH | `/api/support/requests/:requestId/status` | Assigned clinic staff, Admin | Update status |
 | POST | `/api/support/requests/:requestId/reopen` | Request owner, if eligible | Reopen resolved request |
 | POST | `/api/support/requests/:requestId/escalate` | Assigned clinic staff | Escalate request |
+| GET | `/api/support/appointment-options` | Patient | The patient's own appointments for the support form (CC-44) |
 
 Example:
 
@@ -789,7 +790,7 @@ Example:
 }
 ```
 
-The server generates the support reference and initial status.
+The server generates the support reference and initial status. The subject is 1 to 200 characters and the description 1 to 2000 characters (a design choice, because CC-4 gives no number). CC-44 builds the patient routes (submit, list, view). Staff routes are CC-52.
 
 Patients may access only their own requests. Receptionists are restricted to assigned clinics. Administrators may access permitted system-wide requests.
 
@@ -818,6 +819,16 @@ Patients may reply while a request is eligible for replies. Reopening a resolved
 | DELETE | `/api/admin/faqs/:faqId` | Admin | Deactivate FAQ |
 
 FAQ deletion should use deactivation where historical traceability is required.
+
+### 9.4 As built (CC-52)
+
+- Staff use `GET /api/support/staff/requests?status=&type=&escalated=&page=` and `GET /api/support/staff/requests/:requestId` (receptionists: their clinics, from the session; administrators: all). Patients keep the CC-44 routes. A request outside the caller's scope answers `404`.
+- `POST .../replies` (patient, receptionist, administrator; not when Closed, `409 REQUEST_CLOSED`). A staff reply to an Open request moves it to In Progress.
+- `PATCH .../status` (staff). Allowed: Open to In Progress, Resolved or Closed; In Progress to Resolved or Closed; Resolved to In Progress or Closed; Closed is final (`409 INVALID_STATUS_CHANGE`).
+- `POST .../reopen` (the patient, within 7 days of Resolved, `409 REOPEN_WINDOW_PASSED`). An hourly job closes requests Resolved more than 7 days ago.
+- `POST .../escalate` (receptionist, Could, FR-SUP-13); administrators filter with `escalated=true`.
+- Every reply and status change writes its audit row and the patient's notification in the same transaction. Notifications never quote the message.
+- `GET /api/faqs` is public and returns the active FAQs and each active clinic's address, phone, email and opening hours. FAQ editing by administrators (FR-SUP-14, Could) is not built.
 
 ---
 

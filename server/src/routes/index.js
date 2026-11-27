@@ -40,11 +40,13 @@ const PUBLIC = [
   ['/auth', require('./auth.routes')],
   ['', searchRouter],
   ['/doctors', doctorCatalogRouter],
+  ['/faqs', require('./faq.routes')], // CC-52 help page
 ];
 
 const PROTECTED = [
   ['/auth', require('./session.routes')],
   ['/admin', require('./admin.routes')],
+  ['/support', require('./support.routes')], // CC-44
   ['', bookingRouter],
   ['', availabilityRouter],
 ];
@@ -79,6 +81,7 @@ const PUBLIC_ROUTES = [
   'GET /specialisations',
   'GET /clinics',
   'GET /consultation-types',
+  'GET /faqs', // CC-52 help page (FR-SUP-12)
 ];
 
 function build(mounts) {
