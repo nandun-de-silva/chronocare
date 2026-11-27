@@ -34,6 +34,12 @@ import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
 import AppointmentDetailPage from './pages/AppointmentDetailPage.jsx';
 import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
+
+// CC-44 patient support request pages
+import SupportDetailPage from './pages/support/SupportDetailPage.jsx';
+import SupportFormPage from './pages/support/SupportFormPage.jsx';
+import SupportRequestsPage from './pages/support/SupportRequestsPage.jsx';
+
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -71,6 +77,32 @@ export default function App() {
           element={
             <RequireRole roles={['PATIENT']}>
               <AppointmentDetailPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-44 patient support requests */}
+        <Route
+          path="support"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <SupportRequestsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="support/new"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <SupportFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="support/:requestId"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <SupportDetailPage />
             </RequireRole>
           }
         />
@@ -199,6 +231,7 @@ export default function App() {
             </RequireRole>
           }
         />
+
         {/* The closure section's temporary page (CC-93) now lives on the profile. */}
         <Route path="account" element={<Navigate to="/profile" replace />} />
         <Route

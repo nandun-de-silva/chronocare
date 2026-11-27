@@ -45,6 +45,7 @@ const PUBLIC = [
 const PROTECTED = [
   ['/auth', require('./session.routes')],
   ['/admin', require('./admin.routes')],
+  ['/support', require('./support.routes')], // CC-44
   ['', bookingRouter],
   ['', availabilityRouter],
 ];

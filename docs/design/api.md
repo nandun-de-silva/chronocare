@@ -778,6 +778,7 @@ The server must:
 | PATCH | `/api/support/requests/:requestId/status` | Assigned clinic staff, Admin | Update status |
 | POST | `/api/support/requests/:requestId/reopen` | Request owner, if eligible | Reopen resolved request |
 | POST | `/api/support/requests/:requestId/escalate` | Assigned clinic staff | Escalate request |
+| GET | `/api/support/appointment-options` | Patient | The patient's own appointments for the support form (CC-44) |
 
 Example:
 
@@ -789,7 +790,7 @@ Example:
 }
 ```
 
-The server generates the support reference and initial status.
+The server generates the support reference and initial status. The subject is 1 to 200 characters and the description 1 to 2000 characters (a design choice, because CC-4 gives no number). CC-44 builds the patient routes (submit, list, view). Staff routes are CC-52.
 
 Patients may access only their own requests. Receptionists are restricted to assigned clinics. Administrators may access permitted system-wide requests.
 
