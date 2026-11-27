@@ -852,6 +852,15 @@ Notification jobs must be retryable and designed to avoid duplicate delivery whe
 
 Email and SMS content must not expose unnecessary medical details. Content must follow the applicable privacy requirements.
 
+### 10.2 As built (CC-53)
+
+- `GET /api/notifications?page=1` returns `{ items, total, unread, page, pageSize }`, 20 per page, newest first. Only the caller's own in-app rows (`userId` from the session, `channel = IN_APP`); another user's notification answers `404` on `PATCH .../read`.
+- `GET /api/notifications/unread-count` returns `{ unread }`. `POST /api/notifications/read-all` returns `{ updated }`.
+- Preferences are not a separate endpoint: patients set "reminders" and "email copies" on their profile (CC-50, `PATCH /api/users/me`). The notification service honours both.
+- One shared function, `notify(tx, ...)` in `server/src/services/notification.service.js`, writes the in-app row and, if email copies are on, a `PENDING` email row inside the change's transaction. After the commit `deliverSoon()` sends the email rows and marks each `SENT` or `FAILED`; the API also runs the sender every minute. Each row is claimed with a conditional update before it is sent, so it is emailed once even if two runs overlap.
+- The reminder job runs every 5 minutes and adds one reminder for each Confirmed or Rescheduled appointment that starts in the next 24 hours. The appointment row is locked while checking, so the reminder is made once.
+- Messages contain only the reference, date, time, clinic, doctor and (for the patient's confirmation) the consultation type. Never the reason for visit, the service or notes (FR-NOT-12).
+
 ---
 
 ## 11. Administrator endpoints

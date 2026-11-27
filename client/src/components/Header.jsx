@@ -2,6 +2,7 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/auth-context';
+import NotificationLink from './NotificationLink.jsx';
 
 const linkClass = ({ isActive }) =>
   `rounded px-3 py-2 text-sm font-medium text-white ${isActive ? 'bg-brand-700' : 'hover:bg-brand-700'}`;
@@ -48,6 +49,7 @@ export default function Header() {
                   </NavLink>
                 </>
               )}
+              <NotificationLink className={linkClass} />
               <NavLink to="/change-password" className={linkClass}>
                 Change password
               </NavLink>

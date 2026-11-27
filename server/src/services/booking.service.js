@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const prisma = require('../lib/prisma');
+const notifications = require('./notification.service');
 
 const HOLD_MINUTES = 10;
 const ACTIVE_APPOINTMENT_STATUSES = ['Pending', 'Confirmed', 'Rescheduled'];
@@ -515,24 +516,27 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
   const now = new Date();
   const holdCutoff = getHoldCutoff(now);
 
-  return prisma.$transaction(async (tx) => {
+  const confirmed = await prisma.$transaction(async (tx) => {
     const existing = await tx.appointment.findFirst({
       where: {
         id: appointmentId,
         patientId,
       },
       include: {
+        consultationType: {
+          select: { name: true },
+        },
         lastTimeSlot: {
           include: {
             session: {
               include: {
+                clinic: {
+                  select: { name: true },
+                },
                 doctor: {
                   include: {
                     user: {
-                      select: {
-                        id: true,
-                        emailCopyEnabled: true,
-                      },
+                      select: notifications.NOTIFY_USER_SELECT,
                     },
                   },
                 },
@@ -543,10 +547,7 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
         patient: {
           include: {
             user: {
-              select: {
-                id: true,
-                emailCopyEnabled: true,
-              },
+              select: notifications.NOTIFY_USER_SELECT,
             },
           },
         },
@@ -599,60 +600,34 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
       },
     });
 
-    const patientUser = existing.patient.user;
-    const doctorUser = existing.lastTimeSlot.session.doctor.user;
+    // CC-53: in-app notifications and email copies for the patient (FR-NOT-01) and the
+    // doctor (FR-NOT-04). Only the details FR-NOT-12 allows: no reason or service.
+    const { session } = existing.lastTimeSlot;
+    const what = notifications.describeAppointment({
+      reference: existing.reference,
+      startsAt: existing.lastTimeSlot.startsAt,
+      doctorName: session.doctor.user.fullName,
+      clinicName: session.clinic.name,
+    });
 
-    const notificationMessage = `Your appointment ${existing.reference} has been confirmed.`;
+    await notifications.notify(tx, {
+      user: existing.patient.user,
+      appointmentId,
+      type: 'BOOKING_CONFIRMED',
+      title: 'Your ChronoCare appointment is confirmed',
+      message:
+        `Your appointment ${what} is confirmed. ` +
+        `Consultation type: ${existing.consultationType?.name ?? 'not given'}.`,
+    });
 
-    const notifications = [
-      {
-        userId: patientUser.id,
-        appointmentId,
-        type: 'BOOKING_CONFIRMED',
-        channel: 'IN_APP',
-        status: 'PENDING',
-        title: 'Appointment confirmed',
-        message: notificationMessage,
-      },
-      {
-        userId: doctorUser.id,
-        appointmentId,
-        type: 'BOOKING_CONFIRMED',
-        channel: 'IN_APP',
-        status: 'PENDING',
-        title: 'New appointment confirmed',
-        message: `Appointment ${existing.reference} has been confirmed.`,
-      },
-    ];
-
-    // Queue email notification records only where the relevant account
-    // has enabled email copies. This does not itself send an email.
-    if (patientUser.emailCopyEnabled) {
-      notifications.push({
-        userId: patientUser.id,
-        appointmentId,
-        type: 'BOOKING_CONFIRMED',
-        channel: 'EMAIL',
-        status: 'PENDING',
-        title: 'Appointment confirmed',
-        message: notificationMessage,
-      });
-    }
-
-    if (doctorUser.emailCopyEnabled) {
-      notifications.push({
-        userId: doctorUser.id,
-        appointmentId,
-        type: 'BOOKING_CONFIRMED',
-        channel: 'EMAIL',
-        status: 'PENDING',
-        title: 'New appointment confirmed',
-        message: `Appointment ${existing.reference} has been confirmed.`,
-      });
-    }
-
-    await tx.notification.createMany({
-      data: notifications,
+    await notifications.notify(tx, {
+      user: session.doctor.user,
+      appointmentId,
+      type: 'BOOKING_CONFIRMED',
+      title: 'New appointment booked with you',
+      message: `A patient booked appointment ${existing.reference} on ${notifications.when(
+        existing.lastTimeSlot.startsAt,
+      )} at ${session.clinic.name}.`,
     });
 
     return tx.appointment.findUnique({
@@ -660,6 +635,11 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
       include: buildAppointmentInclude(),
     });
   });
+
+  // After the commit: send the email copies. A failed email never undoes the booking
+  // (FR-NOT-10).
+  notifications.deliverSoon();
+  return confirmed;
 }
 
 async function expireHolds(now = new Date()) {

@@ -34,6 +34,7 @@ import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
 import AppointmentDetailPage from './pages/AppointmentDetailPage.jsx';
 import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
+import NotificationsPage from './pages/notifications/NotificationsPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -71,6 +72,16 @@ export default function App() {
           element={
             <RequireRole roles={['PATIENT']}>
               <AppointmentDetailPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-53 notifications, for every role */}
+        <Route
+          path="notifications"
+          element={
+            <RequireRole roles={['PATIENT', 'DOCTOR', 'RECEPTIONIST', 'ADMIN']}>
+              <NotificationsPage />
             </RequireRole>
           }
         />
