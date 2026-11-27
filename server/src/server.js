@@ -1,4 +1,3 @@
-
 'use strict';
 
 // Starts the API. Building the app lives in app.js, so tests can use the app
