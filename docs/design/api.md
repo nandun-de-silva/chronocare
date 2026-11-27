@@ -538,7 +538,7 @@ The server must:
 
 The replacement slot determines the current doctor and clinic through its session relationship.
 
-The two-hour restriction remains a proposed policy until confirmed by the team through CC-3 and CC-11.
+As built (CC-48): the two-hour limit (AS-18) applies to patients: inside it the API answers `409 TOO_LATE_TO_CHANGE` with the clinic's phone number in the message. Only Confirmed or Rescheduled appointments that have not started can change (`409 APPOINTMENT_NOT_CHANGEABLE`, `409 APPOINTMENT_STARTED`). The new slot must belong to the same doctor (`409 DIFFERENT_DOCTOR`). The slot allocation row is moved to the new slot in one `UPDATE`, so the unique `timeSlotId` index refuses a slot taken at the same moment (`409 SLOT_TAKEN`) and the appointment keeps its original slot. Another patient's appointment answers `404`. The response is `{ id, reference, status: "Rescheduled", startsAt, endsAt }`.
 
 ### 5.4 Cancel an appointment
 
@@ -562,6 +562,8 @@ The server must:
 - Queue notifications after the transaction commits.
 
 The appointment and its history must remain available for permitted historical access.
+
+As built (CC-48): the reason is optional for a patient (chosen from a short list, FR-RSC-04) and required for staff (FR-REC-08). The same two-hour, status and ownership rules as 5.3 apply. The response is `{ id, reference, status: "Cancelled" }`. Notifications say who cancelled but never include the reason.
 
 ### 5.5 Arrival and completion
 

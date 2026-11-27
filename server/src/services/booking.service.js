@@ -72,6 +72,29 @@ function isSlotAllocationUniqueConstraintError(error) {
   return false;
 }
 
+/**
+ * CC-92: Lock the doctor, clinic and service rows while a booking is made.
+ * Shared locks allow concurrent bookings but prevent deactivation from
+ * committing between the availability check and the booking transaction.
+ */
+async function lockBookingRows(tx, { doctorId, clinicId, serviceId }) {
+  const [doctor] = await tx.$queryRaw`
+    SELECT id, isActive FROM Doctor WHERE id = ${doctorId} FOR SHARE
+  `;
+  const [clinic] = await tx.$queryRaw`
+    SELECT id, isActive FROM Clinic WHERE id = ${clinicId} FOR SHARE
+  `;
+  const [service] = await tx.$queryRaw`
+    SELECT id, isActive FROM Service WHERE id = ${serviceId} FOR SHARE
+  `;
+
+  return {
+    doctorActive: Boolean(doctor?.isActive),
+    clinicActive: Boolean(clinic?.isActive),
+    serviceActive: Boolean(service?.isActive),
+  };
+}
+
 function buildAppointmentInclude() {
   return {
     lastTimeSlot: {
@@ -321,7 +344,14 @@ async function createPendingBooking({
 
       const { doctor, clinic } = slot.session;
 
-      if (!doctor.isActive || !doctor.user.isActive) {
+      // CC-92: Lock the relevant records before checking whether they are active.
+      const locked = await lockBookingRows(tx, {
+        doctorId: doctor.id,
+        clinicId: clinic.id,
+        serviceId,
+      });
+
+      if (!locked.doctorActive || !doctor.isActive || !doctor.user.isActive) {
         throw new BookingServiceError(
           'The selected doctor is not currently available.',
           409,
@@ -329,7 +359,7 @@ async function createPendingBooking({
         );
       }
 
-      if (!clinic.isActive) {
+      if (!locked.clinicActive || !clinic.isActive) {
         throw new BookingServiceError(
           'The selected clinic is not currently available.',
           409,
@@ -364,6 +394,7 @@ async function createPendingBooking({
 
       if (
         !service ||
+        !locked.serviceActive ||
         !service.isActive ||
         !doctorService ||
         service.specialisationId !== doctor.specialisationId
@@ -564,6 +595,21 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
       );
     }
 
+    // CC-92: Lock the doctor, clinic and service before confirming.
+    const locked = await lockBookingRows(tx, {
+      doctorId: existing.lastTimeSlot.session.doctorId,
+      clinicId: existing.lastTimeSlot.session.clinicId,
+      serviceId: existing.serviceId,
+    });
+
+    if (!locked.doctorActive || !locked.clinicActive || !locked.serviceActive) {
+      throw new BookingServiceError(
+        'This doctor, clinic or service stopped taking bookings while you were booking. ' +
+          'Please choose another time or doctor.',
+        409,
+        'BOOKING_NO_LONGER_AVAILABLE',
+      );
+    }
     // The conditional update is the decisive confirmation operation.
     // If expiry or another request wins the race, this update affects zero rows.
     const update = await tx.appointment.updateMany({
@@ -678,4 +724,7 @@ module.exports = {
   confirmBooking,
   expireHolds,
   HOLD_MINUTES,
+  getHoldCutoff,
+  expireExpiredHoldForSlot,
+  isSlotAllocationUniqueConstraintError,
 };
