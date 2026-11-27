@@ -553,7 +553,11 @@ async function undoArrival(actor, appointmentId, { ip } = {}) {
     const a = await lockInMyClinics(tx, actor, appointmentId);
 
     if (a.status === 'Cancelled') {
-      throw httpError(409, 'APPOINTMENT_NOT_ACTIVE', 'A cancelled appointment cannot have its arrival undone.');
+      throw httpError(
+        409,
+        'APPOINTMENT_NOT_ACTIVE',
+        'A cancelled appointment cannot have its arrival undone.',
+      );
     }
 
     if (!a.arrival) return { id: a.id, arrived: false };
@@ -609,14 +613,7 @@ async function complete(actor, appointmentId, { ip } = {}, now = new Date()) {
       },
     });
 
-    await auditRow(
-      tx,
-      'APPOINTMENT_COMPLETED_BY_RECEPTION',
-      actor,
-      ip,
-      'Appointment',
-      a.id,
-    );
+    await auditRow(tx, 'APPOINTMENT_COMPLETED_BY_RECEPTION', actor, ip, 'Appointment', a.id);
 
     return { id: a.id, status: 'Completed' };
   });
