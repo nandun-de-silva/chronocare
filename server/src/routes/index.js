@@ -40,11 +40,13 @@ const PUBLIC = [
   ['/auth', require('./auth.routes')],
   ['', searchRouter],
   ['/doctors', doctorCatalogRouter],
+  ['/faqs', require('./faq.routes')], // CC-52 help page
 ];
 
 const PROTECTED = [
   ['/auth', require('./session.routes')],
   ['/admin', require('./admin.routes')],
+  ['/support', require('./support.routes')], // CC-44
   ['', bookingRouter],
   ['', availabilityRouter],
 ];
@@ -59,6 +61,12 @@ PROTECTED.push(['/admin/reports', require('./admin-reports.routes')]);
 
 // CC-49: the authenticated doctor's dashboard (/api/doctors/me/...).
 PROTECTED.push(['/doctors', require('./doctors.routes')]);
+
+// CC-53: the logged-in user's in-app notifications (/api/notifications/...). Every role.
+PROTECTED.push(['/notifications', require('./notifications.routes')]);
+
+// CC-54: reception (/api/reception/...). Receptionists only.
+PROTECTED.push(['/reception', require('./reception.routes')]);
 
 // The only public routes allowed.
 const PUBLIC_ROUTES = [
@@ -79,6 +87,7 @@ const PUBLIC_ROUTES = [
   'GET /specialisations',
   'GET /clinics',
   'GET /consultation-types',
+  'GET /faqs', // CC-52 help page (FR-SUP-12)
 ];
 
 function build(mounts) {
@@ -90,6 +99,9 @@ function build(mounts) {
 
   return router;
 }
+
+// CC-48: reschedule and cancel (/api/appointments/:appointmentId/reschedule and /cancel).
+PROTECTED.push(['', require('./appointment-change.routes')]);
 
 module.exports = {
   publicRouter: build(PUBLIC),
