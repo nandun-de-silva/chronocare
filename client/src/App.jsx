@@ -25,6 +25,12 @@ import UserAccountsPage from './pages/admin/UserAccountsPage.jsx';
 import UserFormPage from './pages/admin/UserFormPage.jsx';
 import ClosureRequestsPage from './pages/admin/ClosureRequestsPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import SupportDetailPage from './pages/support/SupportDetailPage.jsx';
+import SupportFormPage from './pages/support/SupportFormPage.jsx';
+import SupportRequestsPage from './pages/support/SupportRequestsPage.jsx';
+import StaffSupportListPage from './pages/support/StaffSupportListPage.jsx';
+import StaffSupportDetailPage from './pages/support/StaffSupportDetailPage.jsx';
+import HelpPage from './pages/HelpPage.jsx';
 import DoctorsPage from './pages/admin/DoctorsPage.jsx';
 import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
@@ -41,11 +47,6 @@ import RescheduleAppointmentPage from './pages/appointments/RescheduleAppointmen
 import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
 import NotificationsPage from './pages/notifications/NotificationsPage.jsx';
-
-// CC-44 patient support request pages
-import SupportDetailPage from './pages/support/SupportDetailPage.jsx';
-import SupportFormPage from './pages/support/SupportFormPage.jsx';
-import SupportRequestsPage from './pages/support/SupportRequestsPage.jsx';
 
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -299,6 +300,24 @@ export default function App() {
             </RequireRole>
           }
         />
+        {/* CC-52 staff support and the public help page */}
+        <Route
+          path="staff/support"
+          element={
+            <RequireRole roles={['RECEPTIONIST', 'ADMIN']}>
+              <StaffSupportListPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="staff/support/:requestId"
+          element={
+            <RequireRole roles={['RECEPTIONIST', 'ADMIN']}>
+              <StaffSupportDetailPage />
+            </RequireRole>
+          }
+        />
+        <Route path="help" element={<HelpPage />} />
 
         {/* The closure section's temporary page (CC-93) now lives on the profile. */}
         <Route path="account" element={<Navigate to="/profile" replace />} />

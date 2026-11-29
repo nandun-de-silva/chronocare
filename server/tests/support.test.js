@@ -15,7 +15,7 @@ jest.mock('../src/lib/prisma', () => ({
   clinic: { findFirst: jest.fn() },
   receptionistClinic: { findMany: jest.fn() },
   user: { findMany: jest.fn() },
-  notification: { createMany: jest.fn() },
+  notification: { create: jest.fn() },
   $transaction: jest.fn(),
 }));
 
@@ -67,7 +67,7 @@ beforeEach(() => {
   prisma.auditLog.create.mockResolvedValue({});
   prisma.user.findMany.mockResolvedValue([{ id: 1 }]);
   prisma.receptionistClinic.findMany.mockResolvedValue([{ userId: 9 }]);
-  prisma.notification.createMany.mockResolvedValue({ count: 1 });
+  prisma.notification.create.mockResolvedValue({ id: 1 });
 });
 
 describe('reference', () => {
@@ -128,13 +128,13 @@ describe('POST /api/support/requests', () => {
     expect(res.status).toBe(201);
     expect(prisma.supportRequest.create.mock.calls[0][0].data.clinicId).toBe(5);
     expect(prisma.receptionistClinic.findMany.mock.calls[0][0].where.clinicId).toBe(5);
-    expect(prisma.notification.createMany.mock.calls[0][0].data[0].userId).toBe(9);
+    expect(prisma.notification.create.mock.calls[0][0].data.userId).toBe(9);
   });
 
   it('notifies the administrators when there is no clinic', async () => {
     await post(VALID);
     expect(prisma.user.findMany.mock.calls[0][0].where.role).toEqual({ code: 'ADMIN' });
-    const note = prisma.notification.createMany.mock.calls[0][0].data[0];
+    const note = prisma.notification.create.mock.calls[0][0].data;
     expect(note.userId).toBe(1);
     expect(note.message).not.toContain('parking');
   });
@@ -158,7 +158,7 @@ describe('POST /api/support/requests', () => {
 
   it('keeps the request when the notification fails (FR-NOT-10)', async () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    prisma.notification.createMany.mockRejectedValue(new Error('down'));
+    prisma.notification.create.mockRejectedValue(new Error('down'));
     const res = await post(VALID);
     expect(res.status).toBe(201);
     expect(spy).toHaveBeenCalledWith(expect.stringContaining('SUPPORT_NOTIFICATION_FAILED'));

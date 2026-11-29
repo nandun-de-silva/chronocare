@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const audit = require('../lib/audit');
 const { httpError } = require('../lib/http-error');
 const prisma = require('../lib/prisma');
+const notifications = require('./notification.service');
 
 const TYPE_LABELS = {
   INQUIRY: 'Inquiry',
@@ -74,18 +75,17 @@ async function findRecipientIds(clinicId) {
 async function notifyStaff(request, ip) {
   try {
     const userIds = await findRecipientIds(request.clinicId);
-    if (userIds.length === 0) return;
-    await prisma.notification.createMany({
-      data: userIds.map((userId) => ({
-        userId,
+    // CC-53: the shared notification function; in-app only for staff alerts.
+    for (const userId of userIds) {
+      await notifications.notify(prisma, {
+        user: { id: userId },
         appointmentId: request.appointmentId,
         type: 'SYSTEM',
-        channel: 'IN_APP',
-        status: 'PENDING',
         title: 'New support request',
         message: `Support request ${request.reference} (${TYPE_LABELS[request.type]}) needs a reply.`,
-      })),
-    });
+        email: false,
+      });
+    }
   } catch {
     console.error(`SUPPORT_NOTIFICATION_FAILED request ${request.id}`);
     await audit.record('SUPPORT_NOTIFICATION_FAILED', {
@@ -187,6 +187,12 @@ async function getRequest(id, actor) {
     appointment: row.appointment
       ? { reference: row.appointment.reference, startsAt: row.appointment.lastTimeSlot.startsAt }
       : null,
+    // CC-52: reply while not Closed (FR-SUP-08); reopen a Resolved one within 7 days.
+    canReply: row.status !== 'CLOSED',
+    canReopen:
+      row.status === 'RESOLVED' &&
+      row.resolvedAt !== null &&
+      Date.now() - row.resolvedAt.getTime() <= 7 * 24 * 60 * 60 * 1000,
     // Staff user IDs are not sent to patients.
     replies: row.replies.map((reply) => ({
       id: reply.id,

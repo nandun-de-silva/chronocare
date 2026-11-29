@@ -11,10 +11,12 @@ const app = require('./app');
 const prisma = require('./lib/prisma');
 const bookingService = require('./services/booking.service');
 const { cleanUpOldRows } = require('./services/retention.service');
+const supportStaff = require('./services/support-staff.service');
 const notifications = require('./services/notification.service');
 
 const HOLD_EXPIRY_INTERVAL_MS = 60 * 1000;
 const CLEAN_UP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const SUPPORT_CLOSE_INTERVAL_MS = 60 * 60 * 1000;
 const EMAIL_INTERVAL_MS = 60 * 1000;
 const REMINDER_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -37,8 +39,20 @@ function startCleanUpJob() {
     cleanUpOldRows(prisma).catch((error) => {
       console.error('Daily clean-up failed:', error.message);
     });
+
   run();
   setInterval(run, CLEAN_UP_INTERVAL_MS).unref();
+}
+
+// CC-52: automatically closes support requests resolved more than seven days ago.
+function startSupportCloseJob() {
+  const run = () =>
+    supportStaff.closeOldResolved().catch((error) => {
+      console.error('Support close job failed:', error.code || error.name);
+    });
+
+  run();
+  setInterval(run, SUPPORT_CLOSE_INTERVAL_MS).unref();
 }
 
 // CC-53: sends queued notification emails every minute (rows whose deliverSoon() did not
@@ -56,6 +70,7 @@ function startNotificationJobs() {
 if (env.NODE_ENV !== 'test') {
   startHoldExpiryJob();
   startCleanUpJob();
+  startSupportCloseJob();
   startNotificationJobs();
 }
 
