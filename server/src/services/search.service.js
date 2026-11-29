@@ -7,6 +7,7 @@
 // - Dates in the filters are Sri Lanka dates (Asia/Colombo); the database holds UTC.
 const prisma = require('../lib/prisma');
 const { parseColomboDateTime } = require('../utils/colombo-time');
+const { literal } = require('../utils/like');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NAMED = { select: { id: true, name: true } };
@@ -46,7 +47,7 @@ function buildDoctorWhere(filters, now = new Date()) {
   const and = [{ clinics: { some: { clinic } } }];
 
   // Part of the name, any letter case (FR-SRCH-08; MySQL compares case-insensitively).
-  if (name) and.push({ user: { fullName: { contains: name } } });
+  if (name) and.push({ user: { fullName: { contains: literal(name) } } });
   if (specialisationId) and.push({ specialisationId });
   if (serviceId) and.push({ services: { some: { serviceId, service: { isActive: true } } } });
   if (consultationTypeId) {
@@ -147,7 +148,7 @@ async function searchDoctors(filters, now = new Date()) {
 async function searchServices({ name, specialisationId, page, limit }) {
   const where = {
     isActive: true,
-    ...(name ? { name: { contains: name } } : {}),
+    ...(name ? { name: { contains: literal(name) } } : {}),
     ...(specialisationId ? { specialisationId } : {}),
   };
 

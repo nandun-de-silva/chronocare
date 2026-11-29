@@ -1,6 +1,7 @@
 // Read-only view of the audit log for administrators (CC-57, UC-07, CC-30 section 8).
 // This file only reads: no API route updates or deletes audit rows (SEC-LOG-04).
 const prisma = require('../lib/prisma');
+const { literal } = require('../utils/like');
 
 const PAGE_SIZE = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -19,8 +20,8 @@ function buildWhere({ search, action, from, to }) {
   if (search) {
     where.OR = [
       { recordId: search },
-      { actor: { is: { email: { contains: search } } } },
-      { actor: { is: { fullName: { contains: search } } } },
+      { actor: { is: { email: { contains: literal(search) } } } },
+      { actor: { is: { fullName: { contains: literal(search) } } } },
     ];
   }
   return where;

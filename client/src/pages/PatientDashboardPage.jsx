@@ -143,6 +143,12 @@ export default function PatientDashboardPage() {
                 ))}
               </ul>
             )}
+            <Link
+              to="/notifications"
+              className="mt-3 inline-block text-sm font-medium text-brand-700 underline"
+            >
+              See all notifications
+            </Link>
           </section>
 
           <section aria-labelledby="services-heading">

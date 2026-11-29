@@ -134,6 +134,7 @@ const api = (method, path, body) => {
   return body ? r.send(body) : r;
 };
 const afterAnswer = () => new Promise((resolve) => setImmediate(resolve));
+const notificationRows = () => prisma.tx.notification.create.mock.calls.map((c) => c[0].data);
 const auditActions = () => prisma.tx.auditLog.create.mock.calls.map((c) => c[0].data.action);
 const countActive = async ({ where }) => where.id.in.length; // every id sent is active
 
@@ -451,13 +452,16 @@ describe('affected appointments (UC-40, FR-ADM-08)', () => {
       previousTimeSlotId: 900,
     });
     expect(auditActions()).toEqual(['APPOINTMENT_CANCELLED']);
-    expect(prisma.tx.notification.create).toHaveBeenCalledTimes(2);
-    expect(sendMail.mock.calls.map((c) => c[0].to).sort()).toEqual([
-      '40@example.com',
-      '60@example.com',
+    // CC-53: an in-app notification and a queued email copy for the patient and the doctor.
+    const rows = notificationRows();
+    expect(rows.map((r) => `${r.userId} ${r.channel}`).sort()).toEqual([
+      '40 EMAIL',
+      '40 IN_APP',
+      '60 EMAIL',
+      '60 IN_APP',
     ]);
-    // No medical details in the email (PRV-06).
-    expect(sendMail.mock.calls[0][0].text).not.toContain('Heart Assessment');
+    // No medical details in any notification (PRV-06).
+    for (const r of rows) expect(r.message).not.toContain('Heart Assessment');
   });
 
   it('does not overwrite a change made meanwhile (UC-40 3d)', async () => {
@@ -511,7 +515,8 @@ describe('affected appointments (UC-40, FR-ADM-08)', () => {
     expect(where.session.doctor).toMatchObject({ id: 9, isActive: true, specialisationId: 1 });
     expect(where.activeAllocation).toBeNull();
     expect(auditActions()).toEqual(['APPOINTMENT_REASSIGNED']);
-    expect(sendMail).toHaveBeenCalledTimes(3);
+    // Patient, old doctor and new doctor: three email copies queued (CC-53).
+    expect(notificationRows().filter((r) => r.channel === 'EMAIL')).toHaveLength(3);
   });
 
   it('reassign: 409 when the doctor is no longer free, or the slot was just taken', async () => {

@@ -14,6 +14,7 @@ const prisma = require('../lib/prisma');
 const { httpError } = require('../lib/http-error');
 const { createSetupToken, sendSetupLinkLater } = require('./account-setup.service');
 const affected = require('./affected-appointments.service');
+const { literal } = require('../utils/like');
 
 const PAGE_SIZE = 20;
 
@@ -140,9 +141,9 @@ async function listDoctors({ search, specialisationId, clinicId, status, page })
   if (search) {
     where.AND.push({
       OR: [
-        { user: { fullName: { contains: search } } },
-        { user: { email: { contains: search } } },
-        { slmcNumber: { contains: search } },
+        { user: { fullName: { contains: literal(search) } } },
+        { user: { email: { contains: literal(search) } } },
+        { slmcNumber: { contains: literal(search) } },
       ],
     });
   }

@@ -145,6 +145,34 @@ describe('list and view (FR-USR-02, FR-USR-03)', () => {
     ]);
   });
 
+  it("audits opening a patient's account, and shows nothing if the audit fails (SEC-LOG-02)", async () => {
+    prisma.user.findUnique.mockResolvedValue(userRow({ role: { code: 'PATIENT' } }));
+
+    expect((await api('get', '/admin/users/21')).status).toBe(200);
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        userId: ADMIN_ID,
+        action: 'PATIENT_RECORD_VIEWED',
+        recordType: 'User',
+        recordId: '21',
+      }),
+    });
+
+    prisma.auditLog.create.mockRejectedValueOnce(new Error('audit down'));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const failed = await api('get', '/admin/users/21');
+    expect(failed.status).toBe(500);
+    expect(failed.body).not.toHaveProperty('email');
+  });
+
+  it('does not audit opening a staff account, which is not a patient record', async () => {
+    prisma.user.findUnique.mockResolvedValue(userRow());
+
+    expect((await api('get', '/admin/users/21')).status).toBe(200);
+    const actions = prisma.auditLog.create.mock.calls.map((c) => c[0].data.action);
+    expect(actions).not.toContain('PATIENT_RECORD_VIEWED');
+  });
+
   it('refuses unknown filters and answers 404 for a missing or bad id', async () => {
     expect((await api('get', '/admin/users?role=OWNER')).status).toBe(400);
     prisma.user.findUnique.mockResolvedValue(null);

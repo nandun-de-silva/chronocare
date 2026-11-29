@@ -245,7 +245,7 @@ Sequence diagrams show which part of the system talks to which, and in what orde
 
 *Figure 3.13: Search with filters and choose a free slot (CC-28).*
 
-**Deactivate a doctor with future appointments (Figure 3.14).** Before a doctor is deactivated, every future appointment is reassigned to a free doctor with the same specialisation or cancelled, each as its own transaction with its history, audit and notification rows. The deactivation itself locks the doctor's row and checks again, so a booking made at the same moment cannot slip through. The doctor's open sessions end in the same transaction.
+**Deactivate a doctor with future appointments (Figure 3.14).** Before a doctor is deactivated, every future appointment is reassigned to a free doctor with the same specialisation or cancelled, each as its own transaction with its history, audit and notification rows. The deactivation itself locks the doctor's row (`FOR UPDATE`) and checks again. The shared locks prevent a booking or confirmation transaction from overlapping a deactivation. If a booking obtains its locks first, it can save a pending hold before the deactivation proceeds. However, that hold cannot be confirmed after the doctor, clinic or service has been deactivated. If deactivation obtains its lock first, a new booking waits and is refused after the inactive status is detected (CC-92). The doctor's open sessions end in the same transaction.
 
 ![Figure 3.14: Sequence diagram, deactivate a doctor](../design/use-cases/admin-deactivate-doctor-sequence.png)
 

@@ -56,7 +56,9 @@ const listUsers = handle(async (req, res) => {
   res.json(await adminUsers.listUsers(parsed.data));
 });
 
-const getUser = handle(async (req, res) => res.json(await adminUsers.getUser(userId(req))));
+const getUser = handle(async (req, res) =>
+  res.json(await adminUsers.getUser(userId(req), ctx(req))),
+);
 const createUser = handle(async (req, res) =>
   res.status(201).json(await adminUsers.createStaff(req.body, ctx(req))),
 );
