@@ -16,11 +16,11 @@ Names are from the CC-1 kickoff notes. The roles in CC-1 were out of date, so th
 
 | Name | Role in CC-1 | Role in Sprint 2 (confirmed) | Present |
 | --- | --- | --- | --- |
-| Chamathka Ramawickrama | Team leader, Scrum Master, Jira administrator | Team leader, Jira administrator || Yes |
-| Nandun De Silva | Back-end and Security lead | Back-end and Security lead || Yes |
-| Chavinda Wijethilake | Back-end and database developer | Back-end and database developer || Yes |
-| Hirunie Gunawardena | Front-end and UI/UX lead | Scrum Master, front-end and UI/UX lead || Yes |
-| Ruksha Mohideen | Requirements and QA lead | Design documents (UML, wireframes) and requirements || Yes |
+| Chamathka Ramawickrama | Team leader, Scrum Master, Jira administrator | Team leader, Jira administrator | Yes |
+| Nandun De Silva | Back-end and Security lead | Back-end and Security lead | Yes |
+| Chavinda Wijethilake | Back-end and database developer | Back-end and database developer | Yes |
+| Hirunie Gunawardena | Front-end and UI/UX lead | Scrum Master, front-end and UI/UX lead | Yes |
+| Ruksha Mohideen | Requirements and QA lead | Design documents (UML, wireframes) and requirements | Yes |
 
 ## 2. Purpose and agenda
 
@@ -94,15 +94,15 @@ The demo showed the Sprint 2 goal. The "How to show it" steps come from the pull
 
 | No. | Item | Ticket and pull request | How to show it | Result |
 | --- | --- | --- | --- | --- |
-| 1 | Scaffold running: React 19 + Vite + Tailwind front end, Express 5 API on port 4000, MySQL 8 through Prisma. The home page shows whether the API and database are up. | CC-31, #18 | Fresh clone, `npm install`, set `server/.env`, `npm run dev`, open the home page. || Worked |
-| 2 | Continuous integration on every pull request: format, lint, tests and build. | CC-72, #19 | Open a pull request and show the check. || Worked |
-| 3 | Patient registration: `POST /api/auth/register`, field rules, duplicate account checks, password rules. | CC-32, #31 | Register a new test patient, then register the same email again. By design (CC-32) the same message is shown (202), and no second account is created in the database. || Worked |
-| 4 | Login, logout and current user (`/api/auth/login`, `/logout`, `/me`) with server-side sessions. | CC-33, #38 | Log in, call `/me`, log out, and show that the old cookie no longer works. || Worked |
-| 5 | Role-based access: every route needs a login unless it is on the public list, and routes can be limited to roles. | CC-34, #39 | Call a protected route without a login (401) and with the wrong role (403). || Worked |
-| 6 | Doctor availability API: sessions, repeating weekly templates, blocked periods, only for logged-in doctors. 196 server tests in 19 suites passed in the pull request. | CC-35, #43 | Run `npm test` and show a doctor creating a session. || Worked |
-| 7 | Front-end pattern: doctor list page with six sample doctors at `/doctors`. | CC-79, #41 | Open `http://localhost:5173/doctors`, resize to phone width. || Worked |
-| 8 | Selenium smoke test (Chrome, Edge, Firefox). The e2e tests are not in CI yet. | CC-82, #48 | `npm run test:e2e` with the site running. Expect 2 passed. || Worked |
-| 9 | Design documents (open each on GitHub): use case diagram UC-01 to UC-49 (CC-13), architecture (CC-25), database design with seed data of 5 clinics, 50 doctors, 1,000 patients and 10,000 appointments (CC-26), security design (CC-30), API design (CC-75), style guide and templates (CC-77), class and component diagrams (CC-27, CC-85), activity diagrams (CC-84), use cases and wireframes for authentication, search, booking, admin, support (CC-74, CC-28, CC-76, CC-29, CC-81), test plan (CC-36). | #22, #24, #25, #26, #27, #29, #30, #32, #33, #37, #40, #42, #44, #47, #49 | Open `docs/design/` and `docs/testing/`. || Worked |
+| 1 | Scaffold running: React 19 + Vite + Tailwind front end, Express 5 API on port 4000, MySQL 8 through Prisma. The home page shows whether the API and database are up. | CC-31, #18 | Fresh clone, `npm install`, set `server/.env`, `npm run dev`, open the home page. | Worked |
+| 2 | Continuous integration on every pull request: format, lint, tests and build. | CC-72, #19 | Open a pull request and show the check. | Worked |
+| 3 | Patient registration: `POST /api/auth/register`, field rules, duplicate account checks, password rules. | CC-32, #31 | Register a new test patient, then register the same email again. By design (CC-32) the same message is shown (202), and no second account is created in the database. | Worked |
+| 4 | Login, logout and current user (`/api/auth/login`, `/logout`, `/me`) with server-side sessions. | CC-33, #38 | Log in, call `/me`, log out, and show that the old cookie no longer works. | Worked |
+| 5 | Role-based access: every route needs a login unless it is on the public list, and routes can be limited to roles. | CC-34, #39 | Call a protected route without a login (401) and with the wrong role (403). | Worked |
+| 6 | Doctor availability API: sessions, repeating weekly templates, blocked periods, only for logged-in doctors. 196 server tests in 19 suites passed in the pull request. | CC-35, #43 | Run `npm test` and show a doctor creating a session. | Worked |
+| 7 | Front-end pattern: doctor list page with six sample doctors at `/doctors`. | CC-79, #41 | Open `http://localhost:5173/doctors`, resize to phone width. | Worked |
+| 8 | Selenium smoke test (Chrome, Edge, Firefox). The e2e tests are not in CI yet. | CC-82, #48 | `npm run test:e2e` with the site running. Expect 2 passed. | Worked |
+| 9 | Design documents (open each on GitHub): use case diagram UC-01 to UC-49 (CC-13), architecture (CC-25), database design with seed data of 5 clinics, 50 doctors, 1,000 patients and 10,000 appointments (CC-26), security design (CC-30), API design (CC-75), style guide and templates (CC-77), class and component diagrams (CC-27, CC-85), activity diagrams (CC-84), use cases and wireframes for authentication, search, booking, admin, support (CC-74, CC-28, CC-76, CC-29, CC-81), test plan (CC-36). | #22, #24, #25, #26, #27, #29, #30, #32, #33, #37, #40, #42, #44, #47, #49 | Open `docs/design/` and `docs/testing/`. | Worked |
 
 Not part of the demo: email verification (CC-38, #51) was opened after Sprint 2 closed and merged in Sprint 3 (Mon 16 Nov, 16:12).
 
