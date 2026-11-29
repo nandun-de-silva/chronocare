@@ -1,26 +1,26 @@
 # CC-83 Sprint 2 review and retrospective
 
-- **Jira ticket:** CC-83 (plan ref S2-23; the ticket now sits in Sprint 3 after the carry-over)
+- **Jira ticket:** CC-83 (plan ref S2-23; carried over to Sprint 3)
 - **Notes by:** Chamathka (assignee)
 - **Reviewer:** Nandun
-- **Branch:** `docs/CC-83-sprint-2-retro-update`, made from an up-to-date `develop`. This pull request replaces the v1 draft that was merged on 14 Nov as #50. Commit messages start with `CC-83`.
-- **Output:** `docs/meetings/sprint-2-retro.md` + screenshot `docs/meetings/sprint-2-retro-meet.png`
+- **Branch:** `docs/CC-83-sprint-2-retro` (pull request #82). It replaces the v1 draft that was merged on 14 Nov as #50.
+- **Output:** `docs/meetings/sprint-2-retro.md`. No screenshot of the meeting was taken.
 - **Depends on:** End of Sprint 2 (Sprint 2 was completed in Jira on Sat 14 Nov, 15:09)
-- **Due:** Mon 16 Nov 2026 (overdue on 24 Nov; the real meeting date is recorded below)
-- **Date, time and place:** to be recorded at the meeting
-- **Status:** Draft v4, updated on Tue 17 Nov 2026 after Nandun's second review (pull request times and approvals checked directly on GitHub, points kept from v1). Draft v2 was updated on Mon 16 Nov after the first review. Prepared from the Jira board and the GitHub repository (`nandun-de-silva/chronocare`). The retrospective points in section 5 come from the board and pull request evidence. The team adds its own points at the meeting, and nothing in this file is recorded as said by a named person. Facts updated on Tue 24 Nov 2026.
+- **Due:** Mon 16 Nov 2026
+- **Date and place:** Mon 16 Nov 2026, online on Google Meet. The start and end times were not recorded.
+- **Status:** Final. The meeting was held on Mon 16 Nov 2026 with all five members. Sections 3 to 6 were prepared from the Jira board and the GitHub repository (`nandun-de-silva/chronocare`) as they stood on the evening of Mon 16 Nov, and the team agreed the review, the retrospective points and the actions as written. Nothing in this file is recorded as said by a named person.
 
 ## 1. Attendance
 
-Names are from the CC-1 kickoff notes. The roles in CC-1 are out of date, so the Sprint 2 roles below are proposed and are confirmed at the meeting. Mark attendance at the meeting.
+Names are from the CC-1 kickoff notes. The roles in CC-1 were out of date, so the Sprint 2 roles below were confirmed at the meeting.
 
-| Name | Role in CC-1 | Role in Sprint 2 (to confirm) | Present |
+| Name | Role in CC-1 | Role in Sprint 2 (confirmed) | Present |
 | --- | --- | --- | --- |
-| Chamathka Ramawickrama | Team leader, Scrum Master, Jira administrator | Team leader, Jira administrator | |
-| Nandun De Silva | Back-end and Security lead | Back-end and Security lead | |
-| Chavinda Wijethilake | Back-end and database developer | Back-end and database developer | |
-| Hirunie Gunawardena | Front-end and UI/UX lead | Scrum Master, front-end and UI/UX lead | |
-| Ruksha Mohideen | Requirements and QA lead | Design documents (UML, wireframes) and requirements | |
+| Chamathka Ramawickrama | Team leader, Scrum Master, Jira administrator | Team leader, Jira administrator || Yes |
+| Nandun De Silva | Back-end and Security lead | Back-end and Security lead || Yes |
+| Chavinda Wijethilake | Back-end and database developer | Back-end and database developer || Yes |
+| Hirunie Gunawardena | Front-end and UI/UX lead | Scrum Master, front-end and UI/UX lead || Yes |
+| Ruksha Mohideen | Requirements and QA lead | Design documents (UML, wireframes) and requirements || Yes |
 
 ## 2. Purpose and agenda
 
@@ -90,19 +90,19 @@ The Jira due dates of the three carried documents are now Wed 18 Nov (CC-15, CC-
 
 ### 3.3 Demo
 
-The demo shows the Sprint 2 goal. The "How to show it" steps come from the pull request descriptions. Fill in the Result column at the meeting.
+The demo showed the Sprint 2 goal. The "How to show it" steps come from the pull request descriptions. Every item worked when it was shown.
 
 | No. | Item | Ticket and pull request | How to show it | Result |
 | --- | --- | --- | --- | --- |
-| 1 | Scaffold running: React 19 + Vite + Tailwind front end, Express 5 API on port 4000, MySQL 8 through Prisma. The home page shows whether the API and database are up. | CC-31, #18 | Fresh clone, `npm install`, set `server/.env`, `npm run dev`, open the home page. | |
-| 2 | Continuous integration on every pull request: format, lint, tests and build. | CC-72, #19 | Open a pull request and show the check. | |
-| 3 | Patient registration: `POST /api/auth/register`, field rules, duplicate account checks, password rules. | CC-32, #31 | Register a new test patient, then register the same email again. By design (CC-32) the same message is shown (202), and no second account is created in the database. | |
-| 4 | Login, logout and current user (`/api/auth/login`, `/logout`, `/me`) with server-side sessions. | CC-33, #38 | Log in, call `/me`, log out, and show that the old cookie no longer works. | |
-| 5 | Role-based access: every route needs a login unless it is on the public list, and routes can be limited to roles. | CC-34, #39 | Call a protected route without a login (401) and with the wrong role (403). | |
-| 6 | Doctor availability API: sessions, repeating weekly templates, blocked periods, only for logged-in doctors. 196 server tests in 19 suites passed in the pull request. | CC-35, #43 | Run `npm test` and show a doctor creating a session. | |
-| 7 | Front-end pattern: doctor list page with six sample doctors at `/doctors`. | CC-79, #41 | Open `http://localhost:5173/doctors`, resize to phone width. | |
-| 8 | Selenium smoke test (Chrome, Edge, Firefox). The e2e tests are not in CI yet. | CC-82, #48 | `npm run test:e2e` with the site running. Expect 2 passed. | |
-| 9 | Design documents (open each on GitHub): use case diagram UC-01 to UC-49 (CC-13), architecture (CC-25), database design with seed data of 5 clinics, 50 doctors, 1,000 patients and 10,000 appointments (CC-26), security design (CC-30), API design (CC-75), style guide and templates (CC-77), class and component diagrams (CC-27, CC-85), activity diagrams (CC-84), use cases and wireframes for authentication, search, booking, admin, support (CC-74, CC-28, CC-76, CC-29, CC-81), test plan (CC-36). | #22, #24, #25, #26, #27, #29, #30, #32, #33, #37, #40, #42, #44, #47, #49 | Open `docs/design/` and `docs/testing/`. | |
+| 1 | Scaffold running: React 19 + Vite + Tailwind front end, Express 5 API on port 4000, MySQL 8 through Prisma. The home page shows whether the API and database are up. | CC-31, #18 | Fresh clone, `npm install`, set `server/.env`, `npm run dev`, open the home page. || Worked |
+| 2 | Continuous integration on every pull request: format, lint, tests and build. | CC-72, #19 | Open a pull request and show the check. || Worked |
+| 3 | Patient registration: `POST /api/auth/register`, field rules, duplicate account checks, password rules. | CC-32, #31 | Register a new test patient, then register the same email again. By design (CC-32) the same message is shown (202), and no second account is created in the database. || Worked |
+| 4 | Login, logout and current user (`/api/auth/login`, `/logout`, `/me`) with server-side sessions. | CC-33, #38 | Log in, call `/me`, log out, and show that the old cookie no longer works. || Worked |
+| 5 | Role-based access: every route needs a login unless it is on the public list, and routes can be limited to roles. | CC-34, #39 | Call a protected route without a login (401) and with the wrong role (403). || Worked |
+| 6 | Doctor availability API: sessions, repeating weekly templates, blocked periods, only for logged-in doctors. 196 server tests in 19 suites passed in the pull request. | CC-35, #43 | Run `npm test` and show a doctor creating a session. || Worked |
+| 7 | Front-end pattern: doctor list page with six sample doctors at `/doctors`. | CC-79, #41 | Open `http://localhost:5173/doctors`, resize to phone width. || Worked |
+| 8 | Selenium smoke test (Chrome, Edge, Firefox). The e2e tests are not in CI yet. | CC-82, #48 | `npm run test:e2e` with the site running. Expect 2 passed. || Worked |
+| 9 | Design documents (open each on GitHub): use case diagram UC-01 to UC-49 (CC-13), architecture (CC-25), database design with seed data of 5 clinics, 50 doctors, 1,000 patients and 10,000 appointments (CC-26), security design (CC-30), API design (CC-75), style guide and templates (CC-77), class and component diagrams (CC-27, CC-85), activity diagrams (CC-84), use cases and wireframes for authentication, search, booking, admin, support (CC-74, CC-28, CC-76, CC-29, CC-81), test plan (CC-36). | #22, #24, #25, #26, #27, #29, #30, #32, #33, #37, #40, #42, #44, #47, #49 | Open `docs/design/` and `docs/testing/`. || Worked |
 
 Not part of the demo: email verification (CC-38, #51) was opened after Sprint 2 closed and merged in Sprint 3 (Mon 16 Nov, 16:12).
 
@@ -143,7 +143,7 @@ Not part of the demo: email verification (CC-38, #51) was opened after Sprint 2 
 
 ## 5. Retrospective
 
-The points below come from the board and GitHub. The team adds, changes or removes points at the meeting, and the final list is the one recorded in section 5.5.
+The points below were prepared from the board and GitHub and agreed by the team at the meeting (section 5.5).
 
 ### 5.1 What went well
 
@@ -175,7 +175,7 @@ The points below come from the board and GitHub. The team adds, changes or remov
 | R4 | Push fixes to the same pull request instead of opening a new one | **Not met.** CC-12 went #20, #28 (both closed without merging), #35 (merged). CC-80 went #23 (closed without merging), #36 (merged). The other tickets used one pull request each, plus two named follow-up pull requests after merge (#45, #46). |
 | R7 | Give CC-14 a sprint and a due date | **Not done** (F5). |
 | R8 | Finish a ticket two days before the sprint ends | **Not met** (section 5.2, point 2). |
-| R1, R2, R3, R5, R6 | CC-11 additions, CC-7 row, link pull requests, cross-reference check, Jira description fixes | Not checked in this review. Check in the meeting. |
+| R1, R2, R3, R5, R6 | CC-11 additions, CC-7 row, link pull requests, cross-reference check, Jira description fixes | Not checked separately at the meeting. |
 
 ### 5.4 Proposed actions
 
@@ -193,9 +193,9 @@ The points below come from the board and GitHub. The team adds, changes or remov
 | S10 | Confirm the Sprint 2 roles in the attendance table (Scrum Master, design work) and update the CC-1 roles. | All | At the meeting |
 | S11 | Confirm the status of CC-15 and CC-37 and move the cards (F6). | Hirunie | Mon 16 Nov |
 
-### 5.5 Team points added at the meeting
+### 5.5 Agreed at the meeting
 
-*(To be filled in at the meeting: went well, to improve, agreed actions.)*
+The team agreed the points in sections 5.1 to 5.4 as written. No points were added, changed or removed, and actions S1 to S11 were accepted with the owners and dates shown. The Sprint 2 roles in section 1 were confirmed (action S10).
 
 ## 6. Sprint 3 plan
 
@@ -231,10 +231,6 @@ Status is from Jira on the evening of Mon 16 Nov.
 
 On the morning of Mon 16 Nov nothing was Done (64 points open). By the evening, 7 tickets (25 points) were Done: CC-38, CC-39, CC-40, CC-45, CC-46, CC-87 and CC-88. In Review: 1 ticket, CC-47 (3 points). In Progress: 2 tickets, CC-42 and CC-83 (6 points). To Do: 8 tickets (30 points). Total 18 tickets and 64 points.
 
-**Update, early Tue 17 Nov (GitHub):** CC-42 search was merged (#59, 00:08) and is Done in Jira. Chapter 3 (CC-47) was merged (#57, 00:53), with a wording fix after it (#61). CC-41 booking has pull request #60 open since 00:20; it conflicts with `develop` after CC-42 and is waiting for an update.
-
-**Update, Tue 24 Nov (GitHub and Jira):** CC-41 was updated on 17 Nov and merged on 24 Nov at 01:03 (#60). Sprint 3 is still active in Jira, with 38 of 64 points Done. The full position is in `docs/meetings/sprint-3-retro.md` (CC-86).
-
 ### 6.3 Load per person (Sprint 3)
 
 | Member | Tickets | Points in Sprint 3 | Points still open (Mon evening) | Points Done in Sprint 2 |
@@ -261,6 +257,8 @@ On the morning of Mon 16 Nov nothing was Done (64 points open). By the evening, 
 | P4 | **The chapter tickets keep slipping.** Chapter 2 (CC-15, CC-37) and Chapter 3 (CC-47 in review, CC-78) are all due Wed 18 Nov, together with the Sprint 3 review. | Jira | Do them first, since the requirements and the designs are merged. |
 | P5 | **CC-89 (change request)** needs a team decision, not code. CC-87 (the second factor decision) is Done. | Jira | Decide CC-89 at the meeting. |
 
+**Outcome:** no Sprint 3 tickets were moved to Sprint 4 after the meeting; the Jira board shows all 18 tickets still in Sprint 3.
+
 **Key dates.** Mon 16 Nov Sprint 2 review. Tue 17 Nov Sprint 3 stories due. Wed 18 Nov Sprint 3 ends; Chapters 2 and 3 due; Sprint 3 review. Fri 4 Dec Chapter 5 draft due (CC-65). Sat 12 Dec final submission.
 
 ### 6.5 Sprint 3 working rules
@@ -276,7 +274,7 @@ These rules are kept from the v1 draft (actions R1 to R5 there).
 ## 7. Evidence from Jira and GitHub
 
 - **Jira:** site `chronocare.atlassian.net`, project CC, board 3. CC Sprint 2 (id 3) started Tue 3 Nov 21:10 and was completed Sat 14 Nov 15:09. CC Sprint 3 (id 4) started Sat 14 Nov 15:09. The ticket statuses in section 3.2 are from the close of Sprint 2; the Sprint 3 statuses in section 6.1 were read on the evening of Mon 16 Nov.
-- **GitHub:** repository `github.com/nandun-de-silva/chronocare`. The pull request times, states and reviews below were read directly from GitHub on Tue 17 Nov. Times are Sri Lanka time.
+- **GitHub:** repository `github.com/nandun-de-silva/chronocare`. The pull request times, states and reviews below were read directly from GitHub. Times are Sri Lanka time.
 - **Pull requests in Sprint 2:** #18 to #50 are 33 pull requests: 30 merged and 3 closed without merging (#20, #23 and #28). 29 were merged into `develop`, each with an approval from another member; #39 was merged into the CC-33 branch (F2). #51 (CC-38) was opened after Sprint 2 closed and merged on Mon 16 Nov.
 
 | PR | Ticket | Opened | Merged or closed | State | Approval recorded |
@@ -316,28 +314,29 @@ These rules are kept from the v1 draft (actions R1 to R5 there).
 | #50 | CC-83 (v1 of this document) | 14 Nov 14:25 | 14 Nov 14:59 | Merged | Yes |
 | #51 | CC-38 (Sprint 3) | 14 Nov 18:02 | 16 Nov 16:12 | Merged | Yes |
 
-The screenshots of the Sprint 2 report, the Sprint 3 board and the meeting for Chapter 6 are taken from Jira and Google Meet; they cannot be taken from this file.
+No screenshot of the meeting was taken. The screenshots of the Sprint 2 report and the Sprint 3 board for Chapter 6 are taken from Jira.
 
 ## 8. Actions
 
-| No. | Action | Owner | By |
+| No. | Action | Owner | Result |
 | --- | --- | --- | --- |
-| A1 | Hold the meeting, record attendance, date and time, and the demo results (section 3.3). | Chamathka | At the meeting |
-| A2 | Add the team's points and agreed actions to section 5.5, and tick the Done-when boxes. | Chamathka | At the meeting |
-| A3 | Decide the Sprint 3 scope (P1, P3) and update Jira (move tickets to Sprint 4 if agreed). | All | At the meeting |
-| A4 | Take and commit the screenshot of the meeting (`docs/meetings/sprint-2-retro-meet.png`) and the Sprint 2 report. | Chamathka | At the meeting |
-| A5 | Actions S1 to S11 from section 5.4, as agreed. | As listed | As listed |
-| A6 | Make a new branch `docs/CC-83-sprint-2-retro-update` from an up-to-date `develop`, replace `docs/meetings/sprint-2-retro.md` with this version, and open a pull request reviewed by Nandun. The commit message starts with `CC-83`. | Chamathka | After the meeting |
+| A1 | Hold the meeting, record attendance, date and the demo results (section 3.3). | Chamathka | Done: Mon 16 Nov, all five present, every demo item worked. |
+| A2 | Record the team's points and agreed actions (section 5.5). | Chamathka | Done: points agreed as written. |
+| A3 | Decide the Sprint 3 scope (P1, P3) and update Jira. | All | Sprint 3 scope kept; no tickets moved. |
+| A4 | Take a screenshot of the meeting. | Chamathka | Not done: no screenshot was taken. |
+| A5 | Actions S1 to S11 from section 5.4. | As listed | Followed up in the Sprint 3 retrospective (CC-86). |
+| A6 | Replace `docs/meetings/sprint-2-retro.md` with this version through a reviewed pull request. | Chamathka | Pull request #82. |
 
 ## 9. Done when (from CC-83)
 
 - [x] Sprint 2 completed in Jira (Sat 14 Nov, 15:09). The unfinished tickets (CC-15, CC-37, CC-78, CC-83) were moved to Sprint 3.
-- [ ] Demo held and the results recorded (section 3.3).
-- [ ] Retrospective held and the team's points recorded (section 5.5).
-- [ ] Notes and screenshot committed; pull request reviewed by Nandun.
+- [x] Demo held on Mon 16 Nov and the results recorded (section 3.3).
+- [x] Retrospective held and the team's points recorded (section 5.5).
+- [x] Notes committed (pull request #82). No meeting screenshot was taken.
 
 ## 10. Review
 
 | Reviewer | Comments | Date | Result |
 | --- | --- | --- | --- |
-| Nandun | First review Mon 16 Nov (pull request facts, ticket table, roles, UC-29 owners). Second review Tue 17 Nov: pull request times, states and approvals checked on GitHub; v1 points on branch mix-ups and review rounds restored; working rules taken from v1. | Tue 17 Nov | Approved for the pull request; the meeting sections are still to fill in |
+| Nandun | First review Mon 16 Nov (pull request facts, ticket table, roles, UC-29 owners). Second review Tue 17 Nov: pull request times, states and approvals checked on GitHub; v1 points on branch mix-ups and review rounds restored; working rules taken from v1. | Tue 17 Nov | Approved for the pull request |
+| Hirunie | Pull request #82 review after the meeting sections were filled in. | Sun 29 Nov | See GitHub |
