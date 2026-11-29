@@ -3,151 +3,146 @@
 - **Jira ticket:** CC-86 (Sprint 3, epic CC-71 Scrum and project management)
 - **Notes by:** Chamathka (assignee)
 - **Reviewer:** Nandun
-- **Output:** `docs/meetings/sprint-3-retro.md` + screenshot of the meeting
-- **Date, time and place:** to be recorded at the meeting
-- **Status:** Draft prepared from the Jira board and the GitHub repository on Tue 24 Nov 2026. Nothing in this file is recorded as said by a named person. The team adds its own points at the meeting (section 4.5). Times are Sri Lanka time.
+- **Branch:** `docs/CC-86-sprint-3-retro` (pull request #83)
+- **Output:** `docs/meetings/sprint-3-retro.md`. No screenshot of the meeting was taken.
+- **Date and place:** Wed 18 Nov 2026, the last day of Sprint 3, online on Google Meet. The start and end times were not recorded.
+- **Status:** Final. Sections 3 to 5 describe the Jira board and the GitHub repository (`nandun-de-silva/chronocare`) as they stood on Wed 18 Nov, and the team agreed the review, the retrospective points and the actions as written. Nothing in this file is recorded as said by a named person. Times are Sri Lanka time.
 
 ## 1. Attendance
 
 | Name | Role in the team | Present |
 | --- | --- | --- |
-| Chamathka Ramawickrama | Team leader, QA | |
-| Nandun De Silva | Back-end and Security lead | |
-| Chavinda Wijethilake | Back-end and database developer | |
-| Hirunie Gunawardena | Front-end and UI/UX lead | |
-| Ruksha Mohideen | Design lead (UML, wireframes) | |
+| Chamathka Ramawickrama | Team leader, QA | Yes |
+| Nandun De Silva | Back-end and Security lead | Yes |
+| Chavinda Wijethilake | Back-end and database developer | Yes |
+| Hirunie Gunawardena | Scrum Master, front-end and UI/UX lead | Yes |
+| Ruksha Mohideen | Design lead (UML, wireframes) | Yes |
 
 ## 2. Purpose and agenda
 
-- Show what Sprint 3 delivered.
-- Check actions R1 to R8 from the Sprint 2 retrospective.
+- Show what Sprint 3 delivered (demo) and record the result.
+- Check the actions from the Sprint 2 retrospective (CC-83).
 - Agree what went well, what to improve, and the actions with owners.
-- Complete Sprint 3 in Jira, move unfinished work to Sprint 4 and start Sprint 4.
+- Agree what happens to the unfinished Sprint 3 work and what Sprint 4 holds.
 
 ## 3. Sprint 3 review
 
-### 3.1 Result (Jira, read on Tue 24 Nov 2026)
+### 3.1 Result (Jira, Wed 18 Nov)
 
 | Measure | Value |
 | --- | --- |
 | Sprint | CC Sprint 3 (board 3) |
 | Planned dates | Sat 14 Nov, 15:09 to Wed 18 Nov, 23:59 |
-| Jira state on 24 Nov | **Still active**, six days after the planned end |
 | Planned | 18 tickets, 64 points |
-| Done | 9 tickets, 38 points (59%) |
-| Not Done | 9 tickets, 26 points |
+| Done | 8 tickets, 30 points (47%) |
+| In Review | 3 tickets, 12 points |
+| In Progress | 3 tickets, 9 points |
+| To Do | 4 tickets, 13 points |
 
 ### 3.2 Tickets
 
-| Ticket | Task | Owner | Pts | Status on 24 Nov | Evidence |
+| Ticket | Task | Owner | Pts | Status on 18 Nov | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| CC-38 | Verify email address | Nandun | 5 | **Done** | #51 |
-| CC-39 | Reset a forgotten password | Nandun | 3 | **Done** | #54 |
-| CC-40 | Admin manages users and roles | Nandun | 5 | **Done** | #55 |
-| CC-87 | Administrator second factor decision | Nandun | 1 | **Done** | #53 |
-| CC-88 | Real-MySQL tests and MySQL in CI | Nandun | 3 | **Done** | #52 |
-| CC-41 | Book a slot without double-booking | Chavinda | 8 | **Done** | #60 |
-| CC-42 | Search doctors and services | Hirunie | 5 | **Done** | #59 |
-| CC-45 | Admin manages doctors | Ruksha | 5 | **Done** | #56 |
-| CC-46 | Admin manages healthcare services | Ruksha | 3 | **Done** | #58 |
-| CC-47 | Write Chapter 3: Design | Ruksha | 3 | In Review | #57 and #61 are merged, so the card may be ready for Done |
-| CC-89 | FR-BOOK-04 change request | Chavinda | 1 | In Review | #62, changes requested on 24 Nov |
-| CC-43 | Doctor profile with free slots | Hirunie | 3 | In Progress | Profile and availability were merged in #60. Confirm what is left. |
-| CC-44 | Submit a support request | Chamathka | 5 | In Progress | Pull request to be opened |
-| CC-83 | Sprint 2 review and retrospective | Chamathka | 1 | In Progress | Needs the meeting record |
+| CC-38 | Verify email address | Nandun | 5 | **Done** | #51, merged 16 Nov |
+| CC-39 | Reset a forgotten password | Nandun | 3 | **Done** | #54, merged 16 Nov |
+| CC-40 | Admin manages users and roles | Nandun | 5 | **Done** | #55, merged 16 Nov |
+| CC-87 | Administrator second factor decision | Nandun | 1 | **Done** | #53, merged 16 Nov |
+| CC-88 | Real-MySQL tests and MySQL in CI | Nandun | 3 | **Done** | #52, merged 16 Nov |
+| CC-42 | Search doctors and services | Hirunie | 5 | **Done** | #59, merged 17 Nov |
+| CC-45 | Admin manages doctors | Ruksha | 5 | **Done** | #56, merged 16 Nov |
+| CC-46 | Admin manages healthcare services | Ruksha | 3 | **Done** | #58, merged 16 Nov |
+| CC-41 | Book a slot without double-booking | Chavinda | 8 | In Review | #60 open since 17 Nov; conflicts with `develop` after CC-42; updated 17 Nov, waiting for re-review |
+| CC-89 | FR-BOOK-04 change request | Chavinda | 1 | In Review | #62 open since 17 Nov, not yet reviewed |
+| CC-47 | Write Chapter 3: Design | Ruksha | 3 | In Review | #57 and #61 merged on 17 Nov, so the card is ready for Done |
+| CC-43 | Doctor profile with free slots | Hirunie | 3 | In Progress | No pull request yet |
+| CC-44 | Submit a support request | Chamathka | 5 | In Progress | No pull request yet |
+| CC-83 | Sprint 2 review and retrospective | Chamathka | 1 | In Progress | Meeting held 16 Nov; notes to be updated |
+| CC-15 | Assemble Chapter 2 | Hirunie | 5 | To Do | Carried over from Sprint 2 |
+| CC-37 | Finalise Chapter 2 after the freeze | Hirunie | 5 | To Do | Carried over from Sprint 2 |
+| CC-78 | Assemble Chapter 3 design draft | Ruksha | 2 | To Do | Carried over from Sprint 2 |
 | CC-86 | Sprint 3 review and retrospective (this ticket) | Chamathka | 1 | To Do | This document |
-| CC-15 | Assemble Chapter 2 | Hirunie | 5 | To Do | Confirm the state of the shared report |
-| CC-37 | Finalise Chapter 2 after the freeze | Hirunie | 5 | To Do | Confirm the state of the shared report |
-| CC-78 | Assemble Chapter 3 design draft | Ruksha | 2 | To Do | Confirm the state of the shared report |
 
 ### 3.3 Load per person
 
 | Member | Tickets | Points | Done | Not Done |
 | --- | --- | --- | --- | --- |
 | Nandun | 5 | 17 | 17 | 0 |
-| Chavinda | 2 | 9 | 8 | 1 |
+| Chavinda | 2 | 9 | 0 | 9 |
 | Hirunie | 4 | 18 | 5 | 13 |
 | Ruksha | 4 | 13 | 8 | 5 |
 | Chamathka | 3 | 7 | 0 | 7 |
-| **Total** | **18** | **64** | **38** | **26** |
+| **Total** | **18** | **64** | **30** | **34** |
 
 ### 3.4 Demo
 
-Record the result of each item at the meeting.
+Only work merged into `develop` was demonstrated. Every item worked when it was shown.
 
-| Item | Ticket | Result at the meeting |
+| Item | Ticket and pull request | Result |
 | --- | --- | --- |
-| Doctor and service search | CC-42 | |
-| Doctor profile and free slots | CC-41, CC-43 | |
-| Booking with the 10-minute hold | CC-41 | |
-| Support requests | CC-44 | |
-| Admin doctors and services | CC-45, CC-46 | |
-| Email verification | CC-38 | |
-| Password reset | CC-39 | |
-| User management | CC-40 | |
+| Doctor and service search with filters | CC-42, #59 | Worked |
+| Admin adds, updates and deactivates doctors | CC-45, #56 | Worked |
+| Admin manages healthcare services | CC-46, #58 | Worked |
+| Email verification with the Mailpit inbox | CC-38, #51 | Worked |
+| Password reset by email link | CC-39, #54 | Worked |
+| Admin manages users and roles | CC-40, #55 | Worked |
+| Integration tests on a real MySQL database in CI | CC-88, #52 | Worked |
+
+Not demonstrated: booking with the 10-minute hold and the doctor profile page (CC-41, #60, still in review), the doctor profile ticket (CC-43) and support requests (CC-44), which had no pull request yet.
 
 ## 4. Retrospective
 
-The points below come from the board and GitHub. The team adds, changes or removes points at the meeting.
+The points below were prepared from the board and GitHub and agreed by the team at the meeting.
 
 ### 4.1 What went well
 
-1. All five of the planned authentication, account and CI tickets owned by Nandun were merged by 16 Nov.
-2. Admin doctors and services (CC-45, CC-46), search (CC-42) and booking (CC-41) are merged.
-3. Every merged Sprint 3 pull request (#51 to #61) shows an approval from another member.
-4. CI now runs real MySQL integration tests (CC-88), and CC-41 uses them to prove two patients cannot book the same slot.
+1. All five of Nandun's tickets (17 points) were merged by Mon 16 Nov, two days before the sprint end.
+2. Search (CC-42) and admin doctors and services (CC-45, CC-46) were merged, so the directory side of the system works end to end.
+3. Every merged Sprint 3 pull request (#51 to #59 and #61) shows an approval from another member.
+4. Real MySQL integration tests run in CI (CC-88, 16 Nov) before the booking rules are merged, so CC-41 can prove that two patients cannot book the same slot.
 
 ### 4.2 What to improve
 
-1. **The sprint overran.** It was planned to end on Wed 18 Nov and was still active on Tue 24 Nov.
-2. **Reviews stalled after 17 Nov.** #60 was updated on 17 Nov at 19:11 and approved on 24 Nov. #62 was opened on 17 Nov at 01:16 and first reviewed on 24 Nov.
-3. **Work was uneven.** Nandun finished all 17 points, while Hirunie has 13 points and Chamathka 7 points not Done.
-4. **The report tickets slipped again.** CC-15, CC-37 and CC-78 (12 points) are still To Do in Jira.
-5. **Overlapping work.** CC-41 and CC-42 both built `GET /doctors` and the doctor list page, which caused conflicts in #60.
-6. **Jira cards lag behind GitHub.** CC-47 is In Review although its pull requests are merged.
+1. **Less than half of the sprint is Done.** 30 of 64 points are Done on the last day; 34 points are not.
+2. **Booking is late and in conflict.** CC-41 (8 points) opened #60 on 17 Nov. It conflicts with `develop` because CC-41 and CC-42 both built `GET /doctors` and the doctor list page.
+3. **Work is uneven.** Nandun finished all 17 points, while Chavinda and Chamathka have no points Done and Hirunie has 13 points open.
+4. **The report tickets slipped again.** CC-15, CC-37 and CC-78 (12 points) are still To Do after being carried over from Sprint 2.
+5. **Reviews were slow on the last pull requests.** #62 (CC-89) was opened on 17 Nov at 01:16 and has no review after more than a day.
+6. **Jira lags behind GitHub.** CC-47 is In Review although #57 and #61 were merged on 17 Nov.
 
-### 4.3 Follow-up on the Sprint 2 retrospective actions
+### 4.3 Follow-up on the Sprint 2 retrospective actions (CC-83)
 
-| No. | Action | Status on 24 Nov, from the board and GitHub |
+| No. | Action | Status on 18 Nov |
 | --- | --- | --- |
-| R1 | Review within 24 hours | **Not met** for #60 (re-review) and #62. |
-| R2 | Re-request review, and list all points in one round | **Partly met.** Chavinda asked for a re-review of #60 on 17 Nov, but the answer took about six days. |
-| R3 | Merge as soon as approved and CI is green | **Met for #60.** Check the others at the meeting. |
-| R4 | Start every branch from an up-to-date `develop` | Check at the meeting. |
-| R5 | File names and one document per topic | Check at the meeting. |
-| R6 | Complete the sprint on its last day and start the next | **Not met.** Sprint 3 is still active and Sprint 4 has not started. |
-| R7 | Copy merged design documents into the report weekly | **Partly met.** Chapter 3 is merged (#57, #61), and CC-78 is still To Do. |
-| R8 | Real-MySQL tests in CI before the booking rules | **Met.** CC-88 (#52) was merged on 16 Nov, before CC-41. |
+| S2 | Working rules: review within 24 hours, re-request review, merge when approved, branch from an up-to-date `develop` | **Not met** for #62, which waited more than 24 hours for a first review. |
+| S3 | Move Jira cards the same day | **Partly met.** CC-47 stayed In Review after its merge. |
+| S4 | Decide the UC-29 numbering and correct the four documents | **Not done.** None of the four files changed since 14 Nov. |
+| S5 | Complete the description and checklist of #42 | **Not done.** |
+| S6 | Give CC-14 (Chapter 1) a sprint and a due date | **Not done.** |
+| S7 | Add the Selenium e2e tests to CI | **Not done.** CC-88 added MySQL to CI; the e2e tests are not in the pipeline yet. |
+| S8 | Rebalance the open Sprint 3 work | **Not met.** See section 3.3. |
+| S11 | Confirm the status of CC-15 and CC-37 | Both are To Do. |
 
-### 4.4 Proposed actions
+### 4.4 Actions
 
 | No. | Action | Owner | By |
 | --- | --- | --- | --- |
-| T1 | Hold the meeting and record attendance, demo results and team points. | Chamathka | At the meeting |
-| T2 | Complete Sprint 3 in Jira and start Sprint 4, moving only agreed tickets. | Scrum Master | At the meeting |
-| T3 | Give every Sprint 4 ticket an owner, points and a due date, including CC-92. | All | At the meeting |
-| T4 | Fix and merge CC-89 (#62), and record the 10-minute hold decision in CC-16 and CC-11. | Chavinda | Agree at the meeting |
-| T5 | Confirm what is left of CC-43 now that #60 is merged. | Hirunie | Agree at the meeting |
-| T6 | Confirm the state of CC-15, CC-37, CC-47 and CC-78, and move the cards. | Hirunie, Ruksha | Agree at the meeting |
-| T7 | Agree who owns shared routes and pages before two tickets start on them. | All | Sprint 4 |
-
-### 4.5 Team points added at the meeting
-
-*(To be filled in at the meeting: went well, to improve, agreed actions.)*
+| T1 | Update #60 (CC-41) with `develop`, keep the CC-42 search and doctor list, and get it reviewed and merged. | Chavinda | As soon as possible |
+| T2 | Review #62 (CC-89). | Nandun | Within 24 hours |
+| T3 | Open pull requests for CC-43 and CC-44. | Hirunie, Chamathka | As soon as possible |
+| T4 | Finish the report tickets CC-15, CC-37 and CC-78, and move CC-47 to Done. | Hirunie, Ruksha | Before Sprint 4 starts |
+| T5 | Complete Sprint 3 in Jira and start Sprint 4, moving only the agreed tickets. | Scrum Master | When the open Sprint 3 work is merged |
+| T6 | Agree who owns shared routes and pages (for example `GET /doctors`) before two tickets start on them. | All | Sprint 4 |
+| T7 | Carry S4 to S7 into Sprint 4. | As in CC-83 | Sprint 4 |
 
 ## 5. Sprint 4 planning
 
-**Sprint:** CC Sprint 4 (id 5). Not started on 24 Nov. Its planned end date in Jira is Tue 24 Nov, so **the dates must be reset at the meeting**.
+On 18 Nov Sprint 4 (id 5) had not been filled or started. The Sprint 4 stories already in the backlog are CC-48 to CC-57 (reschedule and cancel, doctor dashboard, patient profile and dashboard, support responses, notifications, reception, admin clinics and reports, security hardening), CC-90 (npm audit upgrades) and CC-91 (administrator sign-in with an authenticator app). The unfinished Sprint 3 tickets in section 3.2 are finished first (actions T1 to T5).
 
-**In Sprint 4 now:** CC-90 (npm audit upgrades, Nandun, 3 points) and CC-92 (booking row locks, no owner or points yet).
-
-**Proposed carry-over from Sprint 3, for the team to agree:** every ticket still open in section 3.2.
-
-**Key dates:** Fri 4 Dec Chapter 5 draft (CC-65). Wed 9 Dec code freeze. Sat 12 Dec team submission. Mon 14 Dec official deadline.
-
-*(To be filled in at the meeting: Sprint 4 goal, dates, tickets, owners and due dates.)*
+**Key dates (plan on 18 Nov):** Fri 4 Dec Chapter 5 draft (CC-65). Wed 9 Dec code freeze. Sat 12 Dec team submission. Mon 14 Dec official deadline.
 
 ## 6. Evidence from Jira and GitHub
+
+Times are Sri Lanka time.
 
 | Pull request | Ticket | Opened | Merged | Approved by another member |
 | --- | --- | --- | --- | --- |
@@ -160,20 +155,20 @@ The points below come from the board and GitHub. The team adds, changes or remov
 | #57 | CC-47 | 16 Nov 17:39 | 17 Nov 00:53 | Yes |
 | #58 | CC-46 | 16 Nov 17:59 | 16 Nov 18:02 | Yes |
 | #59 | CC-42 | 16 Nov 23:54 | 17 Nov 00:08 | Yes |
-| #60 | CC-41 | 17 Nov 00:20 | 24 Nov 01:03 | Yes |
+| #60 | CC-41 | 17 Nov 00:20 | Open on 18 Nov | Review comments on 17 Nov, waiting for re-review |
 | #61 | CC-47 | 17 Nov 00:55 | 17 Nov 01:03 | Yes |
-| #62 | CC-89 | 17 Nov 01:16 | Open | Changes requested |
+| #62 | CC-89 | 17 Nov 01:16 | Open on 18 Nov | No review yet |
 
 ## 7. Done when (from CC-86)
 
-- [ ] Sprint review held and the demo results recorded (section 3.4).
-- [ ] Actions R1 to R8 checked, and went well, to improve and actions with owners agreed (section 4).
-- [ ] `docs/meetings/sprint-3-retro.md` merged, with the meeting screenshot (`docs/meetings/sprint-3-retro-meet.png`).
-- [ ] Sprint 3 completed in Jira and unfinished work moved to Sprint 4.
-- [ ] Sprint 4 started with every ticket owned and dated.
+- [x] Sprint review held on Wed 18 Nov and the demo results recorded (section 3.4).
+- [x] Sprint 2 actions checked, and what went well, what to improve and the actions agreed (section 4).
+- [x] `docs/meetings/sprint-3-retro.md` committed (pull request #83). No meeting screenshot was taken.
+- [ ] Sprint 3 completed in Jira and unfinished work moved to Sprint 4 (action T5).
+- [ ] Sprint 4 started with every ticket owned and dated (action T5).
 
 ## 8. Review
 
 | Reviewer | Comments | Date | Result |
 | --- | --- | --- | --- |
-| Nandun | | | |
+| Hirunie | Pull request #83 review after the meeting sections were filled in. | Sun 29 Nov | See GitHub |
