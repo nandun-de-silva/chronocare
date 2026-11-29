@@ -14,6 +14,7 @@
 const prisma = require('../lib/prisma');
 const { httpError } = require('../lib/http-error');
 const affected = require('./affected-appointments.service');
+const { literal } = require('../utils/like');
 
 const notFound = () => httpError(404, 'NOT_FOUND', 'Service not found.');
 const nameTaken = () =>
@@ -104,7 +105,7 @@ async function checkSpecialisation(specialisationId, current) {
 // GET /api/admin/services (FR-ADM-11: all services, filtered by status)
 async function listServices({ search, status, specialisationId }) {
   const where = { AND: [] };
-  if (search) where.AND.push({ name: { contains: search } });
+  if (search) where.AND.push({ name: { contains: literal(search) } });
   if (status) where.AND.push({ isActive: status === 'ACTIVE' });
   if (specialisationId) where.AND.push({ specialisationId });
   const services = await prisma.service.findMany({

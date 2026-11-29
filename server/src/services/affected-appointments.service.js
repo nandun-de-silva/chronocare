@@ -35,7 +35,11 @@ function futureWhere(
   return where;
 }
 
-const PERSON = { select: { id: true, email: true, fullName: true } };
+// isActive and emailCopyEnabled let notify() skip the email copy when it is turned off
+// (CC-53, FR-NOT-11, FR-NOT-13).
+const PERSON = {
+  select: { id: true, email: true, fullName: true, isActive: true, emailCopyEnabled: true },
+};
 
 const APPOINTMENT_SELECT = {
   id: true,

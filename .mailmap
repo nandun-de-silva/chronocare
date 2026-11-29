@@ -1,0 +1,9 @@
+# One name per team member in git log and git shortlog (CC-66).
+# Format: Proper Name <proper email> [Commit Name] <commit email>
+# The "sim" commits of 14 Nov 2026 were made on Nandun's laptop by a set-up mistake.
+Nandun De Silva <257156128+nandun-de-silva@users.noreply.github.com> <acedesilva.pro@gmail.com>
+Nandun De Silva <257156128+nandun-de-silva@users.noreply.github.com> sim <sim@x>
+Chavinda Wijethilake <148631349+ChavindaWijethilake@users.noreply.github.com> <wijethilakechavinda27@gmail.com>
+Chamathka Ramawickrama <chamahag@gmail.com>
+Hirunie Gunawardena <hiruniegunawardena@gmail.com>
+Ruksha Mohideen <rukshahofficial@gmail.com>

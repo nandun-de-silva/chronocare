@@ -17,6 +17,8 @@
     "test:integration": "jest --config jest.integration.config.js --runInBand",
     "test:integration:reset": "node tests/integration/reset-db.js",
     "job:audit-retention": "node src/jobs/audit-retention.js",
+    "job:backup": "node src/jobs/backup.js",
+    "job:restore-test": "node src/jobs/restore-test.js",
     "lint": "eslint ."
   },
   "prisma": {
