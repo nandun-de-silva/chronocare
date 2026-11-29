@@ -28,16 +28,50 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().min(3).default('ChronoCare <no-reply@chronocare.test>'),
+  // Demo and production (CC-96, CC-30 section 6, docs/deployment.md).
+  // With both files set, the API itself answers over HTTPS (TLS 1.2 or later).
+  TLS_CERT_FILE: z.string().min(1).optional(),
+  TLS_KEY_FILE: z.string().min(1).optional(),
+  // A plain HTTP port that only sends browsers on to the HTTPS address (SEC-DATA-01).
+  HTTP_REDIRECT_PORT: z.coerce.number().int().positive().optional(),
+  // How many proxies stand in front of the API: 0 = none (the laptop demo),
+  // 1 = one HTTPS proxy. Rate limits and the audit log then read the real client IP.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+  // true = the API also serves the built React site (client/dist) on the same address.
+  SERVE_CLIENT: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  // Daily backups (CC-96, CC-30 section 6 Backups). Only the backup jobs read these.
+  // The folder must not be inside the repository; the key is never stored with the backups.
+  BACKUP_DIR: z.string().min(1).optional(),
+  BACKUP_ENCRYPTION_KEY: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/, 'must be 64 hex characters (see .env.example)')
+    .optional(),
+  BACKUP_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  // Folder with mysqldump and mysql, when they are not on the PATH.
+  MYSQL_BIN_DIR: z.string().min(1).optional(),
 });
 
 const parsed = schema
   .superRefine((value, ctx) => {
-    if (value.NODE_ENV === 'production' && !value.MFA_ENCRYPTION_KEY) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['MFA_ENCRYPTION_KEY'],
-        message: 'is required in production',
-      });
+    const problem = (path, message) => ctx.addIssue({ code: 'custom', path: [path], message });
+    if (Boolean(value.TLS_CERT_FILE) !== Boolean(value.TLS_KEY_FILE)) {
+      problem('TLS_KEY_FILE', 'and TLS_CERT_FILE must be set together');
+    }
+    if (value.HTTP_REDIRECT_PORT && !value.TLS_CERT_FILE) {
+      problem('HTTP_REDIRECT_PORT', 'needs TLS_CERT_FILE and TLS_KEY_FILE');
+    }
+    if (value.NODE_ENV !== 'production') return;
+    if (!value.MFA_ENCRYPTION_KEY) problem('MFA_ENCRYPTION_KEY', 'is required in production');
+    // SEC-DATA-01: production never runs over plain HTTP. Either the API has its own
+    // certificate, or it sits behind an HTTPS proxy (TRUST_PROXY 1 or more).
+    if (!value.TLS_CERT_FILE && value.TRUST_PROXY === 0) {
+      problem('TLS_CERT_FILE', 'is required in production unless TRUST_PROXY is set (HTTPS proxy)');
+    }
+    if (!value.CLIENT_ORIGIN.startsWith('https://')) {
+      problem('CLIENT_ORIGIN', 'must start with https:// in production');
     }
   })
   .safeParse(process.env);
