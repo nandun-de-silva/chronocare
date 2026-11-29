@@ -4,6 +4,7 @@
 // Read only: nothing here changes data. Consultation notes are never returned (api.md 7.2).
 const { httpError } = require('../lib/http-error');
 const prisma = require('../lib/prisma');
+const { CHANGE_CUTOFF_HOURS } = require('./appointment-change.service');
 
 // Statuses that can still happen. Cancelled and Completed are always "previous".
 const ACTIVE_STATUSES = ['Pending', 'Confirmed', 'Rescheduled'];
@@ -89,6 +90,11 @@ function toDetail(a, now) {
     cancelledAt: a.cancelledAt,
     cancellationReason: a.cancellationReason,
     upcoming: ACTIVE_STATUSES.includes(a.status) && a.lastTimeSlot.startsAt > now,
+    // CC-48: reschedule and cancel online until 2 hours before (FR-RSC-01, 04, 06).
+    // Pending holds are not changed here: they end by themselves after 10 minutes.
+    canChangeOnline:
+      ['Confirmed', 'Rescheduled'].includes(a.status) &&
+      a.lastTimeSlot.startsAt.getTime() - now.getTime() >= CHANGE_CUTOFF_HOURS * 60 * 60 * 1000,
   };
 }
 

@@ -2,6 +2,7 @@
 
 const prisma = require('../lib/prisma');
 const { parseDateOnly, parseColomboDateTime } = require('../utils/colombo-time');
+const { literal } = require('../utils/like');
 
 const MAX_DATE_RANGE_DAYS = 31;
 
@@ -218,7 +219,7 @@ class DoctorCatalogService {
             user: {
               is: {
                 fullName: {
-                  contains: term,
+                  contains: literal(term),
                 },
               },
             },
@@ -227,7 +228,7 @@ class DoctorCatalogService {
             specialisation: {
               is: {
                 name: {
-                  contains: term,
+                  contains: literal(term),
                 },
               },
             },
@@ -239,7 +240,7 @@ class DoctorCatalogService {
                   is: {
                     isActive: true,
                     name: {
-                      contains: term,
+                      contains: literal(term),
                     },
                   },
                 },

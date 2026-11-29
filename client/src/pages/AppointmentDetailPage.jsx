@@ -1,11 +1,12 @@
 // One appointment's full details (CC-51, UC-19; CC-5 FR-PDASH-08).
-// Rescheduling and cancelling online are built in CC-48. Until then an upcoming
-// appointment shows the clinic's phone number so the patient can still change it.
+// CC-48: Reschedule and Cancel buttons while online changes are open (until 2 hours
+// before, FR-RSC-01, 04). After that the clinic's phone number is shown (FR-RSC-06).
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 
 import { apiFetch } from '../api/client';
 import StatusBadge from '../components/StatusBadge.jsx';
+import CancelAppointmentDialog from './appointments/CancelAppointmentDialog.jsx';
 import { formatFee, formatSlot } from '../utils/format';
 
 function Row({ label, children }) {
@@ -19,8 +20,13 @@ function Row({ label, children }) {
 
 export default function AppointmentDetailPage() {
   const { appointmentId } = useParams();
+  const location = useLocation();
   const [status, setStatus] = useState('loading'); // loading | ready | not-found | error
   const [a, setAppointment] = useState(null);
+  const [reload, setReload] = useState(0);
+  const [cancelling, setCancelling] = useState(false);
+  // A message from the reschedule page, or after cancelling here.
+  const [message, setMessage] = useState(location.state?.message || '');
 
   useEffect(() => {
     let current = true;
@@ -40,7 +46,7 @@ export default function AppointmentDetailPage() {
     return () => {
       current = false;
     };
-  }, [appointmentId]);
+  }, [appointmentId, reload]);
 
   const back = (
     <Link to="/dashboard" className="text-sm font-medium text-brand-700 underline">
@@ -77,6 +83,11 @@ export default function AppointmentDetailPage() {
   return (
     <section className="mx-auto max-w-2xl">
       {back}
+      {message && (
+        <p role="status" className="mt-3 rounded bg-green-100 px-3 py-2 text-green-800">
+          ✓ {message}
+        </p>
+      )}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Appointment details</h1>
         <StatusBadge status={a.status} />
@@ -104,11 +115,29 @@ export default function AppointmentDetailPage() {
         )}
       </dl>
 
-      {a.upcoming && (
+      {a.canChangeOnline && (
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            to={`/appointments/${a.id}/reschedule`}
+            className="rounded border border-brand-600 px-4 py-2 font-medium text-brand-700 hover:bg-brand-50"
+          >
+            Reschedule appointment
+          </Link>
+          <button
+            type="button"
+            onClick={() => setCancelling(true)}
+            className="rounded bg-red-700 px-4 py-2 font-medium text-white hover:bg-red-800"
+          >
+            Cancel appointment
+          </button>
+        </div>
+      )}
+
+      {a.upcoming && !a.canChangeOnline && (
         <div className="mt-6 rounded-lg border border-brand-600 bg-brand-50 p-4">
           <h2 className="font-semibold text-slate-900">Need to change this appointment?</h2>
           <p className="mt-1 text-sm text-slate-800">
-            Online rescheduling and cancelling are coming soon. For now, please call {a.clinic.name}
+            Online changes close 2 hours before the appointment. Please call {a.clinic.name}
             {a.clinic.phone ? (
               <>
                 {' '}
@@ -121,6 +150,18 @@ export default function AppointmentDetailPage() {
             .
           </p>
         </div>
+      )}
+
+      {cancelling && (
+        <CancelAppointmentDialog
+          appointment={a}
+          onClose={() => setCancelling(false)}
+          onCancelled={() => {
+            setCancelling(false);
+            setMessage('Your appointment is cancelled. The time is now free for other patients.');
+            setReload((n) => n + 1);
+          }}
+        />
       )}
     </section>
   );
