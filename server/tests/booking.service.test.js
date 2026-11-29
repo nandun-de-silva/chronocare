@@ -86,7 +86,25 @@ describe('Booking service', () => {
     jest.clearAllMocks();
 
     tx = {
-      $queryRaw: jest.fn().mockResolvedValue([]),
+      // CC-92: return active records for the doctor, clinic and service locks.
+      // The patient lock does not need a returned record for these unit tests.
+      $queryRaw: jest.fn().mockImplementation((query) => {
+        const sql = query.join(' ');
+
+        if (sql.includes('FROM Doctor')) {
+          return Promise.resolve([{ isActive: 1 }]);
+        }
+
+        if (sql.includes('FROM Clinic')) {
+          return Promise.resolve([{ isActive: 1 }]);
+        }
+
+        if (sql.includes('FROM Service')) {
+          return Promise.resolve([{ isActive: 1 }]);
+        }
+
+        return Promise.resolve([]);
+      }),
 
       patient: {
         findUnique: jest.fn().mockResolvedValue(patient),
@@ -465,6 +483,7 @@ describe('Booking service', () => {
       reference: 'CC-APT-TEST123456',
       patientId: 3,
       timeSlotId: 20,
+      serviceId: 30,
       status: 'Pending',
       patient: {
         user: {
@@ -474,6 +493,8 @@ describe('Booking service', () => {
       },
       lastTimeSlot: {
         session: {
+          doctorId: 5,
+          clinicId: 10,
           doctor: {
             user: {
               id: 8,

@@ -71,6 +71,42 @@ function isSlotAllocationUniqueConstraintError(error) {
   return false;
 }
 
+/**
+ * CC-92: takes a shared lock (FOR SHARE) on the doctor, clinic and service rows used
+ * by a booking, and returns whether each one is still active.
+ *
+ * Why: the administrator's deactivation (CC-45, CC-46, CC-55) locks the same row with
+ * FOR UPDATE and then counts the future appointments. With these shared locks the two
+ * transactions cannot overlap: either the booking commits first and the deactivation
+ * finds it, or the deactivation commits first and the booking sees isActive = false.
+ *
+ * The active flags come from the locking SELECT itself. A plain Prisma read later in
+ * this transaction could still return the old value, because MySQL's REPEATABLE READ
+ * keeps showing the snapshot taken at the transaction's first ordinary read.
+ *
+ * Always the same order (doctor, clinic, service) so two bookings never deadlock.
+ * Many bookings can hold FOR SHARE on the same row at once, so bookings do not block
+ * each other; only a deactivation waits for them.
+ */
+async function lockBookingRows(tx, { doctorId, clinicId, serviceId }) {
+  const [doctor] = await tx.$queryRaw`
+    SELECT id, isActive FROM Doctor WHERE id = ${doctorId} FOR SHARE
+  `;
+  const [clinic] = await tx.$queryRaw`
+    SELECT id, isActive FROM Clinic WHERE id = ${clinicId} FOR SHARE
+  `;
+  const [service] = await tx.$queryRaw`
+    SELECT id, isActive FROM Service WHERE id = ${serviceId} FOR SHARE
+  `;
+
+  // MySQL returns a BOOLEAN column as 1 or 0 in a raw query; Boolean() handles both.
+  return {
+    doctorActive: Boolean(doctor?.isActive),
+    clinicActive: Boolean(clinic?.isActive),
+    serviceActive: Boolean(service?.isActive),
+  };
+}
+
 function buildAppointmentInclude() {
   return {
     lastTimeSlot: {
@@ -320,7 +356,15 @@ async function createPendingBooking({
 
       const { doctor, clinic } = slot.session;
 
-      if (!doctor.isActive || !doctor.user.isActive) {
+      // CC-92: lock the doctor, clinic and service rows before the active checks, and
+      // use the flags from the lock, not from the slot read above.
+      const locked = await lockBookingRows(tx, {
+        doctorId: doctor.id,
+        clinicId: clinic.id,
+        serviceId,
+      });
+
+      if (!locked.doctorActive || !doctor.isActive || !doctor.user.isActive) {
         throw new BookingServiceError(
           'The selected doctor is not currently available.',
           409,
@@ -328,7 +372,7 @@ async function createPendingBooking({
         );
       }
 
-      if (!clinic.isActive) {
+      if (!locked.clinicActive || !clinic.isActive) {
         throw new BookingServiceError(
           'The selected clinic is not currently available.',
           409,
@@ -363,6 +407,7 @@ async function createPendingBooking({
 
       if (
         !service ||
+        !locked.serviceActive ||
         !service.isActive ||
         !doctorService ||
         service.specialisationId !== doctor.specialisationId
@@ -515,17 +560,23 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
   const now = new Date();
   const holdCutoff = getHoldCutoff(now);
 
-  return prisma.$transaction(async (tx) => {
+  const confirmed = await prisma.$transaction(async (tx) => {
     const existing = await tx.appointment.findFirst({
       where: {
         id: appointmentId,
         patientId,
       },
       include: {
+        consultationType: {
+          select: { name: true },
+        },
         lastTimeSlot: {
           include: {
             session: {
               include: {
+                clinic: {
+                  select: { name: true },
+                },
                 doctor: {
                   include: {
                     user: {
@@ -560,6 +611,25 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
         'The requested appointment could not be found.',
         404,
         'APPOINTMENT_NOT_FOUND',
+      );
+    }
+
+    // CC-92: a hold made just before a deactivation is not a "future appointment" for
+    // the administrator's count (only Confirmed and Rescheduled are), so confirming it
+    // must check again that the doctor, clinic and service are still active. The shared
+    // locks stop a deactivation from committing between this check and the update.
+    const locked = await lockBookingRows(tx, {
+      doctorId: existing.lastTimeSlot.session.doctorId,
+      clinicId: existing.lastTimeSlot.session.clinicId,
+      serviceId: existing.serviceId,
+    });
+
+    if (!locked.doctorActive || !locked.clinicActive || !locked.serviceActive) {
+      throw new BookingServiceError(
+        'This doctor, clinic or service stopped taking bookings while you were booking. ' +
+          'Please choose another time or doctor.',
+        409,
+        'BOOKING_NO_LONGER_AVAILABLE',
       );
     }
 
@@ -604,7 +674,7 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
 
     const notificationMessage = `Your appointment ${existing.reference} has been confirmed.`;
 
-    const notifications = [
+    const notificationRecords = [
       {
         userId: patientUser.id,
         appointmentId,
@@ -625,10 +695,8 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
       },
     ];
 
-    // Queue email notification records only where the relevant account
-    // has enabled email copies. This does not itself send an email.
     if (patientUser.emailCopyEnabled) {
-      notifications.push({
+      notificationRecords.push({
         userId: patientUser.id,
         appointmentId,
         type: 'BOOKING_CONFIRMED',
@@ -640,7 +708,7 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
     }
 
     if (doctorUser.emailCopyEnabled) {
-      notifications.push({
+      notificationRecords.push({
         userId: doctorUser.id,
         appointmentId,
         type: 'BOOKING_CONFIRMED',
@@ -652,7 +720,7 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
     }
 
     await tx.notification.createMany({
-      data: notifications,
+      data: notificationRecords,
     });
 
     return tx.appointment.findUnique({
@@ -660,6 +728,10 @@ async function confirmBooking({ appointmentId, patientId, userId, reason }) {
       include: buildAppointmentInclude(),
     });
   });
+
+  // After the commit: send the email copies. A failed email never undoes the booking
+  // (FR-NOT-10).
+  return confirmed;
 }
 
 async function expireHolds(now = new Date()) {
@@ -697,5 +769,10 @@ module.exports = {
   createPendingBooking,
   confirmBooking,
   expireHolds,
+  lockBookingRows,
   HOLD_MINUTES,
+  // CC-48: reschedule and cancel reuse these booking checks.
+  getHoldCutoff,
+  expireExpiredHoldForSlot,
+  isSlotAllocationUniqueConstraintError,
 };
