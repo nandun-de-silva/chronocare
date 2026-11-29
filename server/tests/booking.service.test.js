@@ -6,6 +6,7 @@ jest.mock('../src/lib/prisma', () => ({
 
 const prisma = require('../src/lib/prisma');
 const bookingService = require('../src/services/booking.service');
+const notifications = require('../src/services/notification.service');
 
 describe('Booking service', () => {
   let tx;
@@ -153,11 +154,13 @@ describe('Booking service', () => {
       },
 
       notification: {
-        createMany: jest.fn().mockResolvedValue({ count: 2 }),
+        create: jest.fn().mockResolvedValue({ id: 1 }),
       },
     };
 
     prisma.$transaction.mockImplementation(async (callback) => callback(tx));
+    // CC-53: the email sender is tested in notification.service.test.js.
+    jest.spyOn(notifications, 'deliverSoon').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -505,8 +508,36 @@ describe('Booking service', () => {
       },
     };
 
+    // CC-53: the extra fields the confirmation message needs (FR-NOT-01). Built on top of
+    // existingAppointment so other changes to that fixture still apply here.
+    const withNoticeFields = () => ({
+      ...existingAppointment,
+      consultationType: { name: 'In-person' },
+      patient: {
+        ...existingAppointment.patient,
+        user: { ...existingAppointment.patient.user, fullName: 'Kamala Silva', isActive: true },
+      },
+      lastTimeSlot: {
+        ...existingAppointment.lastTimeSlot,
+        startsAt: new Date('2026-11-17T04:00:00.000Z'),
+        session: {
+          ...existingAppointment.lastTimeSlot.session,
+          clinic: { name: 'ChronoCare Colombo' },
+          doctor: {
+            ...existingAppointment.lastTimeSlot.session.doctor,
+            user: {
+              ...existingAppointment.lastTimeSlot.session.doctor.user,
+              fullName: 'Nimal Perera',
+              isActive: true,
+              emailCopyEnabled: false,
+            },
+          },
+        },
+      },
+    });
+
     it('confirms a Pending appointment and queues notifications', async () => {
-      tx.appointment.findFirst.mockResolvedValue(existingAppointment);
+      tx.appointment.findFirst.mockResolvedValue(withNoticeFields());
 
       const result = await bookingService.confirmBooking({
         appointmentId: 100,
@@ -538,28 +569,20 @@ describe('Booking service', () => {
         }),
       });
 
-      expect(tx.notification.createMany).toHaveBeenCalledWith({
-        data: expect.arrayContaining([
-          expect.objectContaining({
-            userId: 7,
-            appointmentId: 100,
-            type: 'BOOKING_CONFIRMED',
-            channel: 'IN_APP',
-          }),
-          expect.objectContaining({
-            userId: 8,
-            appointmentId: 100,
-            type: 'BOOKING_CONFIRMED',
-            channel: 'IN_APP',
-          }),
-          expect.objectContaining({
-            userId: 7,
-            appointmentId: 100,
-            type: 'BOOKING_CONFIRMED',
-            channel: 'EMAIL',
-          }),
-        ]),
-      });
+      // CC-53: in-app for both; an email copy only for the patient (the doctor turned
+      // email copies off).
+      const rows = tx.notification.create.mock.calls.map(([{ data }]) => data);
+      expect(rows.map((r) => `${r.userId} ${r.channel} ${r.type}`)).toEqual([
+        '7 IN_APP BOOKING_CONFIRMED',
+        '7 EMAIL BOOKING_CONFIRMED',
+        '8 IN_APP BOOKING_CONFIRMED',
+      ]);
+      // FR-NOT-01: reference, doctor, clinic, date, time and consultation type.
+      expect(rows[0].message).toBe(
+        'Your appointment CC-APT-TEST123456 with Dr Nimal Perera at ChronoCare Colombo on ' +
+          'Tue, 17 Nov 2026 at 09:30 is confirmed. Consultation type: In-person.',
+      );
+      expect(notifications.deliverSoon).toHaveBeenCalledTimes(1);
 
       expect(result).toEqual(bookingResult);
     });
@@ -604,7 +627,7 @@ describe('Booking service', () => {
         code: 'HOLD_EXPIRED',
       });
 
-      expect(tx.notification.createMany).not.toHaveBeenCalled();
+      expect(tx.notification.create).not.toHaveBeenCalled();
     });
 
     it('does not confirm an appointment that cannot be conditionally updated', async () => {
