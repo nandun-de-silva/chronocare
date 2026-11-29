@@ -15,6 +15,7 @@ const affected = require('./affected-appointments.service');
 const { HOLD_MINUTES } = require('./booking.service');
 const { validateSessionRules } = require('../utils/availability-rules');
 const { getColomboWeekday } = require('../utils/colombo-time');
+const { literal } = require('../utils/like');
 
 const notFound = () => httpError(404, 'NOT_FOUND', 'Clinic not found.');
 const nameTaken = () =>
@@ -94,7 +95,9 @@ async function loadClinic(db, id) {
 async function listClinics({ search, status }) {
   const where = { AND: [] };
   if (search)
-    where.AND.push({ OR: [{ name: { contains: search } }, { city: { contains: search } }] });
+    where.AND.push({
+      OR: [{ name: { contains: literal(search) } }, { city: { contains: literal(search) } }],
+    });
   if (status) where.AND.push({ isActive: status === 'ACTIVE' });
   const clinics = await prisma.clinic.findMany({
     where,
