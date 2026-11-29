@@ -9,6 +9,11 @@ import LoginPage from './pages/LoginPage.jsx';
 import MfaSetupPage from './pages/admin/MfaSetupPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import AuditLogPage from './pages/admin/AuditLogPage.jsx';
+import ReceptionDayPage from './pages/reception/ReceptionDayPage.jsx';
+import ReceptionPatientsPage from './pages/reception/ReceptionPatientsPage.jsx';
+import ReceptionBookPage from './pages/reception/ReceptionBookPage.jsx';
+import ReceptionAppointmentPage from './pages/reception/ReceptionAppointmentPage.jsx';
+import ReceptionSchedulesPage from './pages/reception/ReceptionSchedulesPage.jsx';
 import ReportsPage from './pages/admin/ReportsPage.jsx';
 import DoctorListPage from './pages/DoctorListPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
@@ -38,8 +43,11 @@ import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
 import PatientDashboardPage from './pages/PatientDashboardPage.jsx';
 import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
 import AppointmentDetailPage from './pages/AppointmentDetailPage.jsx';
+import RescheduleAppointmentPage from './pages/appointments/RescheduleAppointmentPage.jsx';
 import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
+import NotificationsPage from './pages/notifications/NotificationsPage.jsx';
+
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
@@ -80,6 +88,51 @@ export default function App() {
             </RequireRole>
           }
         />
+        {/* CC-48 reschedule (cancel is a dialog on the details page) */}
+        <Route
+          path="appointments/:appointmentId/reschedule"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <RescheduleAppointmentPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-53 notifications, for every role */}
+        <Route
+          path="notifications"
+          element={
+            <RequireRole roles={['PATIENT', 'DOCTOR', 'RECEPTIONIST', 'ADMIN']}>
+              <NotificationsPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-44 patient support requests */}
+        <Route
+          path="support"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <SupportRequestsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="support/new"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <SupportFormPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="support/:requestId"
+          element={
+            <RequireRole roles={['PATIENT']}>
+              <SupportDetailPage />
+            </RequireRole>
+          }
+        />
 
         {/* Authentication */}
         <Route path="login" element={<LoginPage />} />
@@ -112,6 +165,48 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AuditLogPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-54 reception */}
+        <Route
+          path="reception"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionDayPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reception/patients"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionPatientsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reception/book/:patientId"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionBookPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reception/appointments/:appointmentId"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionAppointmentPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="reception/schedules"
+          element={
+            <RequireRole roles={['RECEPTIONIST']}>
+              <ReceptionSchedulesPage />
             </RequireRole>
           }
         />
@@ -205,31 +300,6 @@ export default function App() {
             </RequireRole>
           }
         />
-        {/* CC-44 patient support requests */}
-        <Route
-          path="support"
-          element={
-            <RequireRole roles={['PATIENT']}>
-              <SupportRequestsPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="support/new"
-          element={
-            <RequireRole roles={['PATIENT']}>
-              <SupportFormPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="support/:requestId"
-          element={
-            <RequireRole roles={['PATIENT']}>
-              <SupportDetailPage />
-            </RequireRole>
-          }
-        />
         {/* CC-52 staff support and the public help page */}
         <Route
           path="staff/support"
@@ -248,6 +318,7 @@ export default function App() {
           }
         />
         <Route path="help" element={<HelpPage />} />
+
         {/* The closure section's temporary page (CC-93) now lives on the profile. */}
         <Route path="account" element={<Navigate to="/profile" replace />} />
         <Route

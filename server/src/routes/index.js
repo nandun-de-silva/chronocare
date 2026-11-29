@@ -62,6 +62,12 @@ PROTECTED.push(['/admin/reports', require('./admin-reports.routes')]);
 // CC-49: the authenticated doctor's dashboard (/api/doctors/me/...).
 PROTECTED.push(['/doctors', require('./doctors.routes')]);
 
+// CC-53: the logged-in user's in-app notifications (/api/notifications/...). Every role.
+PROTECTED.push(['/notifications', require('./notifications.routes')]);
+
+// CC-54: reception (/api/reception/...). Receptionists only.
+PROTECTED.push(['/reception', require('./reception.routes')]);
+
 // The only public routes allowed.
 const PUBLIC_ROUTES = [
   'GET /health',
@@ -93,6 +99,9 @@ function build(mounts) {
 
   return router;
 }
+
+// CC-48: reschedule and cancel (/api/appointments/:appointmentId/reschedule and /cancel).
+PROTECTED.push(['', require('./appointment-change.routes')]);
 
 module.exports = {
   publicRouter: build(PUBLIC),
