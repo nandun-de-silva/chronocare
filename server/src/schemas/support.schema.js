@@ -32,4 +32,46 @@ const requestIdParam = z
   .regex(/^[1-9]\d{0,8}$/)
   .transform(Number);
 
-module.exports = { SUPPORT_TYPES, DESCRIPTION_MAX, createSupportRequestSchema, requestIdParam };
+// CC-52: a reply, a status change and the staff list filters.
+const replySchema = z
+  .object({
+    message: z
+      .string({ message: 'Write your reply.' })
+      .trim()
+      .min(1, 'Write your reply.')
+      .max(DESCRIPTION_MAX, `Use ${DESCRIPTION_MAX} characters or fewer.`),
+  })
+  .strict();
+
+const STATUSES = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+
+const statusSchema = z
+  .object({ status: z.enum(STATUSES, { message: 'Choose a status.' }) })
+  .strict();
+
+const staffListQuery = z
+  .object({
+    status: z.enum(STATUSES).optional(),
+    type: z.enum(SUPPORT_TYPES).optional(),
+    escalated: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((v) => v === 'true'),
+    // Default set in the transform: Zod 4 returns a .default() value unparsed (CC-90).
+    page: z
+      .string()
+      .regex(/^[1-9]\d{0,5}$/)
+      .optional()
+      .transform((v) => (v === undefined ? 1 : Number(v))),
+  })
+  .strict();
+
+module.exports = {
+  SUPPORT_TYPES,
+  DESCRIPTION_MAX,
+  createSupportRequestSchema,
+  requestIdParam,
+  replySchema,
+  statusSchema,
+  staffListQuery,
+};
