@@ -538,7 +538,7 @@ The server must:
 
 The replacement slot determines the current doctor and clinic through its session relationship.
 
-The two-hour restriction remains a proposed policy until confirmed by the team through CC-3 and CC-11.
+As built (CC-48): the two-hour limit (AS-18) applies to patients: inside it the API answers `409 TOO_LATE_TO_CHANGE` with the clinic's phone number in the message. Only Confirmed or Rescheduled appointments that have not started can change (`409 APPOINTMENT_NOT_CHANGEABLE`, `409 APPOINTMENT_STARTED`). The new slot must belong to the same doctor (`409 DIFFERENT_DOCTOR`). The slot allocation row is moved to the new slot in one `UPDATE`, so the unique `timeSlotId` index refuses a slot taken at the same moment (`409 SLOT_TAKEN`) and the appointment keeps its original slot. Another patient's appointment answers `404`. The response is `{ id, reference, status: "Rescheduled", startsAt, endsAt }`.
 
 ### 5.4 Cancel an appointment
 
@@ -562,6 +562,8 @@ The server must:
 - Queue notifications after the transaction commits.
 
 The appointment and its history must remain available for permitted historical access.
+
+As built (CC-48): the reason is optional for a patient (chosen from a short list, FR-RSC-04) and required for staff (FR-REC-08). The same two-hour, status and ownership rules as 5.3 apply. The response is `{ id, reference, status: "Cancelled" }`. Notifications say who cancelled but never include the reason.
 
 ### 5.5 Arrival and completion
 
@@ -763,6 +765,24 @@ The server must:
 - Initiate the approved account setup process.
 - Record the receptionist actor and clinic context.
 
+### 8.4 As built (CC-54)
+
+All `/api/reception/...` routes are for receptionists only (administrators get `403`, FR-REC-14). The clinic scope is `req.user.clinicIds`; another clinic's appointment answers `404`.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/reception/day?date=&clinicId=&doctorId=&status=` | Day view: confirmed appointments at my clinics, arrival indicator, counts, open support requests (FR-REC-01, 02) |
+| GET | `/api/reception/schedules?date=` | Sessions and slots, free or booked, view only (FR-REC-11) |
+| GET | `/api/reception/patients?q=` | Search by name, phone, reference, NIC or passport; NIC masked (FR-REC-03) |
+| POST | `/api/reception/patients/walk-in` | Register a walk-in: same formats and duplicate checks as registration, no password, one-time setup link (FR-REC-06). A duplicate answers `409 PATIENT_EXISTS` (staff only, so not an enumeration risk) |
+| GET | `/api/reception/doctors` | Doctors at my clinics with services and consultation types, for the booking form |
+| POST | `/api/reception/appointments` | Book for a patient with the booking service; Confirmed at once, no hold (FR-REC-04, 05) |
+| GET | `/api/reception/appointments/:id` | One appointment |
+| POST, DELETE | `/api/reception/appointments/:id/arrival` | Mark or undo arrival, on the appointment day (FR-REC-09) |
+| POST | `/api/reception/appointments/:id/complete` | Completed after the start time, if the doctor has not (FR-REC-10) |
+
+Reschedule and cancel use the general `PATCH /api/appointments/:id/reschedule` and `POST /api/appointments/:id/cancel` (CC-48), which accept receptionists for their clinics. Reception is not bound by the patients' 2-hour limit and must give a reason to cancel (FR-REC-07, 08). Every action writes an audit row (FR-REC-15).
+
 ---
 
 ## 9. Support requests, replies and FAQs
@@ -778,6 +798,7 @@ The server must:
 | PATCH | `/api/support/requests/:requestId/status` | Assigned clinic staff, Admin | Update status |
 | POST | `/api/support/requests/:requestId/reopen` | Request owner, if eligible | Reopen resolved request |
 | POST | `/api/support/requests/:requestId/escalate` | Assigned clinic staff | Escalate request |
+| GET | `/api/support/appointment-options` | Patient | The patient's own appointments for the support form (CC-44) |
 
 Example:
 
@@ -789,7 +810,7 @@ Example:
 }
 ```
 
-The server generates the support reference and initial status.
+The server generates the support reference and initial status. The subject is 1 to 200 characters and the description 1 to 2000 characters (a design choice, because CC-4 gives no number). CC-44 builds the patient routes (submit, list, view). Staff routes are CC-52.
 
 Patients may access only their own requests. Receptionists are restricted to assigned clinics. Administrators may access permitted system-wide requests.
 

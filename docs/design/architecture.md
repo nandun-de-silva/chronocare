@@ -185,7 +185,7 @@ The detailed sequence diagrams for each feature are in CC-74, CC-76, CC-28, CC-2
 | --- | --- | --- |
 | **Development** (each team laptop) | Vite dev server on `localhost:5173`, API on `localhost:4000`, MySQL 8 on `localhost:3306` with fictional seed data | Set up with `docs/setup-guide.md` (CC-73). Secrets only in `server/.env`, never in Git. |
 | **GitHub** | Repository with `main`, `develop` and one branch per ticket; GitHub Actions runs format, lint, tests and build on every pull request | Merging needs one approval and a green check (NFR-MNT-01, CC-72). |
-| **Demo / production** (*proposed*, decided in Sprint 4) | One server behind HTTPS: a web server serves the built React files and forwards `/api` to one Node.js process; MySQL on the same server or a managed database; email through an SMTP provider | One server is enough for AS-30. If the system is not deployed online, the same layout runs on the test machine (NFR-AVL-01). Daily backups and a 4-hour restore (NFR-AVL-03). |
+| **Demo / production** (decided 24 Nov 2026: a team laptop, see `docs/deployment.md`) | One server behind HTTPS: a web server serves the built React files and forwards `/api` to one Node.js process; MySQL on the same server or a managed database; email through an SMTP provider | One server is enough for AS-30. If the system is not deployed online, the same layout runs on the test machine (NFR-AVL-01). Daily backups and a 4-hour restore (NFR-AVL-03). |
 
 Port 4000 is used for the API because Windows reserves port 5000 on some laptops (CC-31).
 

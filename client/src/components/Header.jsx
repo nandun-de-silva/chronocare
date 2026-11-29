@@ -34,6 +34,11 @@ export default function Header() {
           </NavLink>
           {user ? (
             <>
+              {user.role === 'PATIENT' && (
+                <NavLink to="/support" className={linkClass}>
+                  Support
+                </NavLink>
+              )}
               {user.role === 'ADMIN' && (
                 <NavLink to="/admin" className={linkClass}>
                   Admin
@@ -53,6 +58,20 @@ export default function Header() {
               <NavLink to="/change-password" className={linkClass}>
                 Change password
               </NavLink>
+              {/* CC-54 reception */}
+              {user.role === 'RECEPTIONIST' && (
+                <>
+                  <NavLink to="/reception" end className={linkClass}>
+                    Today
+                  </NavLink>
+                  <NavLink to="/reception/patients" className={linkClass}>
+                    Find patient
+                  </NavLink>
+                  <NavLink to="/reception/schedules" className={linkClass}>
+                    Schedules
+                  </NavLink>
+                </>
+              )}
               <span className="px-3 py-2 text-sm text-white">Hi, {user.fullName}</span>
               <button
                 type="button"
