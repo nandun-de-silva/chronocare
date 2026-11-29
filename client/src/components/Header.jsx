@@ -34,6 +34,11 @@ export default function Header() {
           </NavLink>
           {user ? (
             <>
+              {user.role === 'PATIENT' && (
+                <NavLink to="/support" className={linkClass}>
+                  Support
+                </NavLink>
+              )}
               {user.role === 'ADMIN' && (
                 <NavLink to="/admin" className={linkClass}>
                   Admin
