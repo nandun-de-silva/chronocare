@@ -30,3 +30,7 @@ desktop.ini
 *.crt
 *.enc
 backups/
+
+# CC-98 performance testing: local test data and generated results
+performance-test-data/
+performance-results/
