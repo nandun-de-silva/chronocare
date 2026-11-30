@@ -94,6 +94,15 @@ function finished(child, label) {
   });
 }
 
+// mysql.exe ends its lines with \r\n on Windows. Without removing the \r, the last
+// column of every row would keep it ("612\r"), and comparisons would fail.
+function parseRows(output) {
+  return output
+    .split(/\r?\n/)
+    .filter((line) => line !== '')
+    .map((line) => line.split('\t'));
+}
+
 // Runs SQL with the mysql tool and returns the result rows as arrays of text.
 async function runSql(tool, optionFile, database, sql) {
   const args = ['--batch', '--skip-column-names', '--default-character-set=utf8mb4'];
@@ -105,10 +114,7 @@ async function runSql(tool, optionFile, database, sql) {
   const done = finished(child, 'mysql');
   child.stdin.end(sql);
   await done;
-  return output
-    .split('\n')
-    .filter((line) => line !== '')
-    .map((line) => line.split('\t'));
+  return parseRows(output);
 }
 
 module.exports = {
@@ -120,5 +126,6 @@ module.exports = {
   findTool,
   startTool,
   finished,
+  parseRows,
   runSql,
 };
