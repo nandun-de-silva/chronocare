@@ -334,6 +334,103 @@ class DoctorDashboardService {
       },
     };
   }
+
+  async completeAppointment({ doctorId, appointmentId, actor, ip } = {}, now = new Date()) {
+    const parsedDoctorId = validatePositiveId(doctorId, 'doctorId');
+    const parsedAppointmentId = validatePositiveId(appointmentId, 'appointmentId');
+    const userId = validatePositiveId(actor?.userId, 'userId');
+
+    return this.prisma.$transaction(async (tx) => {
+      // Lock the appointment to prevent concurrent status changes.
+      await tx.$queryRaw`
+        SELECT id FROM \`Appointment\`
+        WHERE id = ${parsedAppointmentId}
+        FOR UPDATE
+      `;
+
+      // Only retrieve an appointment belonging to this authenticated doctor.
+      const appointment = await tx.appointment.findFirst({
+        where: {
+          id: parsedAppointmentId,
+          lastTimeSlot: {
+            is: {
+              session: {
+                is: {
+                  doctorId: parsedDoctorId,
+                },
+              },
+            },
+          },
+        },
+        select: {
+          id: true,
+          status: true,
+          timeSlotId: true,
+          lastTimeSlot: {
+            select: {
+              startsAt: true,
+            },
+          },
+        },
+      });
+
+      if (!appointment) {
+        throw new DoctorDashboardError('Appointment not found.', 404, 'APPOINTMENT_NOT_FOUND');
+      }
+
+      if (!ACTIVE_STATUSES.includes(appointment.status)) {
+        throw new DoctorDashboardError(
+          'This appointment cannot be marked as completed.',
+          409,
+          'APPOINTMENT_NOT_COMPLETABLE',
+        );
+      }
+
+      if (appointment.lastTimeSlot.startsAt > now) {
+        throw new DoctorDashboardError(
+          'An appointment cannot be completed before its start time.',
+          409,
+          'APPOINTMENT_NOT_STARTED',
+        );
+      }
+
+      await tx.appointment.update({
+        where: {
+          id: appointment.id,
+        },
+        data: {
+          status: 'Completed',
+        },
+      });
+
+      await tx.appointmentStatusHistory.create({
+        data: {
+          appointmentId: appointment.id,
+          previousStatus: appointment.status,
+          newStatus: 'Completed',
+          previousTimeSlotId: appointment.timeSlotId,
+          newTimeSlotId: appointment.timeSlotId,
+          changedByUserId: userId,
+          reason: 'Marked Completed by doctor.',
+        },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId,
+          action: 'APPOINTMENT_COMPLETED_BY_DOCTOR',
+          recordType: 'Appointment',
+          recordId: String(appointment.id),
+          ipAddress: ip || null,
+        },
+      });
+
+      return {
+        id: appointment.id,
+        status: 'Completed',
+      };
+    });
+  }
 }
 
 const doctorDashboardService = new DoctorDashboardService();
