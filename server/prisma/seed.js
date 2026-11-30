@@ -191,6 +191,7 @@ async function clearExistingData() {
     'doctor',
     'userSession',
     'accountToken',
+    'mfaRecoveryCode',
     'user',
     'specialisation',
     'clinic',
