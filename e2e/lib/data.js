@@ -157,4 +157,63 @@ async function createStaff(role, clinicId) {
   };
 }
 
-module.exports = { prisma, PASSWORD, tag, createDoctorWithSlots, createPatient, createStaff };
+// For the doctor journey (CC-106): an account-setup link for the fixture's doctor.
+const doctorSetupLink = (f) => oneTimeLink(f.doctor.userId, 'ACCOUNT_SETUP', 60);
+
+// Two of today's appointments with the fixture's doctor, made straight in the database
+// because the website only books times in the future:
+//  - started: Confirmed, began a few minutes ago (so it can be marked Completed);
+//  - cancelled: Cancelled, later today (must be labelled and have no Open link, FR-DOC-08).
+async function createTodaysAppointments(f, patient, reason) {
+  const now = Date.now();
+  const midnight = colombo(0, '00:00').getTime();
+  const startedAt = new Date(now - Math.min(20 * 60000, Math.max(now - midnight - 60000, 60000)));
+  const laterAt = new Date(Math.min(now + 60 * 60000, colombo(1, '00:00').getTime() - 20 * 60000));
+  const make = async (startsAt, status) => {
+    const endsAt = new Date(startsAt.getTime() + 15 * 60000);
+    const session = await prisma.session.create({
+      data: {
+        doctorId: f.doctor.id,
+        clinicId: f.clinic.id,
+        startsAt,
+        endsAt,
+        slotLength: 15,
+        timeSlots: { create: [{ startsAt, endsAt }] },
+      },
+      include: { timeSlots: true },
+    });
+    const slot = session.timeSlots[0];
+    return prisma.appointment.create({
+      data: {
+        reference: `CC59-${tag()}`.toUpperCase(),
+        patientId: patient.patientId,
+        timeSlotId: slot.id,
+        serviceId: f.service.id,
+        consultationTypeId: f.type.id,
+        status,
+        serviceNameSnapshot: f.service.name,
+        feeSnapshot: '2500.00',
+        reason,
+        confirmedAt: new Date(),
+        ...(status === 'Cancelled'
+          ? { cancelledAt: new Date(), cancellationSource: 'PATIENT', cancellationReason: 'Test' }
+          : { activeAllocation: { create: { timeSlotId: slot.id } } }),
+      },
+    });
+  };
+  return {
+    started: await make(startedAt, 'Confirmed'),
+    cancelled: await make(laterAt, 'Cancelled'),
+  };
+}
+
+module.exports = {
+  prisma,
+  PASSWORD,
+  tag,
+  createDoctorWithSlots,
+  createPatient,
+  createStaff,
+  doctorSetupLink,
+  createTodaysAppointments,
+};

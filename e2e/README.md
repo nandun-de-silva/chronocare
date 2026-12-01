@@ -37,16 +37,17 @@ Checked on 14 Nov 2026: both tests pass in Chrome, Edge and Firefox on Windows 1
 
 ## The user journeys (CC-59)
 
-`account.test.js`, `booking.test.js` and `staff.test.js` run the CC-36 E-level journeys that do not need the doctor
-screens (CC-106):
+`account.test.js`, `booking.test.js`, `staff.test.js` and `doctor.test.js` run the CC-36 E-level journeys:
 
 | File | Journey | TC IDs |
 |---|---|---|
 | `account.test.js` | Register (privacy notice accepted), verify the email from the real email, log in, menu and page blocking, log out | TC-REG-01, TC-PRV-01, TC-SEC-ID-01, TC-LOG-04, TC-PDASH-01, TC-RBAC-05, TC-LOG-05 |
 | `booking.test.js` | Search by name and specialisation, open the profile, book, see it on the dashboard, reschedule, cancel | TC-SRCH-02, TC-SRCH-11, TC-DPROF-02 to 04, 06, 07, TC-BOOK-01, 04, TC-PDASH-02, 04, 05, 08, TC-RSC-01, 04 |
 | `staff.test.js` | Support request; reception finds a patient and books for them; admin deactivates and reactivates a doctor; where staff land after login | TC-SUP-01, TC-REC-01, TC-REC-04, TC-RBAC-05, TC-ADM-07, TC-LOG-04 |
+| `doctor.test.js` | Doctor lands on the dashboard, sees today's appointments (a cancelled one labelled), opens one, marks it Completed, adds a private note, is refused admin and reception pages | TC-LOG-04, TC-DOC-01, 03, 04, 05, 08, TC-RBAC-05 |
 
-Not covered yet: the doctor journey (needs CC-106) and Firefox.
+The doctor journey makes today's appointments straight in the database, because the website only books future
+times and a doctor can mark an appointment Completed only once it has started.
 
 ### What they need
 

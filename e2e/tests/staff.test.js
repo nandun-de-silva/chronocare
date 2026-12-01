@@ -1,7 +1,7 @@
 // Journeys: a patient's support request, a receptionist booking for a patient, and an
 // administrator deactivating and reactivating a doctor; plus role blocking for staff
 // (CC-59; CC-36 E level). Each test makes its own fictional data (lib/data.js).
-const { test, before, beforeEach, after } = require('node:test');
+const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { By, until } = require('selenium-webdriver');
 
@@ -16,6 +16,12 @@ let f;
 let desk; // one receptionist and one administrator for the whole file: setting up an
 let admin; // account is rate-limited (10 calls per 15 minutes per IP, CC-30 section 7)
 
+// Where login took the user: waits until the page has left /login, then returns the path.
+const landedOn = async () => {
+  await driver.wait(async () => (await page.path()) !== '/login', 10000, 'never left /login');
+  return page.path();
+};
+
 before(async () => {
   f = await createDoctorWithSlots();
   desk = await createStaff('RECEPTIONIST', f.clinic.id);
@@ -24,16 +30,6 @@ before(async () => {
   page = ui(driver);
   await setPassword(page, desk.passwordLink);
   await setPassword(page, admin.passwordLink);
-});
-
-// Each journey starts logged out: the page asks the API to end any session (the browser
-// sends its own HttpOnly cookie), so one failed test cannot leave a session for the next.
-beforeEach(async () => {
-  await page.open('/');
-  await driver.executeAsyncScript(
-    "const done = arguments[0]; fetch('/api/auth/logout', { method: 'POST', headers: { 'X-ChronoCare-Request': '1' } }).finally(() => done());",
-  );
-  await driver.manage().deleteAllCookies();
 });
 
 after(async () => {
@@ -134,10 +130,11 @@ test('TC-ADM-07 an administrator deactivates a doctor with no future appointment
     include: { user: true },
   });
   assert.deepEqual([saved.isActive, saved.user.isActive], [true, true]);
+  await logOut(driver, page);
 });
 
 // FR-LOG-04 (Must): after login each user goes to the dashboard for their role. The patient
-// case is in account.test.js. On develop ae80048 LoginPage.jsx sends staff to "/".
+// case is in account.test.js. On develop ae80048 LoginPage.jsx sends staff to "/" (fixed in CC-106).
 for (const [role, dashboard] of [
   ['receptionist', '/reception'],
   ['administrator', '/admin'],
@@ -146,6 +143,22 @@ for (const [role, dashboard] of [
     const user = role === 'receptionist' ? desk : admin;
     await logIn(page, user.email);
     await page.see(`Hi, ${user.name}`);
-    assert.equal(await page.path(), dashboard);
+    assert.equal(await landedOn(), dashboard);
+    await logOut(driver, page);
   });
 }
+
+// After Log out, the page the last user was on must not decide where the next user lands
+// (same tab, real Log out button). Found by CC-59 on 1 Dec 2026.
+test('TC-LOG-04 after an administrator logs out on an admin page, the next user lands on their own dashboard', async () => {
+  await logIn(page, admin.email);
+  await page.see(`Hi, ${admin.name}`);
+  await page.open('/admin/users');
+  await page.heading('User accounts');
+  await logOut(driver, page);
+
+  await logIn(page, desk.email);
+  await page.see(`Hi, ${desk.name}`);
+  assert.equal(await landedOn(), '/reception');
+  await logOut(driver, page);
+});
