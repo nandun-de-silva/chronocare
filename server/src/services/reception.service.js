@@ -182,7 +182,10 @@ function maskId(value) {
 // GET /api/reception/patients?q= - name, phone, appointment reference or NIC/passport.
 // Returns only what is needed to pick the right person (FR-REC-14, PRV-02).
 // The NIC or passport is masked, and no medical information is returned.
-async function searchPatients(q) {
+// Every search writes PATIENT_SEARCH: who searched and how many matches, never the search
+// text (security-design 5.3, SEC-LOG-02, SEC-LOG-03). The row is written before the
+// matches are returned, so nothing is shown if it cannot be written (CC-58 F-05).
+async function searchPatients(actor, q, { ip } = {}) {
   const term = q.trim();
   const compact = term.replace(/[\s-]/g, '');
 
@@ -214,6 +217,8 @@ async function searchPatients(q) {
       },
     },
   });
+
+  await auditRow(prisma, 'PATIENT_SEARCH', actor, ip, 'Patient', `results=${rows.length}`);
 
   return rows.map((p) => ({
     id: p.id,
