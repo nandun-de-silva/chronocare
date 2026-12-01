@@ -17,6 +17,7 @@
 const prisma = require('../lib/prisma');
 const { httpError } = require('../lib/http-error');
 const { parseColomboDateTime, formatColomboDate } = require('../utils/colombo-time');
+const { literal } = require('../utils/like');
 const booking = require('./booking.service');
 const { createSetupToken, sendSetupLinkLater } = require('./account-setup.service');
 const { getCurrentNotice } = require('./privacy.service');
@@ -189,8 +190,9 @@ async function searchPatients(q) {
     where: {
       user: { is: { closedAt: null } },
       OR: [
-        { user: { is: { fullName: { contains: term } } } },
-        { mobileNumber: { contains: compact } },
+        // literal(): % and _ are plain text, as in every other search (CC-58 F-03, F-04).
+        { user: { is: { fullName: { contains: literal(term) } } } },
+        { mobileNumber: { contains: literal(compact) } },
         { nicNumber: compact.toUpperCase() },
         { passportNumber: compact.toUpperCase() },
         { appointments: { some: { reference: term.toUpperCase() } } },
