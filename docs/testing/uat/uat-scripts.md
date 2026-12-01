@@ -1,4 +1,4 @@
-﻿# User Acceptance Testing Scripts
+# User Acceptance Testing Scripts
 
 ## General instructions
 
@@ -24,15 +24,15 @@
 3. Retrieve the verification email from Mailpit and verify the account.
 4. Log in using the registered account.
 5. Search for a doctor using a specialisation or clinic.
-6. Select an available appointment slot.
-7. Review the booking summary, including the doctor, specialisation, clinic, date, time, consultation type and fee.
-8. Confirm the booking to begin the Pending hold.
-9. Verify that the appointment is Pending and that the 10-minute hold is active.
-10. Select **Book appointment** while the hold is active.
+6. Select an available appointment slot and select **Continue to booking**.
+7. Review the booking summary, including the doctor, specialisation, clinic, date, time and fee. Choose the service and consultation type.
+8. Select **Reserve appointment slot** to begin the Pending hold.
+9. Verify that the appointment is held and that the 10-minute countdown is shown.
+10. Select **Confirm appointment** while the hold is active.
 11. Verify that the appointment changes to Confirmed and that its unique reference number appears on the confirmation screen.
 12. Verify that the booking confirmation notification is triggered.
 
-**Expected result:** Only a patient with a verified email address can book. The booking summary is displayed before confirmation. The appointment enters Pending during the 10-minute hold and changes to Confirmed when the patient selects Book appointment within that period. The confirmation screen displays the unique reference number.
+**Expected result:** Only a patient with a verified email address can book. The booking summary is displayed before confirmation. The appointment enters Pending during the 10-minute hold and changes to Confirmed when the patient selects Confirm appointment within that period. The confirmation screen displays the unique reference number.
 
 **Additional checks, where supported:** Verify that the system rejects a past slot, an overlapping active appointment, a deactivated doctor, service or clinic, and a slot that has already been booked by another patient.
 
@@ -105,10 +105,12 @@
 11. Verify the updated status and status history, including date, time and responsible user.
 12. Attempt to access an appointment belonging to another doctor, where suitable test data is available.
 13. Verify that access is denied.
+14. Open **My availability** and create a new session (FR-AVL-01).
+15. Verify that its free times appear on the doctor's public profile.
 
 **Expected result:** Doctors can access only authorised appointments. An appointment cannot be marked Completed before its scheduled start time. Permitted status changes are recorded in the appointment history.
 
-**Optional checks:** Test consultation notes under FR-DOC-05 and doctor availability functions only if implemented and available.
+**Dependency:** Steps 14 and 15 need CC-107. If it is not in the version under test, record them as Blocked. Test consultation notes under FR-DOC-05 as well (CC-106).
 
 ---
 

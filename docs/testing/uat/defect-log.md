@@ -1,4 +1,4 @@
-﻿# ChronoCare UAT Defect Log
+# ChronoCare UAT Defect Log
 
 ## Purpose
 Record defects discovered during actual UAT sessions. Do not record assumptions as confirmed defects.

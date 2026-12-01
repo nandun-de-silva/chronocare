@@ -1,4 +1,4 @@
-﻿# UAT Individual Result Form
+# UAT Individual Result Form
 
 ## Session details
 - Participant code: TO FILL

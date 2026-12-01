@@ -1,4 +1,4 @@
-﻿# ChronoCare UAT Participant Feedback
+# ChronoCare UAT Participant Feedback
 
 Participant code: TO FILL
 

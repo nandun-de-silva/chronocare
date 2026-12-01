@@ -1,4 +1,4 @@
-﻿# UAT Participant Consent and Instructions
+# UAT Participant Consent and Instructions
 
 ## Study purpose
 You are being invited to evaluate ChronoCare, a hospital appointment booking system. The purpose is to understand whether the system supports its intended users and workflows.

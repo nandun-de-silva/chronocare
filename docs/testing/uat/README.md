@@ -1,4 +1,4 @@
-﻿# ChronoCare UAT Kit
+# ChronoCare UAT Kit
 
 ## Purpose
 This kit supports user acceptance testing of the ChronoCare hospital appointment booking system against its agreed requirements.
