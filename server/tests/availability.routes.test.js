@@ -37,6 +37,13 @@ function createMockService() {
 
 function createMockScheduleService() {
   return {
+    createSession: jest.fn().mockResolvedValue({
+      id: 11,
+      doctorId: 3,
+    }),
+
+    ownSchedule: jest.fn().mockResolvedValue({ sessions: [], blocks: [] }),
+
     updateSession: jest.fn().mockResolvedValue({
       id: 12,
       doctorId: 3,
@@ -152,9 +159,36 @@ describe('Availability API routes', () => {
     });
   });
 
+  describe('GET /doctors/me/schedule', () => {
+    test("returns only the authenticated doctor's schedule", async () => {
+      const { app, scheduleService } = createTestApp();
+
+      const response = await request(app)
+        .get('/api/doctors/me/schedule?from=2026-12-07&to=2026-12-13&doctorId=99')
+        .set(authorization);
+
+      expect(response.status).toBe(200);
+      expect(scheduleService.ownSchedule).toHaveBeenCalledWith(
+        3,
+        expect.objectContaining({ from: '2026-12-07', to: '2026-12-13' }),
+      );
+    });
+
+    test('refuses a wrong date', async () => {
+      const { app, scheduleService } = createTestApp();
+
+      const response = await request(app)
+        .get('/api/doctors/me/schedule?from=tomorrow')
+        .set(authorization);
+
+      expect(response.status).toBe(400);
+      expect(scheduleService.ownSchedule).not.toHaveBeenCalled();
+    });
+  });
+
   describe('POST /doctors/me/sessions', () => {
     test('creates a session using the resolved doctor ID', async () => {
-      const { app, service } = createTestApp();
+      const { app, scheduleService } = createTestApp();
 
       const body = {
         clinicId: 5,
@@ -176,14 +210,21 @@ describe('Availability API routes', () => {
         doctorId: 3,
       });
 
-      expect(service.createSession).toHaveBeenCalledWith({
-        doctorId: 3,
-        ...body,
-      });
+      expect(scheduleService.createSession).toHaveBeenCalledWith(
+        {
+          doctorId: 3,
+          clinicId: 5,
+          date: '2026-11-16',
+          startTime: '09:00',
+          endTime: '12:00',
+          slotLength: 30,
+        },
+        expect.any(Object),
+      );
     });
 
     test('does not allow a view-only user to create a session', async () => {
-      const { app, service } = createTestApp({
+      const { app, scheduleService } = createTestApp({
         canManage: false,
       });
 
@@ -196,7 +237,7 @@ describe('Availability API routes', () => {
       });
 
       expect(response.status).toBe(403);
-      expect(service.createSession).not.toHaveBeenCalled();
+      expect(scheduleService.createSession).not.toHaveBeenCalled();
     });
   });
 

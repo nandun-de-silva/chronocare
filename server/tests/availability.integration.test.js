@@ -41,9 +41,15 @@ jest.mock('../src/services/availability.service', () => {
   };
 });
 
+jest.mock('../src/services/admin-schedules.service', () => ({
+  ...jest.requireActual('../src/services/admin-schedules.service'),
+  createSession: jest.fn().mockResolvedValue({ id: 11, doctorId: 5 }),
+}));
+
 const app = require('../src/app');
 const prisma = require('../src/lib/prisma');
 const availabilityService = require('../src/services/availability.service');
+const schedulesService = require('../src/services/admin-schedules.service');
 
 const SID = 'availability-integration-session';
 
@@ -153,13 +159,16 @@ describe('CC-35 production authentication integration', () => {
     expect(response.status).toBe(201);
     expect(response.body.success).toBe(true);
 
-    expect(availabilityService.createSession).toHaveBeenCalledWith({
-      doctorId: 5,
-      clinicId: 1,
-      date: '2026-11-16',
-      startsAt: '09:00',
-      endsAt: '12:00',
-      slotLength: 30,
-    });
+    expect(schedulesService.createSession).toHaveBeenCalledWith(
+      {
+        doctorId: 5,
+        clinicId: 1,
+        date: '2026-11-16',
+        startTime: '09:00',
+        endTime: '12:00',
+        slotLength: 30,
+      },
+      expect.objectContaining({ actor: expect.objectContaining({ userId: 7 }) }),
+    );
   });
 });
