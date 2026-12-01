@@ -216,7 +216,10 @@ export default function LoginPage() {
           </div>
 
           <p className="mt-1 text-right text-sm">
-            <Link to="/forgot-password" className="text-brand-600 underline">
+            <Link
+              to="/forgot-password"
+              className="text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+            >
               Forgot password?
             </Link>
           </p>

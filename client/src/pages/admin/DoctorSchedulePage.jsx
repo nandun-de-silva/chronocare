@@ -153,7 +153,10 @@ export default function DoctorSchedulePage() {
   if (!data) {
     return (
       <section className="mx-auto max-w-3xl space-y-3">
-        <Link to="/admin/doctors" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin/doctors"
+          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to doctors
         </Link>
         <p role={problem ? 'alert' : undefined} className="text-slate-600">
@@ -176,7 +179,10 @@ export default function DoctorSchedulePage() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <Link to="/admin/doctors" className="text-sm text-brand-600 underline">
+      <Link
+        to="/admin/doctors"
+        className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+      >
         ← Back to doctors
       </Link>
       <h1 className="text-3xl font-bold">Schedule: Dr {data.doctor.fullName}</h1>

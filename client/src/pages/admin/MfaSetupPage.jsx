@@ -69,7 +69,10 @@ export default function MfaSetupPage() {
 
   return (
     <section className="max-w-2xl space-y-4">
-      <Link to="/admin" className="text-sm text-brand-600 underline">
+      <Link
+        to="/admin"
+        className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+      >
         ← Back to administration
       </Link>
       <h1 className="text-3xl font-bold">Sign-in security</h1>

@@ -83,7 +83,10 @@ export default function SupportFormPage() {
 
   return (
     <section className="max-w-2xl space-y-4">
-      <Link to="/support" className="text-sm text-brand-600 underline">
+      <Link
+        to="/support"
+        className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+      >
         ← My support requests
       </Link>
       <h1 className="text-3xl font-bold">Contact support</h1>

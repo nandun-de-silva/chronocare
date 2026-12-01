@@ -167,7 +167,11 @@ function FilterForm({ applied, options, onApply, onClear }) {
         Show results
       </button>
       <p className="text-center">
-        <button type="button" onClick={onClear} className="text-sm text-brand-600 underline">
+        <button
+          type="button"
+          onClick={onClear}
+          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           Clear all filters
         </button>
       </p>
