@@ -109,7 +109,7 @@ export default function ServicesPage() {
                 <p>
                   <Link
                     to={`/admin/services/${s.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600 max-md:inline-flex max-md:items-center"
                     aria-label={`Edit ${s.name}`}
                   >
                     Edit

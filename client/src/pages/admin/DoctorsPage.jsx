@@ -166,14 +166,14 @@ export default function DoctorsPage() {
                 <p>
                   <Link
                     to={`/admin/doctors/${d.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600 max-md:inline-flex max-md:items-center"
                     aria-label={`Edit Dr ${d.fullName}`}
                   >
                     Edit
                   </Link>{' '}
                   <Link
                     to={`/admin/doctors/${d.id}/schedule`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600 max-md:inline-flex max-md:items-center"
                     aria-label={`Schedule of Dr ${d.fullName}`}
                   >
                     Schedule
