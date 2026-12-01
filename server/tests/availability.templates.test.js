@@ -25,11 +25,21 @@ describe('Recurring availability templates', () => {
     validUntil: '2026-11-25',
   };
 
+  // Only the date is fixed: the sessions below must be in the future.
+  beforeAll(() => {
+    jest.useFakeTimers({ now: new Date('2026-11-01T00:00:00.000Z'), advanceTimers: true });
+  });
+  afterAll(() => {
+    jest.useRealTimers();
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     nextSessionId = 100;
 
     tx = {
+      $queryRaw: jest.fn().mockResolvedValue([]),
+      availabilityBlock: { findMany: jest.fn().mockResolvedValue([]) },
       doctor: {
         findUnique: jest.fn().mockResolvedValue({
           id: 1,
