@@ -47,6 +47,8 @@ import RescheduleAppointmentPage from './pages/appointments/RescheduleAppointmen
 import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
 import NotificationsPage from './pages/notifications/NotificationsPage.jsx';
+import DoctorDashboardPage from './pages/doctor/DoctorDashboardPage.jsx';
+import DoctorAppointmentPage from './pages/doctor/DoctorAppointmentPage.jsx';
 
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -155,6 +157,24 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AdminPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-106 doctor dashboard and appointment (FR-DOC-01 to 05, 07, 08) */}
+        <Route
+          path="doctor"
+          element={
+            <RequireRole roles={['DOCTOR']}>
+              <DoctorDashboardPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="doctor/appointments/:appointmentId"
+          element={
+            <RequireRole roles={['DOCTOR']}>
+              <DoctorAppointmentPage />
             </RequireRole>
           }
         />

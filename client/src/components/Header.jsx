@@ -52,6 +52,12 @@ export default function Header() {
                   Admin
                 </NavLink>
               )}
+              {/* CC-106 doctor dashboard */}
+              {user.role === 'DOCTOR' && (
+                <NavLink to="/doctor" className={linkClass}>
+                  My appointments
+                </NavLink>
+              )}
               {user.role === 'PATIENT' && (
                 <>
                   <NavLink to="/dashboard" className={linkClass}>
