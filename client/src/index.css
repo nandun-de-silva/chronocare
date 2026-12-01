@@ -8,9 +8,10 @@
 }
 
 /* NFR-RESP-02 (CC-61): on phones, every control is at least 44 px tall so it is easy to tap.
-   Desktop sizes are unchanged. Links styled as buttons (rounded) get the same height; links
-   inside a sentence keep their size (WCAG 2.5.5 exception). Checkboxes and radio buttons grow
-   to 24 px; their label is part of the tap area where they have one. */
+   Desktop sizes are unchanged. Links styled as buttons (rounded) and stand-alone links (an
+   underlined link placed straight in a section, list item or table cell) get the same height;
+   links inside a sentence keep their size (WCAG 2.5.5 exception). Checkboxes and radio buttons
+   grow to 24 px, and a label around one becomes a 44 px tap area. */
 @layer base {
   @media (max-width: 47.9375rem) {
     button,
@@ -22,7 +23,8 @@
     button {
       min-width: 44px;
     }
-    a:is(.rounded, .rounded-md, .rounded-lg):not(.block, .flex, .grid) {
+    a:is(.rounded, .rounded-md, .rounded-lg, .rounded-full):not(.block, .flex, .grid),
+    :is(section, div, li, td, dd, aside) > a.underline {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
@@ -34,6 +36,10 @@
     input[type='radio'] {
       width: 1.5rem;
       height: 1.5rem;
+      flex-shrink: 0;
+    }
+    label:has(> input[type='checkbox'], > input[type='radio']) {
+      min-height: 44px;
     }
   }
 }
