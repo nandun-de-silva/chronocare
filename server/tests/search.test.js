@@ -51,19 +51,19 @@ beforeEach(() => {
 });
 
 describe('which doctors are searched for (where object)', () => {
-  it('always limits the search to active doctors, accounts and clinics (FR-SRCH-12)', () => {
+  it('TC-SRCH-12 always limits the search to active doctors, accounts and clinics (FR-SRCH-12)', () => {
     const where = buildDoctorWhere(NO_FILTERS, NOW);
     expect(where.isActive).toBe(true);
     expect(where.user).toEqual({ isActive: true });
     expect(hasCondition(where, { clinics: { some: { clinic: { isActive: true } } } })).toBe(true);
   });
 
-  it('name: part of the name (FR-SRCH-08)', () => {
+  it('TC-SRCH-08 name: part of the name (FR-SRCH-08)', () => {
     const where = buildDoctorWhere({ ...NO_FILTERS, name: 'peRe' }, NOW);
     expect(hasCondition(where, { user: { fullName: { contains: 'peRe' } } })).toBe(true);
   });
 
-  it('specialisation', () => {
+  it('TC-SRCH-02 specialisation', () => {
     const where = buildDoctorWhere({ ...NO_FILTERS, specialisationId: 2 }, NOW);
     expect(hasCondition(where, { specialisationId: 2 })).toBe(true);
   });
@@ -75,14 +75,14 @@ describe('which doctors are searched for (where object)', () => {
     ).toBe(true);
   });
 
-  it('clinic: the doctor works at that active clinic', () => {
+  it('TC-SRCH-04 clinic: the doctor works at that active clinic', () => {
     const where = buildDoctorWhere({ ...NO_FILTERS, clinicId: 2 }, NOW);
     expect(hasCondition(where, { clinics: { some: { clinic: { isActive: true, id: 2 } } } })).toBe(
       true,
     );
   });
 
-  it('consultation type: only an active type counts', () => {
+  it('TC-SRCH-06 consultation type: only an active type counts', () => {
     const where = buildDoctorWhere({ ...NO_FILTERS, consultationTypeId: 1 }, NOW);
     expect(
       hasCondition(where, {
@@ -98,7 +98,7 @@ describe('which doctors are searched for (where object)', () => {
     expect(andOf(where).some((c) => c.sessions)).toBe(false);
   });
 
-  it('dates: only doctors with a free slot in them (FR-SRCH-05)', () => {
+  it('TC-SRCH-05 dates: only doctors with a free slot in them (FR-SRCH-05)', () => {
     const where = buildDoctorWhere(
       { ...NO_FILTERS, availableFrom: '2026-11-20', availableTo: '2026-11-20' },
       NOW,
@@ -117,7 +117,7 @@ describe('which doctors are searched for (where object)', () => {
     });
   });
 
-  it('combined filters: every one is required (FR-SRCH-07)', () => {
+  it('TC-SRCH-07 combined filters: every one is required (FR-SRCH-07)', () => {
     const where = buildDoctorWhere(
       {
         ...NO_FILTERS,
@@ -136,20 +136,20 @@ describe('which doctors are searched for (where object)', () => {
 });
 
 describe('which slots count as free (FR-SRCH-13)', () => {
-  it('a booked or held slot (has an allocation) or an inactive slot is never free', () => {
+  it('TC-SRCH-13 a booked or held slot (has an allocation) or an inactive slot is never free', () => {
     const where = buildNextSlotWhere(NO_FILTERS, 5, NOW);
     expect(where.activeAllocation).toBeNull();
     expect(where.isActive).toBe(true);
   });
 
-  it('past slots are never free, even when the chosen start date is in the past', () => {
+  it('TC-SRCH-05 past slots are never free, even when the chosen start date is in the past', () => {
     expect(buildNextSlotWhere(NO_FILTERS, 5, NOW).startsAt).toEqual({ gt: NOW });
     expect(
       buildNextSlotWhere({ ...NO_FILTERS, availableFrom: '2026-11-01' }, 5, NOW).startsAt,
     ).toEqual({ gt: NOW });
   });
 
-  it('a future start date moves the window forward', () => {
+  it('TC-SRCH-05 a future start date moves the window forward', () => {
     const { startsAt } = buildNextSlotWhere({ ...NO_FILTERS, availableFrom: '2026-11-20' }, 5, NOW);
     expect(startsAt).toEqual({ gte: new Date('2026-11-19T18:30:00.000Z') });
   });
@@ -165,14 +165,14 @@ describe('which slots count as free (FR-SRCH-13)', () => {
 });
 
 describe('GET /api/doctors', () => {
-  it('works without a login (public, AS-04)', async () => {
+  it('TC-SRCH-01 works without a login (public, AS-04)', async () => {
     prisma.doctor.count.mockResolvedValue(0);
     prisma.doctor.findMany.mockResolvedValue([]);
     const res = await request(app).get('/api/doctors');
     expect(res.status).toBe(200);
   });
 
-  it('returns name, specialisation, clinics, types, fee and the next free slot', async () => {
+  it('TC-SRCH-01 returns name, specialisation, clinics, types, fee and the next free slot', async () => {
     prisma.doctor.count.mockResolvedValue(1);
     prisma.doctor.findMany.mockResolvedValue([doctorRow()]);
     prisma.timeSlot.findFirst.mockResolvedValue(SLOT);
@@ -213,7 +213,7 @@ describe('GET /api/doctors', () => {
     expect(res.body.data[0].fee).toBeNull();
   });
 
-  it('turns the query string into the filters (each filter and several at once)', async () => {
+  it('TC-SRCH-02 TC-SRCH-04 TC-SRCH-05 TC-SRCH-06 TC-SRCH-07 turns the query string into the filters (each filter and several at once)', async () => {
     prisma.doctor.count.mockResolvedValue(0);
     prisma.doctor.findMany.mockResolvedValue([]);
 
@@ -266,7 +266,7 @@ describe('GET /api/doctors', () => {
     expect(andOf(where)).toHaveLength(1); // only the "active clinic" condition
   });
 
-  it('no results: an empty list, not an error (FR-SRCH-10)', async () => {
+  it('TC-SRCH-10 no results: an empty list, not an error (FR-SRCH-10)', async () => {
     prisma.doctor.count.mockResolvedValue(0);
     prisma.doctor.findMany.mockResolvedValue([]);
 
@@ -313,7 +313,7 @@ describe('GET /api/doctors', () => {
 });
 
 describe('GET /api/services', () => {
-  it('lists active services by name, without a login', async () => {
+  it('TC-SRCH-01 TC-SRCH-03 TC-SRCH-12 lists active services by name, without a login', async () => {
     prisma.service.count.mockResolvedValue(1);
     prisma.service.findMany.mockResolvedValue([
       {
@@ -347,7 +347,7 @@ describe('drop-down lists', () => {
     ['/api/specialisations', 'specialisation'],
     ['/api/clinics', 'clinic'],
     ['/api/consultation-types', 'consultationType'],
-  ])('%s lists active items only, without a login', async (url, model) => {
+  ])('TC-SRCH-12 %s lists active items only, without a login', async (url, model) => {
     prisma[model].findMany.mockResolvedValue([{ id: 1, name: 'Item' }]);
 
     const res = await request(app).get(url);
