@@ -76,13 +76,7 @@ const SESSION_SELECT = {
   slotLength: true,
   isActive: true,
   clinic: { select: { id: true, name: true } },
-  timeSlots: {
-    select: {
-      id: true,
-      isActive: true,
-      activeAllocation: { select: { id: true } },
-    },
-  },
+  timeSlots: { select: { id: true, isActive: true, activeAllocation: { select: { id: true } } } },
 };
 
 function auditRow(tx, action, { actor, ip }, sessionId) {
@@ -112,12 +106,7 @@ async function loadDoctor(db, doctorId) {
               name: true,
               isActive: true,
               openingHours: {
-                select: {
-                  weekday: true,
-                  opensAt: true,
-                  closesAt: true,
-                  isClosed: true,
-                },
+                select: { weekday: true, opensAt: true, closesAt: true, isClosed: true },
                 orderBy: { weekday: 'asc' },
               },
             },
@@ -126,9 +115,7 @@ async function loadDoctor(db, doctorId) {
       },
     },
   });
-
   if (!doctor) throw doctorNotFound();
-
   return doctor;
 }
 
@@ -142,31 +129,19 @@ async function listSessions(doctorId, { from, to }) {
   const end = to
     ? new Date(parseColomboDateTime(to, '00:00').getTime() + DAY_MS)
     : new Date(start.getTime() + DEFAULT_DAYS * DAY_MS);
-
   if (end <= start || end - start > MAX_DAYS * DAY_MS) {
     throw httpError(400, 'VALIDATION_ERROR', 'Choose a date range of up to 92 days.', {
       to: ['Choose an end date on or after the start date, up to 92 days later.'],
     });
   }
-
   const sessions = await prisma.session.findMany({
-    where: {
-      doctorId,
-      isActive: true,
-      startsAt: { gte: start, lt: end },
-    },
+    where: { doctorId, isActive: true, startsAt: { gte: start, lt: end } },
     select: SESSION_SELECT,
     orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
   });
-
   const now = new Date();
-
   return {
-    doctor: {
-      id: doctor.id,
-      fullName: doctor.user.fullName,
-      isActive: doctor.isActive,
-    },
+    doctor: { id: doctor.id, fullName: doctor.user.fullName, isActive: doctor.isActive },
     clinics: doctor.clinics
       .map(({ clinic }) => clinic)
       .filter((c) => c.isActive)
@@ -191,7 +166,6 @@ async function listSessions(doctorId, { from, to }) {
 // Returns the session times and its clinic's opening hours.
 async function checkSession(tx, doctorId, input, ignoreSessionId) {
   const doctor = await loadDoctor(tx, doctorId);
-
   if (!doctor.isActive) {
     throw httpError(
       409,
@@ -199,10 +173,8 @@ async function checkSession(tx, doctorId, input, ignoreSessionId) {
       'This doctor is deactivated, so no sessions can be added.',
     );
   }
-
   // Only the doctor's own ACTIVE clinics (FR-ADM-16, UC-44 2a).
   const clinic = doctor.clinics.map((c) => c.clinic).find((c) => c.id === input.clinicId);
-
   if (!clinic || !clinic.isActive) {
     throw httpError(400, 'VALIDATION_ERROR', "Choose one of the doctor's active clinics.", {
       clinicId: ["Choose one of the doctor's active clinics."],
@@ -211,7 +183,6 @@ async function checkSession(tx, doctorId, input, ignoreSessionId) {
 
   let startsAt;
   let endsAt;
-
   try {
     startsAt = parseColomboDateTime(input.date, input.startTime);
     endsAt = parseColomboDateTime(input.date, input.endTime);
@@ -220,25 +191,16 @@ async function checkSession(tx, doctorId, input, ignoreSessionId) {
       date: ['Enter a real date.'],
     });
   }
-
   if (startsAt <= new Date()) {
     throw httpError(400, 'VALIDATION_ERROR', 'A session must start in the future.', {
       date: ['A session must start in the future.'],
     });
   }
 
-  const session = {
-    doctorId,
-    clinicId: clinic.id,
-    startsAt,
-    endsAt,
-    slotLength: input.slotLength,
-  };
-
+  const session = { doctorId, clinicId: clinic.id, startsAt, endsAt, slotLength: input.slotLength };
   const weekday = getColomboWeekday(startsAt);
   const hours = clinic.openingHours.find((h) => h.weekday === weekday);
   const problems = validateSessionRules(session, hours);
-
   if (problems.length) {
     // UC-44 7b: show the clinic's opening hours for that day.
     const open = !hours
@@ -246,7 +208,6 @@ async function checkSession(tx, doctorId, input, ignoreSessionId) {
       : hours.isClosed
         ? 'the clinic is closed'
         : `the clinic is open ${hours.opensAt}-${hours.closesAt}`;
-
     throw httpError(
       400,
       'INVALID_SESSION',
@@ -264,24 +225,15 @@ async function checkSession(tx, doctorId, input, ignoreSessionId) {
       endsAt: { gt: startsAt },
       ...(ignoreSessionId ? { id: { not: ignoreSessionId } } : {}),
     },
-    select: {
-      startsAt: true,
-      endsAt: true,
-      clinic: { select: { name: true } },
-    },
+    select: { startsAt: true, endsAt: true, clinic: { select: { name: true } } },
   });
-
   if (clash) {
     const message = `This clashes with the doctor's session at ${clash.clinic.name} on ${describe(
       clash.startsAt,
       clash.endsAt,
     )}.`;
-
-    throw httpError(409, 'SESSION_OVERLAP', message, {
-      startTime: [message],
-    });
+    throw httpError(409, 'SESSION_OVERLAP', message, { startTime: [message] });
   }
-
   return session;
 }
 
@@ -295,23 +247,17 @@ async function blockedTimes(tx, session) {
       endsAt: { gt: session.startsAt },
       OR: [{ clinicId: null }, { clinicId: session.clinicId }],
     },
-    select: {
-      startsAt: true,
-      endsAt: true,
-    },
+    select: { startsAt: true, endsAt: true },
   });
-
   return (slot) => blocks.some((b) => b.startsAt < slot.endsAt && b.endsAt > slot.startsAt);
 }
 
 async function createWithSlots(tx, session) {
   const blocked = await blockedTimes(tx, session);
-
   const created = await tx.session.create({
     data: { ...session, isActive: true },
     select: { id: true },
   });
-
   await tx.timeSlot.createMany({
     data: generateTimeSlots(session).map((slot) => ({
       sessionId: created.id,
@@ -320,16 +266,11 @@ async function createWithSlots(tx, session) {
       isActive: !blocked(slot),
     })),
   });
-
   return created.id;
 }
 
 async function viewOf(id) {
-  const s = await prisma.session.findUnique({
-    where: { id },
-    select: SESSION_SELECT,
-  });
-
+  const s = await prisma.session.findUnique({ where: { id }, select: SESSION_SELECT });
   return toView(s);
 }
 
@@ -339,15 +280,11 @@ async function createSession({ doctorId, ...input }, { actor, ip }) {
     // Lock the doctor row so two sessions saved at the same moment cannot both pass the
     // overlap check.
     await tx.$queryRaw`SELECT id FROM \`Doctor\` WHERE id = ${doctorId} FOR UPDATE`;
-
     const session = await checkSession(tx, doctorId, input);
     const newId = await createWithSlots(tx, session);
-
     await auditRow(tx, 'SESSION_CREATED', { actor, ip }, newId);
-
     return newId;
   });
-
   return viewOf(id);
 }
 
@@ -356,40 +293,27 @@ async function createSession({ doctorId, ...input }, { actor, ip }) {
 // waits until this change is saved.
 async function bookedSlots(tx, sessionId) {
   await tx.$queryRaw`SELECT id FROM \`TimeSlot\` WHERE sessionId = ${sessionId} FOR UPDATE`;
-
   return tx.timeSlot.findMany({
-    where: {
-      sessionId,
-      activeAllocation: { isNot: null },
-    },
+    where: { sessionId, activeAllocation: { isNot: null } },
     select: {
       id: true,
       startsAt: true,
       endsAt: true,
       activeAllocation: {
-        select: {
-          appointment: {
-            select: {
-              id: true,
-              reference: true,
-              status: true,
-            },
-          },
-        },
+        select: { appointment: { select: { id: true, reference: true, status: true } } },
       },
     },
     orderBy: { startsAt: 'asc' },
   });
 }
 
-function bookedSlotsAffected(slots) {
+function bookedSlotsAffected(slots, forDoctor = false) {
   const list = slots.map((s) => ({
     timeSlotId: s.id,
     startsAt: s.startsAt,
     endsAt: s.endsAt,
     appointment: s.activeAllocation.appointment,
   }));
-
   // A Pending hold is a patient on the booking summary right now (CC-3 FR-STAT-02). It
   // cannot be reassigned or cancelled here; it is confirmed or expires within 10 minutes.
   if (list.every((a) => a.appointment.status === 'Pending')) {
@@ -399,24 +323,22 @@ function bookedSlotsAffected(slots) {
       'A patient is booking one of these time slots right now. Try again in about 10 minutes.',
     );
   }
-
   const err = httpError(
     409,
     'BOOKED_SLOTS_AFFECTED',
-    `This change would remove ${list.length} booked appointment(s). Reassign or cancel each one first, then save again.`,
+    // A doctor cannot reassign or cancel appointments, so the clinic handles them (CC-3 FR-AVL-04).
+    forDoctor
+      ? `This change would remove ${list.length} booked appointment(s). Please contact the clinic, which will handle them before you save again.`
+      : `This change would remove ${list.length} booked appointment(s). Reassign or cancel each one first, then save again.`,
   );
-
-  err.details = {
-    affectedAppointments: list,
-    affectedAppointmentCount: list.length,
-  };
-
+  err.details = { affectedAppointments: list, affectedAppointmentCount: list.length };
   return err;
 }
 
-async function loadSessionForChange(tx, sessionId) {
+// With expectedDoctorId (doctor self-service), the session must be that doctor's own. This is
+// checked before any other rule, so another doctor's session always looks like a missing one.
+async function loadSessionForChange(tx, sessionId, expectedDoctorId) {
   await tx.$queryRaw`SELECT id FROM \`Session\` WHERE id = ${sessionId} FOR UPDATE`;
-
   const s = await tx.session.findUnique({
     where: { id: sessionId },
     select: {
@@ -429,9 +351,8 @@ async function loadSessionForChange(tx, sessionId) {
       isActive: true,
     },
   });
-
   if (!s || !s.isActive) throw sessionNotFound();
-
+  if (expectedDoctorId !== undefined && s.doctorId !== expectedDoctorId) throw sessionNotFound();
   if (s.startsAt <= new Date()) {
     throw httpError(
       409,
@@ -439,7 +360,6 @@ async function loadSessionForChange(tx, sessionId) {
       'A session that has already started cannot be changed.',
     );
   }
-
   return s;
 }
 
@@ -449,20 +369,10 @@ async function loadSessionForChange(tx, sessionId) {
 // slots outside the new times go; slots that stay keep their bookings. Otherwise every
 // slot changes, so the old session ends and a new one is created. Either way, a booked
 // slot that would disappear stops the change (FR-ADM-19).
-//
-// expectedDoctorId is supplied only by doctor self-service. When present, the session
-// must belong to that doctor. Administrator calls omit it and retain their existing access.
-async function updateSession(sessionId, input, { actor, ip, expectedDoctorId } = {}) {
+async function updateSession(sessionId, input, { actor, ip, expectedDoctorId }) {
   const id = await prisma.$transaction(async (tx) => {
-    const old = await loadSessionForChange(tx, sessionId);
-
-    // Do not reveal or permit changes to another doctor's session.
-    if (expectedDoctorId !== undefined && old.doctorId !== expectedDoctorId) {
-      throw sessionNotFound();
-    }
-
+    const old = await loadSessionForChange(tx, sessionId, expectedDoctorId);
     await tx.$queryRaw`SELECT id FROM \`Doctor\` WHERE id = ${old.doctorId} FOR UPDATE`;
-
     const session = await checkSession(tx, old.doctorId, input, old.id);
     const newSlots = generateTimeSlots(session);
     const sameShape = session.clinicId === old.clinicId && session.slotLength === old.slotLength;
@@ -470,57 +380,39 @@ async function updateSession(sessionId, input, { actor, ip, expectedDoctorId } =
 
     const booked = await bookedSlots(tx, old.id);
     const lost = booked.filter((s) => !kept.has(s.startsAt.getTime()));
-
-    if (lost.length) throw bookedSlotsAffected(lost);
+    if (lost.length) throw bookedSlotsAffected(lost, expectedDoctorId !== undefined);
 
     let resultId = old.id;
-
     if (sameShape) {
       await tx.session.update({
         where: { id: old.id },
-        data: {
-          startsAt: session.startsAt,
-          endsAt: session.endsAt,
-        },
+        data: { startsAt: session.startsAt, endsAt: session.endsAt },
       });
-
       const existing = await tx.timeSlot.findMany({
         where: { sessionId: old.id },
-        select: {
-          id: true,
-          startsAt: true,
-          endsAt: true,
-          isActive: true,
-        },
+        select: { id: true, startsAt: true, endsAt: true, isActive: true },
       });
-
       const blocked = await blockedTimes(tx, session);
-
       // Slots outside the new times can no longer be booked (none of them is booked).
       const outside = existing.filter((t) => !kept.has(t.startsAt.getTime()) && t.isActive);
-
       if (outside.length) {
         await tx.timeSlot.updateMany({
           where: { id: { in: outside.map((t) => t.id) } },
           data: { isActive: false },
         });
       }
-
       // A slot that was switched off by an earlier change comes back, unless it is blocked.
       const back = existing.filter(
         (t) => kept.has(t.startsAt.getTime()) && !t.isActive && !blocked(t),
       );
-
       if (back.length) {
         await tx.timeSlot.updateMany({
           where: { id: { in: back.map((t) => t.id) } },
           data: { isActive: true },
         });
       }
-
       const have = new Set(existing.map((t) => t.startsAt.getTime()));
       const added = newSlots.filter((t) => !have.has(t.startsAt.getTime()));
-
       if (added.length) {
         await tx.timeSlot.createMany({
           data: added.map((t) => ({
@@ -532,24 +424,13 @@ async function updateSession(sessionId, input, { actor, ip, expectedDoctorId } =
         });
       }
     } else {
-      await tx.timeSlot.updateMany({
-        where: { sessionId: old.id },
-        data: { isActive: false },
-      });
-
-      await tx.session.update({
-        where: { id: old.id },
-        data: { isActive: false },
-      });
-
+      await tx.timeSlot.updateMany({ where: { sessionId: old.id }, data: { isActive: false } });
+      await tx.session.update({ where: { id: old.id }, data: { isActive: false } });
       resultId = await createWithSlots(tx, session);
     }
-
     await auditRow(tx, 'SESSION_UPDATED', { actor, ip }, resultId);
-
     return resultId;
   });
-
   return viewOf(id);
 }
 
@@ -558,37 +439,19 @@ async function removeSession(sessionId, { actor, ip }) {
   await prisma.$transaction(async (tx) => {
     const old = await loadSessionForChange(tx, sessionId);
     const booked = await bookedSlots(tx, old.id);
-
     if (booked.length) throw bookedSlotsAffected(booked);
-
-    await tx.timeSlot.updateMany({
-      where: { sessionId: old.id },
-      data: { isActive: false },
-    });
-
-    await tx.session.update({
-      where: { id: old.id },
-      data: { isActive: false },
-    });
-
+    await tx.timeSlot.updateMany({ where: { sessionId: old.id }, data: { isActive: false } });
+    await tx.session.update({ where: { id: old.id }, data: { isActive: false } });
     await auditRow(tx, 'SESSION_REMOVED', { actor, ip }, old.id);
   });
-
-  return {
-    message: 'Session removed. Its time slots can no longer be booked.',
-  };
+  return { message: 'Session removed. Its time slots can no longer be booked.' };
 }
 
 // GET /api/admin/sessions/:id/affected-appointments?appointmentIds=... (UC-40 step 1 for
 // UC-44 8a). Without appointmentIds: every future appointment in the session.
 async function affectedAppointments(sessionId, { appointmentIds }) {
-  const s = await prisma.session.findUnique({
-    where: { id: sessionId },
-    select: { id: true },
-  });
-
+  const s = await prisma.session.findUnique({ where: { id: sessionId }, select: { id: true } });
   if (!s) throw sessionNotFound();
-
   return affected.listAffected({ sessionId, appointmentIds });
 }
 

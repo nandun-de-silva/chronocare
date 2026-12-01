@@ -367,9 +367,9 @@ describe('GET /api/doctors/me/dashboard', () => {
   });
 });
 
-describe('POST /api/doctors/me/appointments/:appointmentId/complete', () => {
+describe('POST /api/appointments/:appointmentId/complete', () => {
   it('allows a doctor to complete their own started appointment', async () => {
-    const res = await post(`/doctors/me/appointments/${APPOINTMENT_ID}/complete`);
+    const res = await post(`/appointments/${APPOINTMENT_ID}/complete`);
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
@@ -410,7 +410,7 @@ describe('POST /api/doctors/me/appointments/:appointmentId/complete', () => {
 
   it('requires authentication', async () => {
     const res = await request(app)
-      .post(`/api/doctors/me/appointments/${APPOINTMENT_ID}/complete`)
+      .post(`/api/appointments/${APPOINTMENT_ID}/complete`)
       .set('X-ChronoCare-Request', '1');
 
     expect(res.status).toBe(401);
@@ -418,19 +418,19 @@ describe('POST /api/doctors/me/appointments/:appointmentId/complete', () => {
   });
 
   it('allows doctors but refuses patients', async () => {
-    const doctorRes = await post(`/doctors/me/appointments/${APPOINTMENT_ID}/complete`);
+    const doctorRes = await post(`/appointments/${APPOINTMENT_ID}/complete`);
 
     expect(doctorRes.status).toBe(200);
 
     loggedInAs('PATIENT');
 
-    const patientRes = await post(`/doctors/me/appointments/${APPOINTMENT_ID}/complete`);
+    const patientRes = await post(`/appointments/${APPOINTMENT_ID}/complete`);
 
     expect(patientRes.status).toBe(403);
   });
 
   it('rejects an invalid appointment ID', async () => {
-    const res = await post('/doctors/me/appointments/invalid/complete');
+    const res = await post('/appointments/invalid/complete');
 
     expect(res.status).toBe(400);
     expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -439,7 +439,7 @@ describe('POST /api/doctors/me/appointments/:appointmentId/complete', () => {
   it('returns 404 when the appointment is not owned by the doctor', async () => {
     transactionMock.appointment.findFirst.mockResolvedValue(null);
 
-    const res = await post(`/doctors/me/appointments/${APPOINTMENT_ID}/complete`);
+    const res = await post(`/appointments/${APPOINTMENT_ID}/complete`);
 
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('APPOINTMENT_NOT_FOUND');
@@ -456,7 +456,7 @@ describe('POST /api/doctors/me/appointments/:appointmentId/complete', () => {
       },
     });
 
-    const res = await post(`/doctors/me/appointments/${APPOINTMENT_ID}/complete`);
+    const res = await post(`/appointments/${APPOINTMENT_ID}/complete`);
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('APPOINTMENT_NOT_COMPLETABLE');

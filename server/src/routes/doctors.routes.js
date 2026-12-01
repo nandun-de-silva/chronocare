@@ -10,7 +10,4 @@ router.use(requireRole('DOCTOR'));
 
 router.get('/me/dashboard', controller.getDashboard);
 
-// Allow a doctor to complete an appointment belonging to them.
-router.post('/me/appointments/:appointmentId/complete', controller.completeAppointment);
-
 module.exports = router;
