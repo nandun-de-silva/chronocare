@@ -10,8 +10,9 @@ import MfaCodeForm from '../components/MfaCodeForm.jsx';
 
 // Where each role goes after logging in (FR-LOG-04). The dashboards come with their
 // own tickets; until then everyone goes to the home page.
-// Where each role lands after logging in. The patient dashboard is CC-51 (FR-PDASH-01).
-const DASHBOARD = { PATIENT: '/dashboard', DOCTOR: '/', RECEPTIONIST: '/', ADMIN: '/' };
+// Where each role lands after logging in. The patient dashboard is CC-51 (FR-PDASH-01),
+// the doctor dashboard CC-106 (FR-DOC-01).
+const DASHBOARD = { PATIENT: '/dashboard', DOCTOR: '/doctor', RECEPTIONIST: '/', ADMIN: '/' };
 
 export default function LoginPage() {
   const { user, refresh, logout } = useAuth();
