@@ -49,7 +49,7 @@ const WEEK = [0, 1, 2, 3, 4, 5, 6].map((weekday) =>
     : { weekday, isClosed: false, opensAt: '08:00', closesAt: '17:00' },
 );
 
-test('add a clinic, schedule a doctor, protect a booked slot, then deactivate the clinic', async () => {
+test('TC-ADM-13 TC-ADM-15 TC-ADM-16 TC-ADM-17 TC-ADM-19 add a clinic, schedule a doctor, protect a booked slot, then deactivate the clinic', async () => {
   const agent = await adminAgent();
   const t = tag();
   const DAY = nextMonday();

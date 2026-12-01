@@ -99,7 +99,7 @@ beforeEach(() => {
 });
 
 describe('only administrators', () => {
-  it.each(['PATIENT', 'DOCTOR', 'RECEPTIONIST'])('%s gets 403', async (role) => {
+  it.each(['PATIENT', 'DOCTOR', 'RECEPTIONIST'])('TC-RBAC-09 %s gets 403', async (role) => {
     loggedInAs(role);
     const answers = await Promise.all([
       api('get', '/admin/services'),
@@ -113,7 +113,7 @@ describe('only administrators', () => {
 });
 
 describe('list and view (FR-ADM-11)', () => {
-  it('filters by status and shows the clinics where an active doctor offers it', async () => {
+  it('TC-ADM-11 filters by status and shows the clinics where an active doctor offers it', async () => {
     prisma.service.findMany.mockResolvedValue([serviceRow()]);
 
     const res = await api('get', '/admin/services?status=DEACTIVATED&search=heart');
@@ -127,7 +127,7 @@ describe('list and view (FR-ADM-11)', () => {
     expect(res.body[0].doctors.map((d) => d.fullName)).toEqual(['Nimal Perera', 'Sunil Dias']);
   });
 
-  it('404 for an unknown service', async () => {
+  it('TC-ADM-11 404 for an unknown service', async () => {
     prisma.service.findUnique.mockResolvedValue(null);
     expect((await api('get', '/admin/services/99')).status).toBe(404);
     expect((await api('get', '/admin/services/x')).status).toBe(404);
@@ -135,7 +135,7 @@ describe('list and view (FR-ADM-11)', () => {
 });
 
 describe('add and update (FR-ADM-10, FR-ADM-11)', () => {
-  it('names every missing field', async () => {
+  it('TC-ADM-10 names every missing field', async () => {
     const res = await api('post', '/admin/services', {});
     expect(res.status).toBe(400);
     expect(Object.keys(res.body.error.fields).sort()).toEqual([
@@ -146,28 +146,28 @@ describe('add and update (FR-ADM-10, FR-ADM-11)', () => {
     ]);
   });
 
-  it('refuses a length that is not whole minutes from 5 to 240', async () => {
+  it('TC-ADM-10 refuses a length that is not whole minutes from 5 to 240', async () => {
     for (const usualDuration of [0, 2.5, 241]) {
       const res = await api('post', '/admin/services', { ...NEW_SERVICE, usualDuration });
       expect(res.body.error.fields).toHaveProperty('usualDuration');
     }
   });
 
-  it('refuses a name that already exists', async () => {
+  it('TC-ADM-10 refuses a name that already exists', async () => {
     prisma.tx.service.create.mockRejectedValue(Object.assign(new Error('dup'), { code: 'P2002' }));
     const res = await api('post', '/admin/services', NEW_SERVICE);
     expect(res.status).toBe(409);
     expect(res.body.error.fields.name[0]).toContain('already exists');
   });
 
-  it('refuses a deactivated specialisation', async () => {
+  it('TC-ADM-10 refuses a deactivated specialisation', async () => {
     prisma.specialisation.count.mockResolvedValue(0);
     const res = await api('post', '/admin/services', NEW_SERVICE);
     expect(res.body.error.fields).toHaveProperty('specialisationId');
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it('saves the service and SERVICE_CREATED in one transaction', async () => {
+  it('TC-ADM-10 saves the service and SERVICE_CREATED in one transaction', async () => {
     const res = await api('post', '/admin/services', NEW_SERVICE);
     expect(res.status).toBe(201);
     expect(prisma.tx.service.create).toHaveBeenCalledWith({
@@ -177,7 +177,7 @@ describe('add and update (FR-ADM-10, FR-ADM-11)', () => {
     expect(auditActions()).toEqual(['SERVICE_CREATED']);
   });
 
-  it('update changes only what was sent', async () => {
+  it('TC-ADM-11 update changes only what was sent', async () => {
     await api('patch', '/admin/services/3', { usualDuration: 20 });
     expect(prisma.tx.service.update).toHaveBeenCalledWith({
       where: { id: 3 },
@@ -186,7 +186,7 @@ describe('add and update (FR-ADM-10, FR-ADM-11)', () => {
     expect(auditActions()).toEqual(['SERVICE_UPDATED']);
   });
 
-  it('sets which doctors offer it; a new doctor must be active', async () => {
+  it('TC-ADM-11 sets which doctors offer it; a new doctor must be active', async () => {
     await api('put', '/admin/services/3/doctors', { doctorIds: [5, 8] });
     expect(prisma.doctor.count.mock.calls[0][0].where.id).toEqual({ in: [8] }); // 5 already linked
     expect(prisma.tx.doctorService.deleteMany).toHaveBeenCalledWith({
@@ -201,7 +201,7 @@ describe('add and update (FR-ADM-10, FR-ADM-11)', () => {
 });
 
 describe('deactivate and reactivate (FR-ADM-12, FR-ADM-08)', () => {
-  it('refuses while future appointments remain, after locking the service row', async () => {
+  it('TC-ADM-12 refuses while future appointments remain, after locking the service row', async () => {
     prisma.tx.appointment.count.mockResolvedValue(4);
 
     const res = await api('post', '/admin/services/3/deactivate');
@@ -213,7 +213,7 @@ describe('deactivate and reactivate (FR-ADM-12, FR-ADM-08)', () => {
     expect(prisma.tx.appointment.count.mock.calls[0][0].where.serviceId).toBe(3);
   });
 
-  it('deactivates with SERVICE_DEACTIVATED when none remain, and reactivates', async () => {
+  it('TC-ADM-12 deactivates with SERVICE_DEACTIVATED when none remain, and reactivates', async () => {
     prisma.service.findUnique
       .mockResolvedValueOnce(serviceRow())
       .mockResolvedValue(serviceRow({ isActive: false }));
@@ -232,7 +232,7 @@ describe('deactivate and reactivate (FR-ADM-12, FR-ADM-08)', () => {
     expect(auditActions()).toEqual(['SERVICE_DEACTIVATED', 'SERVICE_REACTIVATED']);
   });
 
-  it('lists the affected appointments of the service', async () => {
+  it('TC-ADM-12 lists the affected appointments of the service', async () => {
     prisma.appointment.findMany.mockResolvedValue([]);
     const res = await api('get', '/admin/services/3/affected-appointments');
     expect(res.status).toBe(200);

@@ -52,7 +52,7 @@ beforeEach(() => {
 });
 
 describe('GET /api/doctors/:doctorId', () => {
-  it('is public and returns the profile of an active doctor (FR-DPROF-01 to 04)', async () => {
+  it('TC-DPROF-01 TC-DPROF-02 TC-DPROF-03 TC-DPROF-04 is public and returns the profile of an active doctor (FR-DPROF-01 to 04)', async () => {
     prisma.doctor.findFirst.mockResolvedValue(ACTIVE_DOCTOR);
 
     const res = await request(app).get('/api/doctors/5');
@@ -86,7 +86,7 @@ describe('GET /api/doctors/:doctorId', () => {
     });
   });
 
-  it('answers 404 "no longer available" for a deactivated doctor (FR-DPROF-08)', async () => {
+  it('TC-DPROF-08 answers 404 "no longer available" for a deactivated doctor (FR-DPROF-08)', async () => {
     // The where object asks for isActive: true, so a deactivated doctor is not found.
     prisma.doctor.findFirst.mockResolvedValue(null);
 
@@ -117,7 +117,7 @@ describe('GET /api/doctors/:doctorId', () => {
 });
 
 describe('GET /api/doctors/:doctorId/availability', () => {
-  it('returns the free slots with their clinic, and leaves out booked and blocked ones', async () => {
+  it('TC-DPROF-06 TC-SRCH-13 returns the free slots with their clinic, and leaves out booked and blocked ones', async () => {
     prisma.doctor.findFirst.mockResolvedValue({ id: 5 });
     prisma.timeSlot.findMany.mockResolvedValue([
       slot(1, '2099-01-05T03:30:00.000Z', '2099-01-05T04:00:00.000Z'),
@@ -150,7 +150,7 @@ describe('GET /api/doctors/:doctorId/availability', () => {
     ]);
   });
 
-  it('never asks for past slots (FR-DPROF-06)', async () => {
+  it('TC-DPROF-06 never asks for past slots (FR-DPROF-06)', async () => {
     prisma.doctor.findFirst.mockResolvedValue({ id: 5 });
     prisma.timeSlot.findMany.mockResolvedValue([]);
     prisma.availabilityBlock.findMany.mockResolvedValue([]);
@@ -162,7 +162,7 @@ describe('GET /api/doctors/:doctorId/availability', () => {
     expect(where.isActive).toBe(true);
   });
 
-  it('answers 404 "no longer available" for a deactivated doctor (FR-DPROF-08)', async () => {
+  it('TC-DPROF-08 answers 404 "no longer available" for a deactivated doctor (FR-DPROF-08)', async () => {
     prisma.doctor.findFirst.mockResolvedValue(null);
 
     const res = await request(app).get(
