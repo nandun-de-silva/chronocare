@@ -131,7 +131,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                className="rounded px-3 py-2 text-left text-sm font-medium text-white hover:bg-brand-700"
               >
                 Log out
               </button>
