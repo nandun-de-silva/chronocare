@@ -528,6 +528,9 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('BOOKED_SLOTS_AFFECTED');
+    // Administrators can fix it themselves; only a doctor is sent to the clinic (FR-AVL-04).
+    expect(res.body.error.message).toMatch(/Reassign or cancel each one first/);
+    expect(res.body.error.message).not.toMatch(/contact the clinic/);
     expect(prisma.session.update).not.toHaveBeenCalled();
   });
 
