@@ -10,7 +10,7 @@ const { parseColomboDateTime } = require('../../src/utils/colombo-time');
 
 afterAll(() => prisma.$disconnect());
 
-test('appointment, cancellation, clinic and service reports count the right appointments', async () => {
+test('TC-RPT-04 TC-RPT-05 TC-RPT-06 TC-RPT-07 appointment, cancellation, clinic and service reports count the right appointments', async () => {
   const t = tag();
   const service = await prisma.service.findFirstOrThrow({ where: { isActive: true } });
   const type = await prisma.consultationType.findFirstOrThrow({ where: { isActive: true } });
@@ -131,7 +131,7 @@ test('appointment, cancellation, clinic and service reports count the right appo
   expect(weekly.trend.map((x) => x.value)).toEqual([2, 2]);
 });
 
-test('user activity runs on MySQL and returns totals only', async () => {
+test('TC-RPT-08 user activity runs on MySQL and returns totals only', async () => {
   const report = await generate('users', {
     from: '2026-01-01',
     to: '2026-12-31',
@@ -140,4 +140,94 @@ test('user activity runs on MySQL and returns totals only', async () => {
   expect(report.trend).toHaveLength(12);
   expect(Object.keys(report.totals)).toEqual(['newPatients', 'logins', 'failedLogins']);
   expect(typeof report.activeUsersByRole.PATIENT).toBe('number');
+});
+
+// CC-63: a patient with a name, email, NIC and reason that appear nowhere else. None of the
+// five reports, on real MySQL, may show any of them (FR-RPT-09, PRV-05).
+test('TC-RPT-09 TC-PRV-05 none of the five reports shows who the patient is', async () => {
+  const t = tag();
+  const service = await prisma.service.findFirstOrThrow({ where: { isActive: true } });
+  const type = await prisma.consultationType.findFirstOrThrow({ where: { isActive: true } });
+  const clinic = await prisma.clinic.create({
+    data: {
+      name: `CC63 Clinic ${t}`,
+      address: '1 Test Street',
+      city: 'Matara',
+      phoneNumber: '0412345678',
+      email: `clinic.${t}@cc63.test`,
+    },
+  });
+  const doctorUser = await prisma.user.create({
+    data: {
+      roleId: (await prisma.role.findUniqueOrThrow({ where: { code: 'DOCTOR' } })).id,
+      fullName: `CC63 Doctor ${t}`,
+      email: `doctor.${t}@cc63.test`,
+      emailVerifiedAt: new Date(),
+      doctor: {
+        create: {
+          specialisationId: service.specialisationId,
+          slmcNumber: `CC63-${t}`,
+          mobileNumber: '0711234567',
+        },
+      },
+    },
+    include: { doctor: true },
+  });
+  const patient = await createPatient({ email: `privacy.${t}@cc63.test` });
+  await prisma.user.update({
+    where: { id: patient.id },
+    data: { fullName: `Privacy Patient ${t}` },
+  });
+  const reason = `Private reason ${t}`;
+
+  const statuses = ['Confirmed', 'Completed', 'Cancelled'];
+  for (const [i, status] of statuses.entries()) {
+    const startsAt = parseColomboDateTime('2097-03-03', `0${9 + i}:00`.slice(-5));
+    const endsAt = new Date(startsAt.getTime() + 15 * 60000);
+    const session = await prisma.session.create({
+      data: {
+        doctorId: doctorUser.doctor.id,
+        clinicId: clinic.id,
+        startsAt,
+        endsAt,
+        slotLength: 15,
+      },
+    });
+    const slot = await prisma.timeSlot.create({
+      data: { sessionId: session.id, startsAt, endsAt },
+    });
+    await prisma.appointment.create({
+      data: {
+        reference: `CC63-${t}-${i}`,
+        patientId: patient.patient.id,
+        timeSlotId: slot.id,
+        serviceId: service.id,
+        consultationTypeId: type.id,
+        status,
+        serviceNameSnapshot: service.name,
+        feeSnapshot: '2500.00',
+        reason,
+        confirmedAt: new Date(),
+        ...(status === 'Cancelled'
+          ? { cancellationSource: 'PATIENT', cancelledAt: new Date() }
+          : {}),
+      },
+    });
+  }
+
+  const filters = { from: '2097-03-01', to: '2097-03-31', clinicId: clinic.id };
+  const identity = [
+    `Privacy Patient ${t}`,
+    `privacy.${t}@cc63.test`,
+    patient.patient.nicNumber,
+    reason,
+  ];
+
+  const activity = await generate('appointments', filters);
+  expect(activity.totals.booked).toBe(3); // the planted appointments are really counted
+
+  for (const reportType of ['appointments', 'cancellations', 'clinics', 'services', 'users']) {
+    const text = JSON.stringify(await generate(reportType, filters));
+    for (const value of identity) expect(text).not.toContain(value);
+  }
 });
