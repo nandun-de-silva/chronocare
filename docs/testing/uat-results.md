@@ -1,8 +1,8 @@
-# ChronoCare User Acceptance Testing Results
+﻿# ChronoCare User Acceptance Testing Results
 
 **Ticket:** CC-60
-**Branch:** docs/CC-60-uat-results
-**Status:** UAT preparation — execution pending
+**Branch:** test/CC-60-uat-results
+**Status:** UAT preparation â€” execution pending
 **Prepared:** 1 December 2026
 
 ## 1. Purpose
@@ -45,14 +45,14 @@ Use only: Pass, Fail, Blocked or Not Run.
 
 | Test ID | Area | Requirement IDs | Purpose | Result | Defect reference |
 |---|---|---|---|---|---|
-| UAT-01 | Patient registration and booking | CC-2: FR-REG-01–07, FR-DUP-01–04, FR-LOG-01–04, FR-RBAC-06; CC-3: FR-BOOK-01–09; CC-9: SEC-ID-01; CC-3: FR-STAT-01–03; CC-4: FR-NOT-01; CC-5: FR-SRCH-01–11, FR-SRCH-13, FR-DPROF-01–07 | Register, verify, log in, find a doctor and complete a booking | TO FILL | TO FILL |
-| UAT-02 | Appointment management | CC-2: FR-RBAC-03, FR-RBAC-04, FR-RBAC-06; CC-3: FR-RSC-01–07, FR-STAT-01, FR-STAT-03–07; CC-4: FR-NOT-02–04; CC-5: FR-PDASH-04–06, FR-PDASH-08 | Reschedule and cancel appointments, including the two-hour restriction | TO FILL | TO FILL |
-| UAT-03 | Support | CC-2: FR-RBAC-03–06; CC-4: FR-SUP-01–08, FR-SUP-15, FR-NOT-06 | Submit a support request, receive a staff reply and view its status | TO FILL | TO FILL |
-| UAT-04 | Doctor | CC-2: FR-RBAC-03–05, FR-RBAC-07; CC-3: FR-DOC-01–08, FR-STAT-05–06 | View assigned appointments and complete permitted consultation actions | TO FILL | TO FILL |
-| UAT-05 | Receptionist | CC-2: FR-RBAC-03–05, FR-RBAC-08; CC-3: FR-STAT-05–06; CC-4: FR-REC-01–05, FR-REC-07–08, FR-REC-11–12, FR-REC-14–15, FR-SUP-06–08, FR-NOT-02–04 | Manage clinic appointments, handle support requests and check receptionist permissions | TO FILL | TO FILL |
-| UAT-06 | Administrator | CC-2: FR-RBAC-03–05, FR-RBAC-09, FR-USR-01–07, FR-LOG-03; CC-6: FR-ADM-01–08; CC-4: FR-NOT-08 | Manage staff accounts, doctors and clinic assignments, including deactivation where supported | TO FILL | TO FILL |
-| UAT-07 | Reports | CC-2: FR-RBAC-03–05, FR-RBAC-09; CC-6: FR-RPT-01–11 | Access and verify the five administrative reports and their available filters and exports | TO FILL | TO FILL |
-| UAT-08 | First-time user | CC-3: FR-BOOK-01–09; CC-5: FR-SRCH-01–11, FR-SRCH-13, FR-DPROF-01–07 | Evaluate whether new users can independently find a doctor and complete a booking | TO FILL | TO FILL |
+| UAT-01 | Patient registration and booking | CC-2: FR-REG-01â€“07, FR-DUP-01â€“04, FR-LOG-01â€“04, FR-RBAC-06; CC-3: FR-BOOK-01â€“09; CC-9: SEC-ID-01; CC-3: FR-STAT-01â€“03; CC-4: FR-NOT-01; CC-5: FR-SRCH-01â€“11, FR-SRCH-13, FR-DPROF-01â€“07 | Register, verify, log in, find a doctor and complete a booking | TO FILL | TO FILL |
+| UAT-02 | Appointment management | CC-2: FR-RBAC-03, FR-RBAC-04, FR-RBAC-06; CC-3: FR-RSC-01â€“07, FR-STAT-01, FR-STAT-03â€“07; CC-4: FR-NOT-02â€“04; CC-5: FR-PDASH-04â€“06, FR-PDASH-08 | Reschedule and cancel appointments, including the two-hour restriction | TO FILL | TO FILL |
+| UAT-03 | Support | CC-2: FR-RBAC-03â€“06; CC-4: FR-SUP-01â€“08, FR-SUP-15, FR-NOT-06 | Submit a support request, receive a staff reply and view its status | TO FILL | TO FILL |
+| UAT-04 | Doctor | CC-2: FR-RBAC-03â€“05, FR-RBAC-07; CC-3: FR-DOC-01â€“08, FR-STAT-05â€“06 | View assigned appointments and complete permitted consultation actions | TO FILL | TO FILL |
+| UAT-05 | Receptionist | CC-2: FR-RBAC-03â€“05, FR-RBAC-08; CC-3: FR-STAT-05â€“06; CC-4: FR-REC-01â€“05, FR-REC-07â€“08, FR-REC-11â€“12, FR-REC-14â€“15, FR-SUP-06â€“08, FR-NOT-02â€“04 | Manage clinic appointments, handle support requests and check receptionist permissions | TO FILL | TO FILL |
+| UAT-06 | Administrator | CC-2: FR-RBAC-03â€“05, FR-RBAC-09, FR-USR-01â€“07, FR-LOG-03; CC-6: FR-ADM-01â€“08; CC-4: FR-NOT-08 | Manage staff accounts, doctors and clinic assignments, including deactivation where supported | TO FILL | TO FILL |
+| UAT-07 | Reports | CC-2: FR-RBAC-03â€“05, FR-RBAC-09; CC-6: FR-RPT-01â€“11 | Access and verify the five administrative reports and their available filters and exports | TO FILL | TO FILL |
+| UAT-08 | First-time user | CC-3: FR-BOOK-01â€“09; CC-5: FR-SRCH-01â€“11, FR-SRCH-13, FR-DPROF-01â€“07 | Evaluate whether new users can independently find a doctor and complete a booking | TO FILL | TO FILL |
 
 ### 4.1 Traceability notes
 
@@ -120,3 +120,4 @@ Record any corrective changes and retesting evidence here.
 **Overall UAT outcome:** TO FILL
 
 **Notes:** UAT must not be marked as completed or accepted until the actual sessions have been conducted and the exit criteria have been addressed.
+
