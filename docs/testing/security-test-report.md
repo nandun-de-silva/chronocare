@@ -92,7 +92,7 @@ No Critical or High findings in round 1 (one Medium, two Low, all fixed). The ad
 | SEC-IN-04 headers and strict CORS | TC-SEC-IN-04 | `health.test.js`, #4, #12 | Pass |
 | SEC-IN-05 CSRF | TC-SEC-IN-05 | `check-origin.test.js`, #4 | Pass (unit and CI) |
 | SEC-LOG-01 security events logged | TC-SEC-LOG-01 | `audit-log.test.js`, `audit-log.int.test.js` | Pass |
-| SEC-LOG-02 staff views and changes logged | TC-SEC-LOG-02 | Changes: every admin change writes its own action (`ROLE_CHANGED`, `ACCOUNT_UPDATED`, `DOCTOR_UPDATED` ...). Admin views: **F-02**, fixed. Receptionist search and views: **F-05**, **F-06**, fixed in round 2, `security.int.test.js` round 2. Doctor views come with CC-106 | Fixed; reception TO FILL (CI) |
+| SEC-LOG-02 staff views and changes logged | TC-SEC-LOG-02 | Changes: every admin change writes its own action (`ROLE_CHANGED`, `ACCOUNT_UPDATED`, `DOCTOR_UPDATED` ...). Admin views: **F-02**, fixed. Receptionist search and views: **F-05**, **F-06**, fixed in round 2, `security.int.test.js` round 2. Doctor views come with CC-106 | Fixed; pass (CI) |
 | SEC-LOG-03 no passwords or tokens in audit rows | TC-SEC-LOG-03 | #14 | Pass (CI) |
 | SEC-LOG-04 audit log read-only, admin view only | TC-SEC-LOG-04 | No update or delete routes (`admin.routes.js`); `audit-log.int.test.js` | Pass |
 
@@ -110,11 +110,11 @@ No Critical or High findings in round 1 (one Medium, two Low, all fixed). The ad
 New tests are in `server/tests/integration/security.int.test.js` (section "Round 2", plus 6 new rows in the role
 matrix). Results below are from a run on 1 Dec 2026 on `develop` `ae80048` with these changes: Windows, Node 26, a
 separate MySQL 8.0 test database. **145 of 145** integration tests, **800** API and **150** website unit tests passed.
-**CI run (Node 20): TO FILL** after the pull request.
+**CI run 46581671511 (Node 20, 1 Dec 2026, commit 82d4205):** the same numbers, all passed.
 
 | # | Feature | What we tried | Expected | Result |
 | --- | --- | --- | --- | --- |
-| R2-1 | CC-44, CC-52, CC-54 | 6 more routes (support, reception) × no login and each role | 401 without login; 403 for every other role | Pass (1 Dec run; CI TO FILL) |
+| R2-1 | CC-44, CC-52, CC-54 | 6 more routes (support, reception) × no login and each role | 401 without login; 403 for every other role | Pass (1 Dec run and CI) |
 | R2-2 | CC-48 | Doctor and admin call reschedule and cancel | 403 | Pass (1 Dec run) |
 | R2-3 | CC-48 | Another patient's appointment; inside the 2-hour cut-off; a receptionist at another clinic | 404 / refused, nothing changes | Already covered: `appointment-change.int.test.js`, `reception.int.test.js` (CI) |
 | R2-3b | CC-48 | An appointment that has already started; moving to a past slot | Refused | Already covered: `appointment-change.test.js` (unit, CI) |
