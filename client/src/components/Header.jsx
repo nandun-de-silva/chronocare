@@ -22,7 +22,10 @@ export default function Header() {
         className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3"
         aria-label="Main"
       >
-        <Link to="/" className="text-lg font-bold text-white">
+        <Link
+          to="/"
+          className="text-lg font-bold text-white max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ChronoCare
         </Link>
         <div className="flex flex-wrap justify-end gap-1">
