@@ -426,7 +426,7 @@ const inMyClinics = (actor, appointmentId) => ({
 });
 
 // GET /api/reception/appointments/:appointmentId
-async function getAppointment(actor, appointmentId, now = new Date()) {
+async function getAppointment(actor, appointmentId, { ip } = {}, now = new Date()) {
   const a = await prisma.appointment.findFirst({
     where: inMyClinics(actor, appointmentId),
     select: {
@@ -465,6 +465,8 @@ async function getAppointment(actor, appointmentId, now = new Date()) {
   });
 
   if (!a) throw notFound();
+  // Staff opening a patient's booking is audited before it is shown (SEC-LOG-02, CC-58 F-06).
+  await auditRow(prisma, 'PATIENT_RECORD_VIEWED', actor, ip, 'Patient', a.patient.id);
 
   const active = ACTIVE.includes(a.status);
 

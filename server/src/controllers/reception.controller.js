@@ -62,7 +62,7 @@ const book = handle(async (req, res) => {
 });
 
 const getAppointment = handle(async (req, res) => {
-  res.json({ data: await reception.getAppointment(req.user, appointmentId(req)) });
+  res.json({ data: await reception.getAppointment(req.user, appointmentId(req), { ip: req.ip }) });
 });
 
 const markArrived = handle(async (req, res) => {
