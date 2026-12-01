@@ -93,6 +93,11 @@ const ROUTES = [
   ['get', '/reception/patients?q=abc', 'RECEPTIONIST'],
   ['post', '/reception/appointments', 'RECEPTIONIST'],
   ['post', '/support/requests/1/escalate', 'RECEPTIONIST'],
+  // CC-106 doctor pages. No appointment has the number 999999999, so nothing is changed.
+  ['get', '/doctors/me/appointments/999999999', 'DOCTOR'],
+  ['post', '/appointments/999999999/complete', 'DOCTOR'],
+  ['get', '/appointments/999999999/consultation-notes', 'DOCTOR'],
+  ['post', '/appointments/999999999/consultation-notes', 'DOCTOR'],
 ];
 
 describe('access control: every role only reaches its own routes (SEC-AC-01, SEC-AC-03)', () => {
@@ -643,5 +648,124 @@ describe('round 2: reception (CC-54; SEC-LOG-02, SEC-LOG-03, SEC-IN-02)', () => 
         },
       }),
     ).toBe(1);
+  });
+});
+
+describe('round 2: doctor pages (CC-106; SEC-AC-02, SEC-DATA-03, SEC-LOG-02)', () => {
+  const NOTE = 'Confidential note text CC58';
+
+  // A started, Confirmed appointment of the doctor that createBookingFixture makes, and an
+  // agent logged in as that doctor.
+  async function startedAppointment() {
+    const f = await createBookingFixture();
+    const startsAt = new Date(Date.now() - 60 * 60 * 1000);
+    const times = { startsAt, endsAt: new Date(startsAt.getTime() + 15 * 60 * 1000) };
+    await prisma.session.update({ where: { id: f.session.id }, data: times });
+    await prisma.timeSlot.update({ where: { id: f.slot.id }, data: times });
+
+    const treating = await userWithRole('DOCTOR');
+    const doctor = await prisma.doctor.findUniqueOrThrow({ where: { userId: treating.user.id } });
+    await prisma.session.update({ where: { id: f.session.id }, data: { doctorId: doctor.id } });
+
+    const patient = await createPatient();
+    const appointment = await prisma.appointment.create({
+      data: {
+        reference: `CC58-${tag()}`,
+        patientId: patient.patient.id,
+        timeSlotId: f.slot.id,
+        serviceId: f.service.id,
+        consultationTypeId: f.consultationType.id,
+        status: 'Confirmed',
+        serviceNameSnapshot: f.service.name,
+        feeSnapshot: '2500.00',
+        confirmedAt: new Date(),
+      },
+    });
+    return { treating, patient, appointment };
+  }
+
+  test("TC-SEC-AC-02 TC-SEC-DATA-03 another doctor cannot open, complete, read or write notes on a doctor's appointment", async () => {
+    const { treating, appointment } = await startedAppointment();
+    const other = as.DOCTOR.agent;
+    const notes = `/appointments/${appointment.id}/consultation-notes`;
+
+    const open = await send(other, 'get', `/doctors/me/appointments/${appointment.id}`);
+    const complete = await send(other, 'post', `/appointments/${appointment.id}/complete`, {});
+    expect([open.status, complete.status]).toEqual([404, 404]);
+    const unchanged = await prisma.appointment.findUniqueOrThrow({ where: { id: appointment.id } });
+    expect(unchanged.status).toBe('Confirmed');
+
+    // The treating doctor completes it and writes the note.
+    const own = await send(treating.agent, 'post', `/appointments/${appointment.id}/complete`, {});
+    expect(own.status).toBe(200);
+    expect((await send(treating.agent, 'post', notes, { notes: NOTE })).status).toBe(201);
+
+    const read = await send(other, 'get', notes);
+    const write = await send(other, 'post', notes, { notes: 'Not mine' });
+    expect([read.status, write.status]).toEqual([404, 404]);
+    expect(JSON.stringify([read.body, write.body])).not.toContain(NOTE);
+    expect(await prisma.consultationNote.count({ where: { appointmentId: appointment.id } })).toBe(
+      1,
+    );
+  });
+
+  test('TC-SEC-DATA-03 the note reaches no patient, receptionist or administrator, also when the appointment is theirs', async () => {
+    const { treating, patient, appointment } = await startedAppointment();
+    const notes = `/appointments/${appointment.id}/consultation-notes`;
+    await prisma.user.update({
+      where: { id: patient.id },
+      data: { passwordHash: await hashPassword(PASSWORD) },
+    });
+    const own = request.agent(app);
+    expect((await login(own, patient.email)).status).toBe(200);
+    // The receptionist works at the clinic of this appointment.
+    const slot = await prisma.timeSlot.findUniqueOrThrow({
+      where: { id: appointment.timeSlotId },
+      include: { session: true },
+    });
+    const desk = await userWithRole('RECEPTIONIST');
+    await prisma.receptionistClinic.updateMany({
+      where: { userId: desk.user.id },
+      data: { clinicId: slot.session.clinicId },
+    });
+
+    const done = await send(treating.agent, 'post', `/appointments/${appointment.id}/complete`, {});
+    expect(done.status).toBe(200);
+    expect((await send(treating.agent, 'post', notes, { notes: NOTE })).status).toBe(201);
+
+    for (const agent of [own, desk.agent, as.ADMIN.agent]) {
+      const res = await send(agent, 'get', notes);
+      expect(res.status).toBe(403);
+      expect(JSON.stringify(res.body)).not.toContain(NOTE);
+    }
+    // The pages these roles may open do not show it either.
+    const mine = await send(own, 'get', `/patients/me/appointments/${appointment.id}`);
+    const atDesk = await send(desk.agent, 'get', `/reception/appointments/${appointment.id}`);
+    expect([mine.status, atDesk.status]).toEqual([200, 200]);
+    expect(JSON.stringify([mine.body, atDesk.body])).not.toContain(NOTE);
+  });
+
+  test('TC-SEC-LOG-02 TC-SEC-LOG-03 opening, writing and reading are audited, without the note text', async () => {
+    const { treating, patient, appointment } = await startedAppointment();
+    const notes = `/appointments/${appointment.id}/consultation-notes`;
+
+    await send(treating.agent, 'get', `/doctors/me/appointments/${appointment.id}`);
+    await send(treating.agent, 'post', `/appointments/${appointment.id}/complete`, {});
+    const written = await send(treating.agent, 'post', notes, { notes: NOTE });
+    const read = await send(treating.agent, 'get', notes);
+    expect([written.status, read.status]).toEqual([201, 200]);
+    expect(read.body.data.notes).toBe(NOTE);
+
+    const rows = await prisma.auditLog.findMany({ where: { userId: treating.user.id } });
+    const of = (action) => rows.filter((r) => r.action === action);
+    expect(of('PATIENT_RECORD_VIEWED').map((r) => r.recordId)).toEqual([
+      String(patient.patient.id),
+    ]);
+    const noteId = String(read.body.data.id);
+    expect(of('PATIENT_RECORD_CHANGED').map((r) => r.recordId)).toContain(noteId);
+    expect(of('NOTE_VIEWED:TREATING').map((r) => r.recordId)).toEqual([noteId]);
+    expect(JSON.stringify(rows, (k, v) => (typeof v === 'bigint' ? String(v) : v))).not.toContain(
+      NOTE,
+    );
   });
 });
