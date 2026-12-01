@@ -92,7 +92,7 @@ afterEach(() => {
 });
 
 describe('DoctorProfilePage', () => {
-  it('shows name, specialisation, every clinic, consultation types and fee (FR-DPROF-01 to 04)', async () => {
+  it('TC-DPROF-01 TC-DPROF-02 TC-DPROF-03 TC-DPROF-04 shows name, specialisation, every clinic, consultation types and fee (FR-DPROF-01 to 04)', async () => {
     mockApi();
     renderPage();
 
@@ -126,7 +126,7 @@ describe('DoctorProfilePage', () => {
     expect(screen.queryByRole('button', { name: 'Wednesday 18 November' })).toBeNull();
   });
 
-  it('shows the free times of the chosen date with their clinic (FR-DPROF-06)', async () => {
+  it('TC-DPROF-06 shows the free times of the chosen date with their clinic (FR-DPROF-06)', async () => {
     mockApi();
     renderPage();
 
@@ -140,7 +140,7 @@ describe('DoctorProfilePage', () => {
     expect(screen.queryByRole('button', { name: /9:00 am/ })).toBeNull();
   });
 
-  it('continues to booking with the chosen slot (FR-DPROF-07)', async () => {
+  it('TC-DPROF-07 continues to booking with the chosen slot (FR-DPROF-07)', async () => {
     mockApi();
     renderPage({ user: { role: 'PATIENT' } });
 
@@ -163,7 +163,7 @@ describe('DoctorProfilePage', () => {
     expect(screen.getByRole('button', { name: 'Continue to booking' }).disabled).toBe(true);
   });
 
-  it('tells a visitor that login comes before booking, but not a logged-in user (UC-09 5a)', async () => {
+  it('TC-DPROF-07 tells a visitor that login comes before booking, but not a logged-in user (UC-09 5a)', async () => {
     mockApi();
     renderPage({ user: null });
     expect(await screen.findByText(/asked to log in or register before booking/)).toBeTruthy();
@@ -175,7 +175,7 @@ describe('DoctorProfilePage', () => {
     expect(screen.queryByText(/asked to log in or register before booking/)).toBeNull();
   });
 
-  it('shows "no longer available" with a way back for a deactivated or unknown doctor (FR-DPROF-08)', async () => {
+  it('TC-DPROF-08 shows "no longer available" with a way back for a deactivated or unknown doctor (FR-DPROF-08)', async () => {
     mockApi({
       doctor: reply(404, {
         error: { code: 'DOCTOR_NOT_AVAILABLE', message: 'This doctor is no longer available.' },

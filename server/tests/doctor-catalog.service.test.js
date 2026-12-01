@@ -288,7 +288,7 @@ describe('DoctorCatalogService', () => {
       ]);
     });
 
-    it('returns only future, unallocated slots outside availability blocks', async () => {
+    it('TC-SRCH-13 returns only future, unallocated slots outside availability blocks', async () => {
       const result = await service.listAvailableSlots({
         doctorId: '1',
         from: '2026-11-17',
