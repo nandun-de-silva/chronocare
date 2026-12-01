@@ -7,15 +7,23 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './auth-context';
 
 export default function RequireRole({ roles, children }) {
-  const { user } = useAuth();
+  const { user, signedOut } = useAuth();
   const location = useLocation();
 
   if (user === undefined) {
     return <p className="text-slate-500">Checking your login…</p>;
   }
   if (!user) {
-    // Not logged in: go to the login page, and come back here afterwards.
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+    // Not logged in: go to the login page, and come back here afterwards. Not after Log out
+    // (the next user starts on their own dashboard), and after an ended session only for
+    // the same user (FR-LOG-04, CC-34).
+    const from = location.pathname + location.search;
+    const state = signedOut?.loggedOut
+      ? null
+      : signedOut?.endedUserId
+        ? { sessionEnded: true, from, endedUserId: signedOut.endedUserId }
+        : { from };
+    return <Navigate to="/login" replace state={state} />;
   }
   if (!roles.includes(user.role)) {
     return (

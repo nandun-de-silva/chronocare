@@ -28,7 +28,8 @@ export default function LoginPage() {
   // passwordChanged: set by the reset page after a new password was saved (CC-39).
   // accountReady: set by the setup page after a new user chose their password (CC-40).
   // returnState: preserves booking information when a patient is redirected here.
-  const { sessionEnded, from, passwordChanged, accountReady, returnState } =
+  // endedUserId: whose session ended; only that user goes back to `from` (FR-LOG-04).
+  const { sessionEnded, from, passwordChanged, accountReady, returnState, endedUserId } =
     useLocation().state || {};
 
   const [form, setForm] = useState({ email: '', password: '' });
@@ -43,10 +44,12 @@ export default function LoginPage() {
 
   // The one navigation after login, for the password step or the code step.
   async function finishLogin(data) {
-    await refresh();
+    const me = await refresh();
+    const sameUser = !endedUserId || me?.id === endedUserId;
 
     // Go back to the page the user wanted, but only to a page inside this app.
     const safeFrom =
+      sameUser &&
       typeof from === 'string' &&
       from.startsWith('/') &&
       !from.startsWith('//') &&
@@ -57,7 +60,7 @@ export default function LoginPage() {
     // Restore the booking information when returning to the booking summary.
     navigate(safeFrom || DASHBOARD[data.role] || '/', {
       replace: true,
-      state: returnState || null,
+      state: (sameUser && returnState) || null,
     });
   }
 
