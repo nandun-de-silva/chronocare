@@ -2,7 +2,7 @@
 // It also notices when the server has ended the session (CC-34): any 401 while a
 // user was logged in sends them to the login page with "Your session has ended".
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { API_ACTIVITY, SESSION_ENDED, apiFetch } from '../api/client';
 import { AuthContext } from './auth-context';
@@ -11,6 +11,12 @@ export default function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined); // undefined = still checking
   const [lastActivity, setLastActivity] = useState(() => Date.now());
   const userRef = useRef(user);
+  // Why nobody is logged in, until the login page is reached (FR-LOG-04, CC-34):
+  // null, { loggedOut: true } after Log out, or { endedUserId } after the server ended it.
+  // RequireRole reads it, so the protected page that is still on screen for a moment is not
+  // saved as the page to return to (Log out), or is saved only for that user (ended).
+  const [signedOut, setSignedOut] = useState(null);
+  const { pathname } = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -36,6 +42,7 @@ export default function AuthProvider({ children }) {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
     } finally {
+      setSignedOut({ loggedOut: true });
       setUser(null);
     }
   }, []);
@@ -48,11 +55,14 @@ export default function AuthProvider({ children }) {
     const onActivity = () => setLastActivity(Date.now());
     const onEnded = () => {
       if (!userRef.current) return; // nobody was logged in: nothing has ended
+      const endedUserId = userRef.current.id;
       userRef.current = null;
+      setSignedOut({ endedUserId });
       setUser(null);
-      // Remember the page they were on, so logging in again takes them back to it.
+      // Remember the page they were on, so logging in again takes them back to it
+      // (only the same user: LoginPage checks endedUserId).
       const from = window.location.pathname + window.location.search;
-      navigate('/login', { state: { sessionEnded: true, from } });
+      navigate('/login', { state: { sessionEnded: true, from, endedUserId } });
     };
     window.addEventListener(API_ACTIVITY, onActivity);
     window.addEventListener(SESSION_ENDED, onEnded);
@@ -62,9 +72,14 @@ export default function AuthProvider({ children }) {
     };
   }, [navigate]);
 
+  // Once the login page is on screen, the next protected page saves itself as usual.
+  useEffect(() => {
+    if (pathname === '/login' && signedOut) setSignedOut(null);
+  }, [pathname, signedOut]);
+
   const value = useMemo(
-    () => ({ user, lastActivity, refresh, logout }),
-    [user, lastActivity, refresh, logout],
+    () => ({ user, lastActivity, refresh, logout, signedOut }),
+    [user, lastActivity, refresh, logout, signedOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
