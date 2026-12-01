@@ -110,7 +110,7 @@ describe('which appointments count as upcoming or previous', () => {
 });
 
 describe('GET /api/patients/me/dashboard', () => {
-  it('lists upcoming soonest first and previous most recent first (FR-PDASH-02, 03)', async () => {
+  it('TC-PDASH-02 TC-PDASH-03 lists upcoming soonest first and previous most recent first (FR-PDASH-02, 03)', async () => {
     await get('/patients/me/dashboard');
 
     const [upcomingCall, previousCall] = prisma.appointment.findMany.mock.calls.map((c) => c[0]);
@@ -139,7 +139,7 @@ describe('GET /api/patients/me/dashboard', () => {
     });
   });
 
-  it('shows doctor, specialisation, clinic, date, time, consultation type and status (FR-PDASH-04)', async () => {
+  it('TC-PDASH-04 shows doctor, specialisation, clinic, date, time, consultation type and status (FR-PDASH-04)', async () => {
     prisma.appointment.findMany
       .mockResolvedValueOnce([appointmentRow(1, 'Confirmed', '2099-01-05T04:00:00.000Z')])
       .mockResolvedValueOnce([]);
@@ -163,7 +163,7 @@ describe('GET /api/patients/me/dashboard', () => {
   });
 
   it.each(['Pending', 'Confirmed', 'Rescheduled', 'Cancelled', 'Completed'])(
-    'passes the %s status through unchanged (FR-PDASH-05)',
+    'TC-PDASH-05 passes the %s status through unchanged (FR-PDASH-05)',
     async (status) => {
       prisma.appointment.findMany
         .mockResolvedValueOnce([])
@@ -205,7 +205,7 @@ describe('GET /api/patients/me/dashboard', () => {
     }
   });
 
-  it('needs a login and the patient role', async () => {
+  it('TC-PDASH-01 needs a login and the patient role', async () => {
     expect((await request(app).get('/api/patients/me/dashboard')).status).toBe(401);
     loggedInAs('DOCTOR');
     expect((await get('/patients/me/dashboard')).status).toBe(403);
@@ -239,7 +239,7 @@ describe('GET /api/patients/me/appointments', () => {
 });
 
 describe('GET /api/patients/me/appointments/:appointmentId', () => {
-  it('returns the full details of the patient’s own appointment (FR-PDASH-08)', async () => {
+  it('TC-PDASH-08 returns the full details of the patient’s own appointment (FR-PDASH-08)', async () => {
     prisma.appointment.findFirst.mockResolvedValue(
       appointmentRow(1, 'Confirmed', '2099-01-05T04:00:00.000Z', { reason: 'Chest pain' }),
     );
@@ -260,14 +260,14 @@ describe('GET /api/patients/me/appointments/:appointmentId', () => {
     });
   });
 
-  it('marks a cancelled or past appointment as not upcoming', async () => {
+  it('TC-PDASH-08 marks a cancelled or past appointment as not upcoming', async () => {
     prisma.appointment.findFirst.mockResolvedValue(
       appointmentRow(2, 'Cancelled', '2099-01-05T04:00:00.000Z'),
     );
     expect((await get('/patients/me/appointments/2')).body.upcoming).toBe(false);
   });
 
-  it('answers 404 for another patient’s appointment', async () => {
+  it('TC-PDASH-08 answers 404 for another patient’s appointment', async () => {
     // patientId is part of the query, so another patient's row is simply not found.
     prisma.appointment.findFirst.mockResolvedValue(null);
 
