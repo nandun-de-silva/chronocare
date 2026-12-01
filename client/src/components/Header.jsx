@@ -1,4 +1,4 @@
-// Top bar with the logo and the menu. New menu links are added in <div className="flex gap-1">.
+// Top bar with the logo and the menu. New menu links are added in <div className="flex flex-wrap justify-end gap-1">; it wraps onto a second line on narrow screens (CC-61).
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/auth-context';
@@ -19,13 +19,13 @@ export default function Header() {
   return (
     <header className="bg-brand-600">
       <nav
-        className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3"
         aria-label="Main"
       >
         <Link to="/" className="text-lg font-bold text-white">
           ChronoCare
         </Link>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap justify-end gap-1">
           <NavLink to="/" end className={linkClass}>
             Home
           </NavLink>
