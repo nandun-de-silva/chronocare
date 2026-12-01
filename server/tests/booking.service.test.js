@@ -104,6 +104,10 @@ describe('Booking service', () => {
           return Promise.resolve([{ isActive: 1 }]);
         }
 
+        if (sql.includes('FROM TimeSlot')) {
+          return Promise.resolve([{ isActive: 1 }]);
+        }
+
         return Promise.resolve([]);
       }),
 

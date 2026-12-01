@@ -12,6 +12,7 @@
 // moment is never overwritten. Emails go out after the commit (FR-NOT-10).
 const prisma = require('../lib/prisma');
 const { httpError } = require('../lib/http-error');
+const { lockBookingRows } = require('./booking.service');
 const { when, addNotices, sendNoticesLater } = require('./appointment-notices.service');
 
 const FUTURE_STATUSES = ['Confirmed', 'Rescheduled'];
@@ -46,6 +47,7 @@ const APPOINTMENT_SELECT = {
   reference: true,
   status: true,
   timeSlotId: true,
+  serviceId: true,
   serviceNameSnapshot: true,
   patient: { select: { user: PERSON } },
   lastTimeSlot: {
@@ -267,7 +269,23 @@ async function reassign(
     notices = await prisma.$transaction(async (tx) => {
       const a = await loadFuture(tx, appointmentId, expectedStatus);
       const [slot] = await findFreeSlots(tx, a, doctorId, excludeClinicId);
-      if (!slot) {
+      // The same shared locks as a booking (CC-92): the new doctor, clinic or slot may be
+      // switched off at this moment, and only a locking read shows that after the wait.
+      const locked =
+        slot &&
+        (await lockBookingRows(tx, {
+          doctorId: slot.session.doctor.id,
+          clinicId: slot.session.clinic.id,
+          serviceId: a.serviceId,
+          timeSlotId: slot.id,
+        }));
+      if (
+        !slot ||
+        !locked.doctorActive ||
+        !locked.clinicActive ||
+        !locked.serviceActive ||
+        !locked.slotActive
+      ) {
         throw httpError(
           409,
           'NO_FREE_SLOT',

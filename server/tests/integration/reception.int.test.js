@@ -141,7 +141,8 @@ test("another clinic's appointment answers 404 and its slots cannot be booked", 
 
 test('search finds a patient by NIC and phone, and masks the NIC', async () => {
   const patient = await createPatient();
-  const byNic = await reception.searchPatients(patient.patient.nicNumber);
+  const desk = await receptionistAt((await createBookingFixture()).clinic.id);
+  const byNic = await reception.searchPatients(desk, patient.patient.nicNumber);
   expect(byNic.map((p) => p.id)).toContain(patient.patient.id);
   const found = byNic.find((p) => p.id === patient.patient.id);
   expect(found.idNumber).toBe(`••••${patient.patient.nicNumber.slice(-4)}`);

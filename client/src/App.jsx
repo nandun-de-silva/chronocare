@@ -39,6 +39,7 @@ import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
 import ClinicsPage from './pages/admin/ClinicsPage.jsx';
 import ClinicFormPage from './pages/admin/ClinicFormPage.jsx';
 import DoctorSchedulePage from './pages/admin/DoctorSchedulePage.jsx';
+import AvailabilityPage from './pages/doctor/AvailabilityPage.jsx';
 import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
 import PatientDashboardPage from './pages/PatientDashboardPage.jsx';
 import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
@@ -96,6 +97,16 @@ export default function App() {
           element={
             <RequireRole roles={['PATIENT']}>
               <RescheduleAppointmentPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-107 the doctor's own sessions and availability */}
+        <Route
+          path="doctor/availability"
+          element={
+            <RequireRole roles={['DOCTOR']}>
+              <AvailabilityPage />
             </RequireRole>
           }
         />
