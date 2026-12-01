@@ -177,7 +177,7 @@ Copy each real run from `restore-log.md` here. Only real runs are recorded.
 
 | Date | Backup | Rows | Checks passed | Time | Result | Run by |
 | --- | --- | --- | --- | --- | --- | --- |
-| *No restore recorded yet* | | | | | | |
+| 2026-12-01 06:49 UTC (12:19 Sri Lanka time) | `chronocare-20261201T064907Z.sql.gz.enc` | 34 tables, 81,803 rows | 9 of 9 | 16 s | PASS | Nandun |
 
 NFR-AVL-03 sets a recovery target of 4 hours and at most one day of lost data. A daily backup meets the one-day limit, and the *Time* column shows the restore time against the 4-hour target.
 
