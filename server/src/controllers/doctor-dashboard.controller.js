@@ -35,4 +35,21 @@ const getDashboard = handle(async (req, res) => {
   res.json(result);
 });
 
-module.exports = { getDashboard };
+const completeAppointment = handle(async (req, res) => {
+  const result = await doctorDashboardService.completeAppointment({
+    doctorId: req.user?.doctorId,
+    appointmentId: req.params.appointmentId,
+    actor: req.user,
+    ip: req.ip,
+  });
+
+  res.json({
+    success: true,
+    data: result,
+  });
+});
+
+module.exports = {
+  getDashboard,
+  completeAppointment,
+};

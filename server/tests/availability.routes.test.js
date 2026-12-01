@@ -35,8 +35,18 @@ function createMockService() {
   };
 }
 
+function createMockScheduleService() {
+  return {
+    updateSession: jest.fn().mockResolvedValue({
+      id: 12,
+      doctorId: 3,
+    }),
+  };
+}
+
 function createTestApp({
   service = createMockService(),
+  scheduleService = createMockScheduleService(),
   authenticated = true,
   canView = true,
   canManage = true,
@@ -95,12 +105,13 @@ function createTestApp({
     authorizeAvailabilityManager,
     resolveDoctorId: async () => doctorId,
     service,
+    scheduleService,
   });
 
   app.use('/api', availabilityRouter);
   app.use(errorHandler);
 
-  return { app, service };
+  return { app, service, scheduleService };
 }
 
 describe('Availability API routes', () => {
@@ -186,6 +197,81 @@ describe('Availability API routes', () => {
 
       expect(response.status).toBe(403);
       expect(service.createSession).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('PATCH /doctors/me/sessions/:id', () => {
+    const body = {
+      clinicId: 5,
+      date: '2026-12-15',
+      startTime: '09:00',
+      endTime: '12:00',
+      slotLength: 30,
+    };
+
+    test('updates a session using the authenticated doctor ID', async () => {
+      const { app, scheduleService } = createTestApp();
+
+      const response = await request(app)
+        .patch('/api/doctors/me/sessions/12')
+        .set(authorization)
+        .send(body);
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.data).toEqual({
+        id: 12,
+        doctorId: 3,
+      });
+
+      expect(scheduleService.updateSession).toHaveBeenCalledWith(
+        12,
+        body,
+        expect.objectContaining({
+          expectedDoctorId: 3,
+        }),
+      );
+    });
+
+    test('does not allow a view-only user to update a session', async () => {
+      const { app, scheduleService } = createTestApp({
+        canManage: false,
+      });
+
+      const response = await request(app)
+        .patch('/api/doctors/me/sessions/12')
+        .set(authorization)
+        .send(body);
+
+      expect(response.status).toBe(403);
+      expect(scheduleService.updateSession).not.toHaveBeenCalled();
+    });
+
+    test('rejects an invalid session ID', async () => {
+      const { app, scheduleService } = createTestApp();
+
+      const response = await request(app)
+        .patch('/api/doctors/me/sessions/invalid')
+        .set(authorization)
+        .send(body);
+
+      expect(response.status).toBe(400);
+      expect(scheduleService.updateSession).not.toHaveBeenCalled();
+    });
+
+    test('rejects invalid session details', async () => {
+      const { app, scheduleService } = createTestApp();
+
+      const response = await request(app)
+        .patch('/api/doctors/me/sessions/12')
+        .set(authorization)
+        .send({
+          ...body,
+          slotLength: 0,
+        });
+
+      expect(response.status).toBe(400);
+      expect(scheduleService.updateSession).not.toHaveBeenCalled();
     });
   });
 

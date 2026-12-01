@@ -1,8 +1,16 @@
 'use strict';
 
 const availabilityService = require('../services/availability.service');
+const adminSchedulesService = require('../services/admin-schedules.service');
+const { httpError } = require('../lib/http-error');
+const { sessionSchema } = require('../schemas/admin-clinics.schema');
+const { idParam } = require('../schemas/admin-doctors.schema');
 
-function createAvailabilityController({ service = availabilityService, resolveDoctorId }) {
+function createAvailabilityController({
+  service = availabilityService,
+  scheduleService = adminSchedulesService,
+  resolveDoctorId,
+}) {
   if (typeof resolveDoctorId !== 'function') {
     throw new TypeError('resolveDoctorId must be supplied.');
   }
@@ -121,6 +129,42 @@ function createAvailabilityController({ service = availabilityService, resolveDo
     }
   }
 
+  async function updateSession(req, res, next) {
+    try {
+      const doctorId = await getDoctorId(req);
+
+      const parsedId = idParam.safeParse(req.params.id);
+
+      if (!parsedId.success) {
+        throw httpError(400, 'VALIDATION_ERROR', 'Invalid session ID.');
+      }
+
+      const parsedBody = sessionSchema.safeParse(req.body);
+
+      if (!parsedBody.success) {
+        throw httpError(
+          400,
+          'VALIDATION_ERROR',
+          'Check the session details.',
+          parsedBody.error.flatten().fieldErrors,
+        );
+      }
+
+      const data = await scheduleService.updateSession(parsedId.data, parsedBody.data, {
+        actor: req.user,
+        ip: req.ip,
+        expectedDoctorId: doctorId,
+      });
+
+      res.status(200).json({
+        success: true,
+        data,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async function listScheduleTemplates(req, res, next) {
     try {
       const doctorId = await getDoctorId(req);
@@ -223,6 +267,7 @@ function createAvailabilityController({ service = availabilityService, resolveDo
   return {
     listSessions,
     createSession,
+    updateSession,
     listScheduleTemplates,
     createScheduleTemplate,
     listAvailabilityBlocks,
