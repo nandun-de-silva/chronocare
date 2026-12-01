@@ -91,7 +91,7 @@ const detailUrl = `/api/doctors/me/appointments/${APPOINTMENT_ID}`;
 // PR #90's mark-Completed route. The #90 review may move it to api.md's
 // POST /api/appointments/:appointmentId/complete: re-check after #90 merges, together with
 // client/src/pages/doctor/doctor-api.js.
-const COMPLETE_URL = `/api/doctors/me/appointments/${APPOINTMENT_ID}/complete`;
+const COMPLETE_URL = `/api/appointments/${APPOINTMENT_ID}/complete`;
 const noteUrl = `/api/appointments/${APPOINTMENT_ID}/consultation-notes`;
 const send = (method, url, body) => {
   const r = request(app)[method](url).set('Cookie', cookie).set('X-ChronoCare-Request', '1');
