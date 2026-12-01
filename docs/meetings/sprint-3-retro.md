@@ -6,16 +6,18 @@
 - **Branch:** `docs/CC-86-sprint-3-retro` (pull request #83)
 - **Output:** `docs/meetings/sprint-3-retro.md`. No screenshot of the meeting was taken.
 - **Date and place:** Wed 18 Nov 2026, the last day of Sprint 3, online on Google Meet. The start and end times were not recorded.
-- **Status:** Final. Sections 3 to 5 describe the Jira board and the GitHub repository (`nandun-de-silva/chronocare`) as they stood on Wed 18 Nov, and the team agreed the review, the retrospective points and the actions as written. Nothing in this file is recorded as said by a named person. Times are Sri Lanka time.
+- **Status:** Waiting for confirmation by the attendees. Sections 3 to 5 describe the Jira board and the GitHub repository (`nandun-de-silva/chronocare`) as they stood on Wed 18 Nov. Nothing in this file is recorded as said by a named person. Times are Sri Lanka time.
+
+> **Correction, 30 Nov 2026.** The meeting entries in this file were filled in on 29 Nov 2026, after the meeting, from Nandun's recollection. Sections 3 to 5 were largely rewritten that day to describe 18 Nov, including the demo list and actions T1 to T7, so the team cannot have agreed this exact text on 18 Nov. "Scrum Master" was added beside Hirunie's name by mistake; the Scrum Master for Sprint 3 was Chavinda (confirmed by Hirunie on 30 Nov). Attendance, demo results and agreement are **not yet confirmed by the people who attended**. Until they are, do not quote them as confirmed facts.
 
 ## 1. Attendance
 
-| Name | Role in the team | Present |
+| Name | Role in the team | Present (reported, to confirm) |
 | --- | --- | --- |
 | Chamathka Ramawickrama | Team leader, QA | Yes |
 | Nandun De Silva | Back-end and Security lead | Yes |
 | Chavinda Wijethilake | Back-end and database developer | Yes |
-| Hirunie Gunawardena | Scrum Master, front-end and UI/UX lead | Yes |
+| Hirunie Gunawardena | Front-end and UI/UX lead | Yes |
 | Ruksha Mohideen | Design lead (UML, wireframes) | Yes |
 
 ## 2. Purpose and agenda
@@ -75,23 +77,23 @@
 
 ### 3.4 Demo
 
-Only work merged into `develop` was demonstrated. Every item worked when it was shown.
+The list below holds the work that was merged into `develop` by 18 Nov. Nandun reported on 29 Nov that the demo items worked, but this list was written afterwards, so which items were shown must be confirmed.
 
 | Item | Ticket and pull request | Result |
 | --- | --- | --- |
-| Doctor and service search with filters | CC-42, #59 | Worked |
-| Admin adds, updates and deactivates doctors | CC-45, #56 | Worked |
-| Admin manages healthcare services | CC-46, #58 | Worked |
-| Email verification with the Mailpit inbox | CC-38, #51 | Worked |
-| Password reset by email link | CC-39, #54 | Worked |
-| Admin manages users and roles | CC-40, #55 | Worked |
-| Integration tests on a real MySQL database in CI | CC-88, #52 | Worked |
+| Doctor and service search with filters | CC-42, #59 | To confirm |
+| Admin adds, updates and deactivates doctors | CC-45, #56 | To confirm |
+| Admin manages healthcare services | CC-46, #58 | To confirm |
+| Email verification with the Mailpit inbox | CC-38, #51 | To confirm |
+| Password reset by email link | CC-39, #54 | To confirm |
+| Admin manages users and roles | CC-40, #55 | To confirm |
+| Integration tests on a real MySQL database in CI | CC-88, #52 | To confirm |
 
-Not demonstrated: booking with the 10-minute hold and the doctor profile page (CC-41, #60, still in review), the doctor profile ticket (CC-43) and support requests (CC-44), which had no pull request yet.
+Not merged on 18 Nov: booking with the 10-minute hold and the doctor profile page (CC-41, #60, still in review), the doctor profile ticket (CC-43) and support requests (CC-44), which had no pull request yet.
 
 ## 4. Retrospective
 
-The points below were prepared from the board and GitHub and agreed by the team at the meeting.
+The points below were prepared from the board and GitHub on 29 Nov. The team has not confirmed them yet.
 
 ### 4.1 What went well
 
@@ -122,7 +124,7 @@ The points below were prepared from the board and GitHub and agreed by the team 
 | S8 | Rebalance the open Sprint 3 work | **Not met.** See section 3.3. |
 | S11 | Confirm the status of CC-15 and CC-37 | Both are To Do. |
 
-### 4.4 Actions
+### 4.4 Proposed actions (written 29 Nov, not confirmed)
 
 | No. | Action | Owner | By |
 | --- | --- | --- | --- |
@@ -161,8 +163,8 @@ Times are Sri Lanka time.
 
 ## 7. Done when (from CC-86)
 
-- [x] Sprint review held on Wed 18 Nov and the demo results recorded (section 3.4).
-- [x] Sprint 2 actions checked, and what went well, what to improve and the actions agreed (section 4).
+- [ ] Sprint review on Wed 18 Nov and the demo results confirmed by the attendees (section 3.4).
+- [ ] What went well, what to improve and the actions confirmed by the team (section 4).
 - [x] `docs/meetings/sprint-3-retro.md` committed (pull request #83). No meeting screenshot was taken.
 - [ ] Sprint 3 completed in Jira and unfinished work moved to Sprint 4 (action T5).
 - [ ] Sprint 4 started with every ticket owned and dated (action T5).
