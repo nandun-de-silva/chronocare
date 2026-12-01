@@ -289,5 +289,4 @@ describe('a reassignment', () => {
     });
     expect(appointment.status).toBe('Confirmed');
   });
-
 });
