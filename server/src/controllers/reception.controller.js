@@ -44,7 +44,7 @@ const schedules = handle(async (req, res) => {
 
 const searchPatients = handle(async (req, res) => {
   const { q } = parse(searchQuery, req.query, 'Type at least 2 characters.');
-  res.json({ data: await reception.searchPatients(q) });
+  res.json({ data: await reception.searchPatients(req.user, q, { ip: req.ip }) });
 });
 
 const registerWalkIn = handle(async (req, res) => {
@@ -62,7 +62,7 @@ const book = handle(async (req, res) => {
 });
 
 const getAppointment = handle(async (req, res) => {
-  res.json({ data: await reception.getAppointment(req.user, appointmentId(req)) });
+  res.json({ data: await reception.getAppointment(req.user, appointmentId(req), { ip: req.ip }) });
 });
 
 const markArrived = handle(async (req, res) => {

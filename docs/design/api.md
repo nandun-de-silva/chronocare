@@ -616,7 +616,8 @@ History must be append-only through ordinary API operations.
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
 | GET | `/api/doctors/me/sessions` | Doctor | View own sessions (built in CC-35) |
-| POST | `/api/doctors/me/sessions` | Doctor | Create own session (built in CC-35) |
+| POST | `/api/doctors/me/sessions` | Doctor | Create own session (built in CC-35; since CC-107 it uses the administrator's session rules and returns the same session view) |
+| GET | `/api/doctors/me/schedule` | Doctor | Own calendar: sessions, slots marked free, booked or blocked, and blocked times; no patient details (built in CC-107) |
 | PATCH | `/api/doctors/me/sessions/:sessionId` | Doctor | Update own session (built in CC-62) |
 | GET | `/api/doctors/me/schedule-templates` | Doctor | View recurring patterns (built in CC-35) |
 | POST | `/api/doctors/me/schedule-templates` | Doctor | Create recurring patterns (built in CC-35) |

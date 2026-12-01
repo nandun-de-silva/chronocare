@@ -62,6 +62,17 @@ function validateWeekday(weekday) {
   }
 }
 
+// MySQL's default REPEATABLE READ keeps showing the data as it was at the transaction's first
+// ordinary read, even after waiting for a lock. A booking saved during that wait would be
+// missed, so every read here must see what is saved now (CC-107).
+const FRESH_READS = { isolationLevel: 'ReadCommitted' };
+
+// Changes to one doctor's availability happen one after the other (CC-107). Without this
+// lock, changes sent at the same moment could not see each other.
+function lockDoctor(tx, doctorId) {
+  return tx.$queryRaw`SELECT id FROM \`Doctor\` WHERE id = ${doctorId} FOR UPDATE`;
+}
+
 async function validateDoctorAndClinic(tx, doctorId, clinicId) {
   const doctor = await tx.doctor.findUnique({
     where: { id: doctorId },
@@ -310,6 +321,7 @@ async function createScheduleTemplate({
   }
 
   return prisma.$transaction(async (tx) => {
+    await lockDoctor(tx, doctorId);
     await validateDoctorAndClinic(tx, doctorId, clinicId);
 
     const openingHour = await tx.clinicOpeningHour.findUnique({
@@ -321,6 +333,7 @@ async function createScheduleTemplate({
       },
     });
 
+    const now = new Date();
     const sessionsToCreate = [];
 
     for (const date of matchingDates) {
@@ -335,9 +348,13 @@ async function createScheduleTemplate({
 
       const validationErrors = validateSessionRules(session, openingHour);
 
+      if (session.startsAt <= now) {
+        validationErrors.push('A session must start in the future.');
+      }
+
       if (validationErrors.length > 0) {
         throw new AvailabilityServiceError(
-          `The recurring schedule is invalid for ${date}.`,
+          `The recurring schedule is invalid for ${date}. ${validationErrors[0]}`,
           400,
           'INVALID_RECURRING_SESSION',
           {
@@ -372,6 +389,18 @@ async function createScheduleTemplate({
       },
     });
 
+    // Slots inside a blocked period are created but cannot be booked (FR-AVL-03).
+    const blocks = await tx.availabilityBlock.findMany({
+      where: {
+        doctorId,
+        OR: [{ clinicId: null }, { clinicId }],
+      },
+      select: { startsAt: true, endsAt: true },
+    });
+
+    const isBlocked = (slot) =>
+      blocks.some((b) => b.startsAt < slot.endsAt && b.endsAt > slot.startsAt);
+
     const createdSessions = [];
 
     for (const item of sessionsToCreate) {
@@ -392,7 +421,7 @@ async function createScheduleTemplate({
           sessionId: session.id,
           startsAt: slot.startsAt,
           endsAt: slot.endsAt,
-          isActive: true,
+          isActive: !isBlocked(slot),
         })),
       });
 
@@ -404,7 +433,7 @@ async function createScheduleTemplate({
       generatedSessionCount: createdSessions.length,
       sessions: createdSessions,
     };
-  });
+  }, FRESH_READS);
 }
 
 async function listScheduleTemplates({ doctorId, clinicId, includeInactive = false }) {
@@ -484,6 +513,8 @@ async function createAvailabilityBlock({ doctorId, clinicId, date, startsAt, end
   const cleanReason = reason?.trim() || null;
 
   return prisma.$transaction(async (tx) => {
+    await lockDoctor(tx, doctorId);
+
     const doctor = await tx.doctor.findUnique({
       where: { id: doctorId },
       select: {
@@ -512,6 +543,14 @@ async function createAvailabilityBlock({ doctorId, clinicId, date, startsAt, end
     if (clinicId !== undefined && clinicId !== null) {
       sessionWhere.clinicId = clinicId;
     }
+
+    // Lock the slots first, so a booking cannot take one between the check and the block.
+    await tx.$queryRaw`
+      SELECT t.id FROM \`TimeSlot\` t JOIN \`Session\` s ON s.id = t.sessionId
+      WHERE s.doctorId = ${doctorId}
+        AND t.startsAt < ${blockDates.endsAt} AND t.endsAt > ${blockDates.startsAt}
+      FOR UPDATE
+    `;
 
     const affectedSlots = await tx.timeSlot.findMany({
       where: {
@@ -594,7 +633,7 @@ async function createAvailabilityBlock({ doctorId, clinicId, date, startsAt, end
       block,
       deactivatedSlotCount,
     };
-  });
+  }, FRESH_READS);
 }
 
 async function listAvailabilityBlocks({ doctorId, from, to, clinicId }) {
