@@ -201,7 +201,7 @@ Each cell is the page's `scrollWidth` in pixels. **ok** = fits; a **bold number*
 | Ticket | Problem | Status |
 | --- | --- | --- |
 | CC-117 (Ruksha) | The clinics list is wider than the window at 768 px and the clinic form at 360 px (R-02, R-03) | Open; not in this branch |
-| CC-112 (Nandun) | The audit log shows "Patient #results=20" for a reception patient search (found in the PR #93 review, not by this check) | Fix in PR #104, not merged on 1 Dec |
+| CC-112 (Nandun) | The audit log shows "Patient #results=20" for a reception patient search (found in the PR #93 review, not by this check) | Fixed by PR #104, merged into `develop` after these measurements were made, so not in the code measured |
 
 **Checks on this branch:** see the pull request.
 
