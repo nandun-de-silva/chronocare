@@ -1,4 +1,4 @@
-﻿# CC-98: Performance and Load Testing Report
+# CC-98: Performance and Load Testing Report
 
 - **Project:** ChronoCare – Hospital Appointment Booking System
 - **Task:** CC-98 – Performance and Load Testing Against NFR Targets

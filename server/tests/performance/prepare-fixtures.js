@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -16,15 +16,7 @@ const databaseUrl = new URL(process.env.DATABASE_URL);
 databaseUrl.pathname = '/chronocare_load_test_test';
 process.env.DATABASE_URL = databaseUrl.toString();
 
-if (!databaseUrl.pathname.endsWith('_test')) {
-  throw new Error('Refusing to use a database without the _test suffix.');
-}
-
-const {
-  prisma,
-  createPatient,
-  createBookingFixture,
-} = require('../integration/helpers');
+const { prisma, createPatient, createBookingFixture } = require('../integration/helpers');
 
 const { createSession } = require('../../src/lib/session');
 
@@ -36,9 +28,7 @@ const MINUTES_PER_SLOT = 15;
 async function inBatches(items, callback) {
   for (let i = 0; i < items.length; i += BATCH_SIZE) {
     await Promise.all(items.slice(i, i + BATCH_SIZE).map(callback));
-    process.stdout.write(
-      `\rPrepared ${Math.min(i + BATCH_SIZE, items.length)} / ${items.length}`,
-    );
+    process.stdout.write(`\rPrepared ${Math.min(i + BATCH_SIZE, items.length)} / ${items.length}`);
   }
   process.stdout.write('\n');
 }
@@ -52,9 +42,7 @@ async function main() {
   const firstStart = new Date(Date.now() + 24 * 60 * 60 * 1000);
   firstStart.setUTCSeconds(0, 0);
 
-  const finalEnd = new Date(
-    firstStart.getTime() + SLOT_COUNT * MINUTES_PER_SLOT * 60 * 1000,
-  );
+  const finalEnd = new Date(firstStart.getTime() + SLOT_COUNT * MINUTES_PER_SLOT * 60 * 1000);
 
   await prisma.timeSlot.deleteMany({
     where: { sessionId: fixture.session.id },
@@ -66,16 +54,12 @@ async function main() {
   });
 
   const slotData = Array.from({ length: SLOT_COUNT }, (_, i) => {
-    const startsAt = new Date(
-      firstStart.getTime() + i * MINUTES_PER_SLOT * 60 * 1000,
-    );
+    const startsAt = new Date(firstStart.getTime() + i * MINUTES_PER_SLOT * 60 * 1000);
 
     return {
       sessionId: fixture.session.id,
       startsAt,
-      endsAt: new Date(
-        startsAt.getTime() + MINUTES_PER_SLOT * 60 * 1000,
-      ),
+      endsAt: new Date(startsAt.getTime() + MINUTES_PER_SLOT * 60 * 1000),
     };
   });
 

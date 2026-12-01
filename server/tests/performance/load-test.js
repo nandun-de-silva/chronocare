@@ -1,4 +1,3 @@
-﻿
 import http from 'k6/http';
 import { check } from 'k6';
 import { Trend } from 'k6/metrics';
@@ -23,27 +22,24 @@ if (!Number.isInteger(virtualUsers) || virtualUsers < 1 || virtualUsers > 100) {
 
 export const options = {
   scenarios: {
-    load_test: testType === 'search'
-      ? {
-          executor: 'constant-vus',
-          vus: virtualUsers,
-          duration: '1m',
-        }
-      : {
-          executor: 'per-vu-iterations',
-          vus: virtualUsers,
-          iterations: 1,
-          maxDuration: '2m',
-        },
+    load_test:
+      testType === 'search'
+        ? {
+            executor: 'constant-vus',
+            vus: virtualUsers,
+            duration: '1m',
+          }
+        : {
+            executor: 'per-vu-iterations',
+            vus: virtualUsers,
+            iterations: 1,
+            maxDuration: '2m',
+          },
   },
   thresholds: {
-    http_req_duration: [
-      testType === 'search' ? 'p(95)<2000' : 'p(95)<3000',
-    ],
+    http_req_duration: [testType === 'search' ? 'p(95)<2000' : 'p(95)<3000'],
     checks: ['rate>0.95'],
-    ...(testType === 'booking'
-      ? { booking_flow_duration: ['p(95)<3000'] }
-      : {}),
+    ...(testType === 'booking' ? { booking_flow_duration: ['p(95)<3000'] } : {}),
   },
 };
 
@@ -63,10 +59,9 @@ function authenticatedParams(fixture) {
 
 export default function () {
   if (testType === 'search') {
-    const response = http.get(
-      `${baseUrl}${fixtures.search.endpoint}`,
-      { tags: { operation: 'search' } },
-    );
+    const response = http.get(`${baseUrl}${fixtures.search.endpoint}`, {
+      tags: { operation: 'search' },
+    });
 
     check(response, {
       'search returns HTTP 200': (r) => r.status === 200,
