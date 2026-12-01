@@ -1,5 +1,7 @@
 // Administrator two-step sign-in through the real API and real MySQL (CC-91, CC-30 4.8).
 // Codes are worked out from a known secret and the current time, so no phone is needed.
+const crypto = require('crypto');
+
 const request = require('supertest');
 
 const { prisma, createPatient, tag } = require('./helpers');
@@ -152,7 +154,8 @@ test('two requests with the same challenge and code cannot both log in', async (
 
 test('a recovery code works once', async () => {
   const admin = await createAdmin();
-  const code = 'ABCD-EFGH-JKLM-NPQR';
+  // A new code every run: codeHash is unique, and the test database is kept between runs.
+  const code = crypto.randomBytes(8).toString('hex').toUpperCase();
   await prisma.mfaRecoveryCode.create({
     data: { userId: admin.id, codeHash: hashRecoveryCode(code) },
   });

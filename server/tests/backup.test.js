@@ -174,3 +174,14 @@ describe('mysql-tools', () => {
     expect(() => tools.assertPlainName('x`; DROP DATABASE chronocare; --')).toThrow(/Unexpected/);
   });
 });
+
+describe('mysql output (runSql)', () => {
+  it.each([
+    ['Linux', '\n'],
+    ['Windows', '\r\n'],
+  ])('reads the rows without line endings on %s', (_system, eol) => {
+    const output = ['612', 'Appointment\t10000', 'NULL'].join(eol) + eol;
+
+    expect(tools.parseRows(output)).toEqual([['612'], ['Appointment', '10000'], ['NULL']]);
+  });
+});
