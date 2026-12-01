@@ -221,7 +221,15 @@ export default function ReportsPage() {
               <TrendChart {...chartOf(report)} />
 
               {tablesOf(report).map((t) => (
-                <div key={t.title} className="overflow-x-auto rounded-lg bg-white shadow">
+                // tabIndex and the name let keyboard users scroll a wide table (CC-61, axe
+                // scrollable-region-focusable).
+                <div
+                  key={t.title}
+                  className="overflow-x-auto rounded-lg bg-white shadow"
+                  tabIndex={0}
+                  role="region"
+                  aria-label={t.title}
+                >
                   <table className="w-full text-left text-sm">
                     <caption className="p-3 text-left font-semibold">{t.title}</caption>
                     <thead className="bg-slate-100">

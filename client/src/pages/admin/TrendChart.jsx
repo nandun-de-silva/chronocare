@@ -82,6 +82,18 @@ export default function TrendChart({ title, points }) {
                 {/* hit area bigger than the bar */}
                 <rect x={LEFT + band * i} y={TOP} width={band} height={H} fill="transparent" />
                 {d && <path d={d} fill={hover === i ? '#0b5770' : '#0f6e8c'} />}
+                {/* A dark frame shows which bar has the keyboard focus (CC-61, WCAG 2.4.7). */}
+                {hover === i && (
+                  <rect
+                    x={LEFT + band * i + 1}
+                    y={TOP + 1}
+                    width={band - 2}
+                    height={H - 2}
+                    fill="none"
+                    stroke="#0f172a"
+                    strokeWidth="2"
+                  />
+                )}
                 {i % every === 0 && (
                   <text
                     x={x + barW / 2}
