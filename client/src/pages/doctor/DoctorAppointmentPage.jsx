@@ -9,6 +9,7 @@ import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { formatSlot } from '../../utils/format';
+import { completeAppointmentPath } from './doctor-api';
 
 function Row({ label, children }) {
   return (
@@ -65,7 +66,7 @@ export default function DoctorAppointmentPage() {
   }
 
   async function complete() {
-    if (await call(`/doctors/me/appointments/${a.id}/complete`, { method: 'POST' })) {
+    if (await call(completeAppointmentPath(a.id), { method: 'POST' })) {
       setMessage('Marked as Completed.');
       await load();
     }

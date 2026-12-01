@@ -88,6 +88,10 @@ const NOTE = {
 };
 
 const detailUrl = `/api/doctors/me/appointments/${APPOINTMENT_ID}`;
+// PR #90's mark-Completed route. The #90 review may move it to api.md's
+// POST /api/appointments/:appointmentId/complete: re-check after #90 merges, together with
+// client/src/pages/doctor/doctor-api.js.
+const COMPLETE_URL = `/api/doctors/me/appointments/${APPOINTMENT_ID}/complete`;
 const noteUrl = `/api/appointments/${APPOINTMENT_ID}/consultation-notes`;
 const send = (method, url, body) => {
   const r = request(app)[method](url).set('Cookie', cookie).set('X-ChronoCare-Request', '1');
@@ -342,7 +346,7 @@ describe('consultation notes', () => {
 describe('every other role is refused (security design 5.3)', () => {
   const routes = [
     ['get', detailUrl],
-    ['post', `${detailUrl}/complete`],
+    ['post', COMPLETE_URL],
     ['get', '/api/doctors/me/dashboard'],
     ['get', noteUrl],
     ['post', noteUrl],

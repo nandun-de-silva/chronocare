@@ -9,6 +9,7 @@ import DoctorAppointmentPage from './DoctorAppointmentPage';
 import RequireRole from '../../auth/RequireRole.jsx';
 import { AuthContext } from '../../auth/auth-context';
 import { apiFetch } from '../../api/client';
+import { completeAppointmentPath } from './doctor-api';
 
 vi.mock('../../api/client', () => ({ apiFetch: vi.fn() }));
 
@@ -190,7 +191,7 @@ describe('DoctorAppointmentPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Mark as Completed' }));
 
     expect((await screen.findByRole('status')).textContent).toContain('Marked as Completed.');
-    expect(apiFetch).toHaveBeenCalledWith('/doctors/me/appointments/25/complete', {
+    expect(apiFetch).toHaveBeenCalledWith(completeAppointmentPath(25), {
       method: 'POST',
     });
     expect(await screen.findByRole('button', { name: 'Save note' })).toBeTruthy();
