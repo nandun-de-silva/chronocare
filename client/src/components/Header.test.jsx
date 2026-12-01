@@ -11,10 +11,10 @@ vi.mock('../api/client', () => ({
   apiFetch: vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ unread: 0 }) })),
 }));
 
-function renderHeader(user = null) {
+function renderHeader(user = null, path = '/') {
   return render(
     <AuthContext.Provider value={{ user, logout: vi.fn(async () => {}) }}>
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={[path]}>
         <Header />
       </MemoryRouter>
     </AuthContext.Provider>,
@@ -72,5 +72,11 @@ describe('Header phone menu (CC-61)', () => {
     expect(screen.getByRole('button', { name: 'Open menu' })).toBeTruthy();
     expect(menu().contains(screen.getByRole('link', { name: 'Profile' }))).toBe(true);
     expect(menu().contains(screen.getByRole('button', { name: 'Log out' }))).toBe(true);
+  });
+
+  it('on My availability only that link is shown as the current page, not My appointments too', () => {
+    renderHeader({ id: 2, role: 'DOCTOR', fullName: 'Dr. Kamal Silva' }, '/doctor/availability');
+    const current = [...menu().querySelectorAll('a[aria-current="page"]')].map((a) => a.textContent);
+    expect(current).toEqual(['My availability']);
   });
 });
