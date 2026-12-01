@@ -81,7 +81,7 @@ beforeEach(() => {
 });
 
 describe('GET /api/users/me', () => {
-  it('returns the logged-in patient’s own profile (FR-PPROF-02)', async () => {
+  it('TC-PPROF-02 returns the logged-in patient’s own profile (FR-PPROF-02)', async () => {
     const res = await api('get');
 
     expect(res.status).toBe(200);
@@ -130,7 +130,7 @@ describe('PATCH /api/users/me', () => {
     emailCopyEnabled: true,
   };
 
-  it('saves name, contact details, preferences and notification settings (FR-PPROF-03, 04, 06)', async () => {
+  it('TC-PPROF-03 TC-PPROF-04 TC-PPROF-06 saves name, contact details, preferences and notification settings (FR-PPROF-03, 04, 06)', async () => {
     const res = await api('patch', CHANGES);
 
     expect(res.status).toBe(200);
@@ -179,14 +179,17 @@ describe('PATCH /api/users/me', () => {
     ['NIC', { nicNumber: '200012345678' }],
     ['passport', { passportNumber: 'N1234567' }],
     ['role', { role: 'ADMIN' }],
-  ])('refuses to change the %s and saves nothing (FR-PPROF-07)', async (_name, body) => {
-    const res = await api('patch', { fullName: 'Kasun Perera', ...body });
+  ])(
+    'TC-PPROF-07 refuses to change the %s and saves nothing (FR-PPROF-07)',
+    async (_name, body) => {
+      const res = await api('patch', { fullName: 'Kasun Perera', ...body });
 
-    expect(res.status).toBe(400);
-    expect(prisma.$transaction).not.toHaveBeenCalled();
-  });
+      expect(res.status).toBe(400);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    },
+  );
 
-  it('shows a message for each wrong field and saves nothing (FR-PPROF-05)', async () => {
+  it('TC-PPROF-05 shows a message for each wrong field and saves nothing (FR-PPROF-05)', async () => {
     const res = await api('patch', { fullName: 'K', mobileNumber: '12345' });
 
     expect(res.status).toBe(400);

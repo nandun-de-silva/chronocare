@@ -87,7 +87,7 @@ afterEach(() => {
 });
 
 describe('PatientDashboardPage', () => {
-  it('welcomes the patient and lists upcoming then previous appointments (FR-PDASH-01 to 04)', async () => {
+  it('TC-PDASH-01 TC-PDASH-02 TC-PDASH-03 TC-PDASH-04 welcomes the patient and lists upcoming then previous appointments (FR-PDASH-01 to 04)', async () => {
     apiFetch.mockResolvedValue(reply(200, DASHBOARD));
     renderAt('/dashboard');
 
@@ -106,7 +106,7 @@ describe('PatientDashboardPage', () => {
     expect(apiFetch).toHaveBeenCalledWith('/patients/me/dashboard');
   });
 
-  it('opens an appointment’s details (FR-PDASH-08)', async () => {
+  it('TC-PDASH-08 opens an appointment’s details (FR-PDASH-08)', async () => {
     apiFetch.mockResolvedValue(reply(200, DASHBOARD));
     renderAt('/dashboard');
 
@@ -212,7 +212,7 @@ describe('AppointmentDetailPage', () => {
     upcoming: true,
   };
 
-  it('shows the full details and how to change an upcoming appointment (FR-PDASH-08)', async () => {
+  it('TC-PDASH-08 shows the full details and how to change an upcoming appointment (FR-PDASH-08)', async () => {
     apiFetch.mockResolvedValue(reply(200, DETAIL));
     renderAt('/appointments/1');
 
@@ -225,7 +225,7 @@ describe('AppointmentDetailPage', () => {
     );
   });
 
-  it('does not offer changes for a past or cancelled appointment', async () => {
+  it('TC-PDASH-08 does not offer changes for a past or cancelled appointment', async () => {
     apiFetch.mockResolvedValue(reply(200, { ...DETAIL, status: 'Cancelled', upcoming: false }));
     renderAt('/appointments/1');
 
@@ -248,7 +248,7 @@ describe('StatusBadge', () => {
     ['Rescheduled', '#1E40AF'],
     ['Cancelled', '#991B1B'],
     ['Completed', '#334155'],
-  ])('shows %s as a word in the style-guide colour (FR-PDASH-05)', (status, colour) => {
+  ])('TC-PDASH-05 shows %s as a word in the style-guide colour (FR-PDASH-05)', (status, colour) => {
     render(<StatusBadge status={status} />);
     const badge = screen.getByText(status);
     expect(badge.className).toContain(colour);

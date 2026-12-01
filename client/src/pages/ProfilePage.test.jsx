@@ -71,7 +71,7 @@ afterEach(() => {
 });
 
 describe('ProfilePage', () => {
-  it('shows the patient’s own details and preferences (FR-PPROF-02)', async () => {
+  it('TC-PPROF-02 shows the patient’s own details and preferences (FR-PPROF-02)', async () => {
     mockApi();
     renderPage();
 
@@ -87,7 +87,7 @@ describe('ProfilePage', () => {
     expect(screen.getByLabelText('Email copies of my notifications').checked).toBe(false);
   });
 
-  it('shows email and NIC read-only, with how to change them (FR-PPROF-07)', async () => {
+  it('TC-PPROF-07 shows email and NIC read-only, with how to change them (FR-PPROF-07)', async () => {
     mockApi();
     renderPage();
 
@@ -101,7 +101,7 @@ describe('ProfilePage', () => {
     expect(screen.getByText(/Ask the clinic to correct it/)).toBeTruthy();
   });
 
-  it('saves the changes, never sending email or NIC, and confirms (FR-PPROF-03, 04, 06)', async () => {
+  it('TC-PPROF-03 TC-PPROF-04 TC-PPROF-06 saves the changes, never sending email or NIC, and confirms (FR-PPROF-03, 04, 06)', async () => {
     mockApi();
     renderPage();
 
@@ -140,7 +140,7 @@ describe('ProfilePage', () => {
     expect(patchCalls()[0][1].body.preferredClinicId).toBeNull();
   });
 
-  it('shows the message under each wrong field (FR-PPROF-05)', async () => {
+  it('TC-PPROF-05 shows the message under each wrong field (FR-PPROF-05)', async () => {
     mockApi(() =>
       reply(400, {
         error: {
