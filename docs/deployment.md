@@ -143,11 +143,13 @@ In **PowerShell**, change the path in the first line to your repository folder, 
 $server = 'C:\Users\<you>\Desktop\Ace\Projects\ChronoCare\chronocare\server'
 $action = New-ScheduledTaskAction -Execute 'node.exe' -Argument '--env-file=C:\ChronoCare-demo\demo.env src/jobs/backup.js' -WorkingDirectory $server
 $trigger = New-ScheduledTaskTrigger -Daily -At 2am
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName 'ChronoCare daily backup' -Action $action -Trigger $trigger -Settings $settings
 ```
 
-`-StartWhenAvailable` runs a missed backup as soon as the laptop is switched on again. Check it in **Task Scheduler → Task Scheduler Library → ChronoCare daily backup** (Last Run Result `0x0` = success). Remove it after the project with `Unregister-ScheduledTask -TaskName 'ChronoCare daily backup'`.
+`-StartWhenAvailable` runs a missed backup as soon as the laptop is switched on again. The two battery options are needed because Windows otherwise skips the task when the laptop is not plugged in. The task runs only while its user is logged in. Check it in **Task Scheduler → Task Scheduler Library → ChronoCare daily backup** (Last Run Result `0x0` = success). Remove it after the project with `Unregister-ScheduledTask -TaskName 'ChronoCare daily backup'`.
+
+The task was created on the demo laptop on 1 Dec 2026 and started once by hand: result `0`, and a new backup file was made at 12:28 (Sri Lanka time).
 
 **Who can read the backups:** only the Back-end lead (Nandun) and one named deputy (*to be named by the team*), CC-30 section 6. The files are encrypted, so a copy in a shared place is useless without the key.
 
@@ -204,7 +206,7 @@ AUDIT_RETENTION_DATABASE_URL=mysql://chronocare_retention:<password>@localhost:3
 ```powershell
 $action = New-ScheduledTaskAction -Execute 'node.exe' -Argument '--env-file=C:\ChronoCare-demo\secrets\retention.env src/jobs/audit-retention.js' -WorkingDirectory $server
 $trigger = New-ScheduledTaskTrigger -Daily -At 2:30am
-Register-ScheduledTask -TaskName 'ChronoCare audit retention' -Action $action -Trigger $trigger -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable)
+Register-ScheduledTask -TaskName 'ChronoCare audit retention' -Action $action -Trigger $trigger -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries)
 ```
 
 The job gets everything else (the normal `DATABASE_URL` for its own audit row) from `server/.env`. Each run writes one `AUDIT_RETENTION_RUN` audit row with the numbers cleared and deleted.
@@ -230,7 +232,7 @@ Use this only when the live database is lost or damaged. It follows CC-30 sectio
 
 | Requirement | How | Evidence |
 | --- | --- | --- |
-| SEC-DATA-01 HTTPS, TLS 1.2+, HTTP redirected | Section 4; production refuses to start without HTTPS | `server/tests/deployment.test.js`; manual check on 25 Nov 2026 with `curl`: HTTP gives a `308` to HTTPS, TLS 1.1 is refused, TLS 1.2 works, CSP and HSTS are sent |
+| SEC-DATA-01 HTTPS, TLS 1.2+, HTTP redirected | Section 4; production refuses to start without HTTPS | `server/tests/deployment.test.js`; manual check on 25 Nov 2026 with `curl`: HTTP gives a `308` to HTTPS, TLS 1.1 is refused, TLS 1.2 works, CSP and HSTS are sent; on 1 Dec 2026 the built site was opened in Chrome on the demo laptop at `https://chronocare.localhost:4443/doctors` and listed the doctors |
 | SEC-DATA-02 secrets outside Git | `demo.env`, certificates, backups and `retention.env` live in `C:\ChronoCare-demo`; `.gitignore` covers keys, certificates and backups | `git ls-files` lists no key, certificate or backup |
 | SEC-DATA-04 / NFR-AVL-03 daily backup and tested restore | Sections 5 and 6 | `backup.test.js`, `backup-restore.int.test.js` (CI), restore test record 6.2 |
 | NFR-AVL-02 no lost or half-saved booking | Built in CC-41 and CC-48 (transactions). A restore brings the database back to one consistent snapshot (`--single-transaction`) | `transactions.int.test.js`, `double-booking.int.test.js` |
@@ -240,6 +242,6 @@ Use this only when the live database is lost or damaged. It follows CC-30 sectio
 - ChronoCare runs on one team laptop, not on the internet. A real clinic would need a hosted server or a platform with managed MySQL, a certificate from a public certificate authority (for example Let's Encrypt) and an HTTPS proxy (`TRUST_PROXY=1`).
 - The certificate is self-signed, so browsers warn unless it is trusted on that laptop.
 - The backups are on the same laptop as the database, so a lost or broken laptop loses both. A real deployment keeps an encrypted copy somewhere else. Because the files are encrypted, the copy can be put in a shared folder that only the Back-end lead and the deputy can open.
-- The backup runs only when the laptop is on (missed runs start when it is switched on again).
+- The backup runs only when the laptop is on and the user is logged in (missed runs start when it is switched on again).
 - The restore smoke test checks that login answers. It does not log in successfully, because the seed accounts have no passwords.
 - The rate limiter keeps its counts in memory (CC-30 section 7), which is fine for one API process.
