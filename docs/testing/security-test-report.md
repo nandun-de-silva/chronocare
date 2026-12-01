@@ -6,7 +6,7 @@
 | Owner / reviewer | Nandun / Chavinda |
 | Plan | `docs/testing/CC-36-test-plan.md` A.7 (TC-SEC-*), CC-30 sections 7, 8 and 11 |
 | System tested | Our own build only: `develop` plus this branch, on the test laptop and on the GitHub Actions MySQL 8 database. Fictional test accounts only (`@cc58.test`). |
-| Status | **Round 1, 25 Nov 2026.** CC-48, CC-52, CC-53, CC-54 and the CC-49 doctor page are not merged yet, so their routes are re-tested in round 2 (section 6). |
+| Status | **Round 1, 25 Nov 2026. Round 2, 1 Dec 2026** (section 6): the Sprint 4 routes CC-44, CC-48, CC-52, CC-53 and CC-54. The doctor page (CC-106) was merged on 1 Dec and tested the same day. |
 
 ## 1. How we tested
 
@@ -50,6 +50,10 @@ CI run 45595166093 (25 Nov 2026, commit 1e0c11a): **649 of 649** API unit tests 
 | F-01 | Low | Sending broken JSON returned the parser's own message, which repeats part of the request (`Unexpected token 'x', "{"email": x" is not valid JSON`). A body over 100 kB answered with the code `BAD_REQUEST`. A Prisma error code (for example `P2002`) would have been shown on a 500 answer. No stack trace, file path or data leaked. | SEC-DATA-05 | **Fixed** in `errorHandler.js` and retested (unit). Broken JSON now gets `INVALID_JSON` with a fixed message, a large body gets `413 PAYLOAD_TOO_LARGE`, and database codes become `INTERNAL_ERROR`. Jira Bug **CC-103** |
 | F-02 | Medium | An administrator opening a patient's account (`GET /api/admin/users/:id`: name, email, status, last login) wrote no audit row, although CC-30 section 8 lists `PATIENT_RECORD_VIEWED` and SEC-LOG-02 is a Must. Changes were already audited. | SEC-LOG-02 | **Fixed** in `admin-users.service.js`: opening a patient's account writes `PATIENT_RECORD_VIEWED` (actor, patient's user ID, IP) **before** the details are returned, and nothing is shown if the audit row cannot be written. Staff accounts are not audited (not a patient record). Retested (unit). Jira Bug **CC-104** |
 | F-03 | Low | The search boxes used Prisma `contains` (MySQL `LIKE '%text%'`). The text is sent as a parameter, so no SQL can be injected, but `%` and `_` were not escaped: a doctor search for `%` returned every active doctor. The data is public, so nothing leaked, but a search for `_` or `100%` gave wrong results. The same applied to the admin and audit-log searches. | SEC-IN-02, FR-SRCH-08 | **Fixed**: new `utils/like.js` `literal()` escapes `%`, `_` and `\` in all 13 `contains` filters. Retested in CI (each payload separately, plus a normal name search still finds doctors). Jira Bug **CC-105** |
+| F-04 | Medium | Round 2. The receptionist patient search (CC-54) used `contains` without `literal()`, so F-03 came back there: a search for `%%` or `__` matched every patient (up to 20), with name and full mobile number. Only logged-in receptionists can search. | SEC-IN-02 | **Fixed** in `reception.service.js` (`literal()` on the name and mobile filters). `security.int.test.js` round 2 fails on the old code and passes now. Jira Bug **CC-109** |
+| F-05 | Medium | Round 2. The receptionist patient search wrote no audit row, although security-design 5.3 says every search writes `PATIENT_SEARCH` (who searched and how many matches, never the text). | SEC-LOG-02 | **Fixed**: each search writes `PATIENT_SEARCH` with `recordId` `results=N` before the matches are returned. Jira Bug **CC-110** |
+| F-06 | Medium | Round 2. A receptionist opening an appointment (`GET /api/reception/appointments/:id`: patient name and mobile number) wrote no audit row. | SEC-LOG-02 | **Fixed**: writes `PATIENT_RECORD_VIEWED` (recordType Patient) before the details are returned, as F-02 does for admins. Jira Bug **CC-111** |
+| F-07 | Low (team decision) | Round 2. Security-design 5.3 says the patient search needs 3 characters (or a full mobile or NIC), and each match shows only the name, the last 3 digits of the mobile number and the year of birth. The built search accepts 2 characters and shows the full mobile number (the NIC is masked). The design marks this "to be confirmed when the reception tickets are built". | PRV-03, FR-REC-03 | **Open**: not changed, because it changes the reception screens. The team decides: change the code, or record it as an accepted risk (section 5). |
 
 No Critical or High findings in round 1 (one Medium, two Low, all fixed). The admin user **list** can be filtered to patients and shows name, email and status, but it is not audited per search. This is accepted for now (section 5). The receptionist patient search (`PATIENT_SEARCH`, CC-30 5.3) is checked in round 2.
 
@@ -79,7 +83,7 @@ No Critical or High findings in round 1 (one Medium, two Low, all fixed). The ad
 | SEC-AC-05 admin second factor | TC-SEC-AC-05 | `mfa.int.test.js`, `totp.test.js` | Pass |
 | SEC-DATA-01 HTTPS, TLS 1.2+ | TC-SEC-DATA-01 | CC-96 manual check, `deployment.test.js` | Pass |
 | SEC-DATA-02 secrets outside Git | TC-SEC-DATA-02 | `git ls-files` shows no `.env`, key or certificate; CI needs no secrets | Pass |
-| SEC-DATA-03 consultation notes restricted | TC-SEC-DATA-03 | Notes routes are not built yet (CC-49 FR-DOC-05) | **Round 2** |
+| SEC-DATA-03 consultation notes restricted | TC-SEC-DATA-03 | `security.int.test.js` round 2 (doctor pages), `doctor-notes.int.test.js` | Pass (1 Dec run; CI TO FILL) |
 | SEC-DATA-04 backup and tested restore | TC-SEC-DATA-04 | `backup-restore.int.test.js` (CI). The real restore on the demo laptop is recorded in `docs/deployment.md` 6.2 | CI pass; laptop run pending |
 | SEC-DATA-05 no technical details in errors | TC-SEC-DATA-05 | F-01, `errorHandler.test.js`, `security.int.test.js` #13 | Fixed; unit pass |
 | SEC-IN-01 server-side validation | TC-SEC-IN-01 | Zod schemas with `.strict()`; `register.schema.test.js`, `zod-messages.test.js` | Pass |
@@ -88,7 +92,7 @@ No Critical or High findings in round 1 (one Medium, two Low, all fixed). The ad
 | SEC-IN-04 headers and strict CORS | TC-SEC-IN-04 | `health.test.js`, #4, #12 | Pass |
 | SEC-IN-05 CSRF | TC-SEC-IN-05 | `check-origin.test.js`, #4 | Pass (unit and CI) |
 | SEC-LOG-01 security events logged | TC-SEC-LOG-01 | `audit-log.test.js`, `audit-log.int.test.js` | Pass |
-| SEC-LOG-02 staff views and changes logged | TC-SEC-LOG-02 | Changes: every admin change writes its own action (`ROLE_CHANGED`, `ACCOUNT_UPDATED`, `DOCTOR_UPDATED` ...). Views: **F-02**, fixed, `admin-users.test.js`. Doctor and receptionist views come with CC-49 and CC-54 (round 2) | Fixed; unit pass |
+| SEC-LOG-02 staff views and changes logged | TC-SEC-LOG-02 | Changes: every admin change writes its own action (`ROLE_CHANGED`, `ACCOUNT_UPDATED`, `DOCTOR_UPDATED` ...). Admin views: **F-02**, fixed. Receptionist search and views: **F-05**, **F-06**, fixed in round 2, `security.int.test.js` round 2. Doctor views, new notes and note reads (CC-106): `security.int.test.js` round 2 | Fixed; pass (CI) |
 | SEC-LOG-03 no passwords or tokens in audit rows | TC-SEC-LOG-03 | #14 | Pass (CI) |
 | SEC-LOG-04 audit log read-only, admin view only | TC-SEC-LOG-04 | No update or delete routes (`admin.routes.js`); `audit-log.int.test.js` | Pass |
 
@@ -101,15 +105,41 @@ No Critical or High findings in round 1 (one Medium, two Low, all fixed). The ad
 | The admin user list (filtered to patients) is not audited per search | Administrators are trusted with all clinics (AS-07). Each patient they **open** is audited (F-02), and the list shows no medical or contact details beyond the email. |
 | No outside scanner run | See section 7. |
 
-## 6. Round 2 (after Sprint 4 merges, by Thu 3 Dec)
+## 6. Round 2 (Sprint 4 features, 1 Dec 2026)
 
-Run the whole suite again, and add the new routes to the matrix in `security.int.test.js`:
+New tests are in `server/tests/integration/security.int.test.js` (section "Round 2", plus 6 new rows in the role
+matrix). Results below are from a run on 1 Dec 2026 on `develop` `ae80048` with these changes: Windows, Node 26, a
+separate MySQL 8.0 test database. **145 of 145** integration tests, **800** API and **150** website unit tests passed.
+**CI run 46581671511 (Node 20, 1 Dec 2026, commit 82d4205):** the same numbers, all passed.
 
-- CC-48 reschedule and cancel: another patient's appointment, past appointments, the 24-hour rule.
-- CC-49 doctor page: open appointment (FR-DOC-03), mark Completed (FR-DOC-04), consultation notes (FR-DOC-05, SEC-DATA-03): another doctor's patient, a receptionist and a patient must be refused.
-- CC-52 support requests: stored XSS in the request text, another patient's request.
-- CC-53 notifications: no medical details in emails (PRV-06).
-- CC-54 receptionist: only their own clinics' appointments, and never consultation notes.
+| # | Feature | What we tried | Expected | Result |
+| --- | --- | --- | --- | --- |
+| R2-1 | CC-44, CC-52, CC-54 | 6 more routes (support, reception) × no login and each role | 401 without login; 403 for every other role | Pass (1 Dec run and CI) |
+| R2-2 | CC-48 | Doctor and admin call reschedule and cancel | 403 | Pass (1 Dec run) |
+| R2-3 | CC-48 | Another patient's appointment; inside the 2-hour cut-off; a receptionist at another clinic | 404 / refused, nothing changes | Already covered: `appointment-change.int.test.js`, `reception.int.test.js` (CI) |
+| R2-3b | CC-48 | An appointment that has already started; moving to a past slot | Refused | Already covered: `appointment-change.test.js` (unit, CI) |
+| R2-4 | CC-52 | `<script>` and `<img onerror>` in a support request subject and message | Stored as plain text, sent as JSON with `nosniff` | Pass (1 Dec run) |
+| R2-5 | CC-52 | Patient and doctor call the staff support routes; another patient's request | 403 / refused | Pass (1 Dec run); other patient's request: `support.int.test.js` (CI) |
+| R2-6 | CC-53 | Patient A marks patient B's notification as read | 404, B's row unchanged, not in A's list | Pass (1 Dec run) |
+| R2-7 | CC-53 PRV-06 | Book with a reason, confirm, cancel; read every notification for the patient and doctor | The reason appears in none | Pass (1 Dec run) |
+| R2-8 | CC-54 | Patient search audited, `%%` and `__` as wildcards, opening an appointment audited | Audit rows written; no wildcard matches | **Fail → fixed** (F-04, F-05, F-06) |
+| R2-9 | CC-54 | Search limits and fields (design 5.3) | 3 characters; masked mobile; year of birth | **Open, team decision** (F-07) |
+| R2-10 | CC-106 | Four doctor routes × no login and each role; another doctor opens, completes, reads and writes notes; the patient of the appointment, the clinic's receptionist and an administrator read the note | 401, 403 or 404; nothing changes and the note text is never sent | Pass (1 Dec run; CI TO FILL) |
+| R2-11 | CC-106 | Open an appointment, write and read its note, then look at the audit log | One audit row each, without the note text | Pass (1 Dec run; CI TO FILL) |
+
+Note: the earlier plan in this section said "the 24-hour rule". The requirement is two hours (CC-12 FR-RSC-01,
+FR-RSC-04, FR-RSC-06; AS-18), and that is what the code and `appointment-change.int.test.js` check.
+
+Each new test was shown to fail when the code was wrong, and the code was then restored:
+
+- The four reception tests fail on `develop` before the fixes: 4 failures, then 2 after F-04, 1 after F-05, 0 after F-06.
+- The search audit test also fails if the search text is written to the audit row.
+- The notification test fails without the owner check, and the change-route test fails if doctors and administrators are allowed.
+- The staff support test fails if patients and doctors are allowed. Of the six new role-matrix rows, only the escalate row was checked this way.
+- The script test fails if the request is sent as HTML, and the PRV-06 test fails if a notice contains the reason (both 1 Dec).
+- Doctor pages: the tests fail when the owner check of the appointment page, of Mark Completed or of the notes is removed, when other roles are allowed, when a view or a note read is not audited, and when the note text is written to the audit log.
+
+Doctor pages run, 1 Dec 2026, on this branch with `develop` `22494dd` (Windows, Node 26, separate MySQL 8.0 test database): 865 API and 175 website unit tests and 174 of 174 integration tests passed.
 
 ## 7. Limitations
 
