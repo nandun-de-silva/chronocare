@@ -89,7 +89,7 @@ function isSlotAllocationUniqueConstraintError(error) {
  * Many bookings can hold FOR SHARE on the same row at once, so bookings do not block
  * each other; only a deactivation waits for them.
  */
-async function lockBookingRows(tx, { doctorId, clinicId, serviceId }) {
+async function lockBookingRows(tx, { doctorId, clinicId, serviceId, timeSlotId }) {
   const [doctor] = await tx.$queryRaw`
     SELECT id, isActive FROM Doctor WHERE id = ${doctorId} FOR SHARE
   `;
@@ -99,11 +99,19 @@ async function lockBookingRows(tx, { doctorId, clinicId, serviceId }) {
   const [service] = await tx.$queryRaw`
     SELECT id, isActive FROM Service WHERE id = ${serviceId} FOR SHARE
   `;
+  // The new slot too: a schedule change, a block or a removal may have switched it off while
+  // this booking waited. Locked last, after the doctor, as those changes do.
+  const [slot] = timeSlotId
+    ? await tx.$queryRaw`
+        SELECT id, isActive FROM TimeSlot WHERE id = ${timeSlotId} FOR SHARE
+      `
+    : [];
 
   // MySQL returns a BOOLEAN column as 1 or 0 in a raw query; Boolean() handles both.
   return {
     doctorActive: Boolean(doctor?.isActive),
     clinicActive: Boolean(clinic?.isActive),
+    slotActive: Boolean(slot?.isActive),
     serviceActive: Boolean(service?.isActive),
   };
 }
@@ -381,6 +389,7 @@ async function createPendingBooking({
         doctorId: doctor.id,
         clinicId: clinic.id,
         serviceId,
+        timeSlotId,
       });
 
       if (!locked.doctorActive || !doctor.isActive || !doctor.user.isActive) {
@@ -396,6 +405,14 @@ async function createPendingBooking({
           'The selected clinic is not currently available.',
           409,
           'CLINIC_NOT_AVAILABLE',
+        );
+      }
+
+      if (!locked.slotActive) {
+        throw new BookingServiceError(
+          'The selected time slot is not available.',
+          409,
+          'SLOT_NOT_AVAILABLE',
         );
       }
 
