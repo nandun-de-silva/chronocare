@@ -76,7 +76,19 @@ describe('Header phone menu (CC-61)', () => {
 
   it('on My availability only that link is shown as the current page, not My appointments too', () => {
     renderHeader({ id: 2, role: 'DOCTOR', fullName: 'Dr. Kamal Silva' }, '/doctor/availability');
-    const current = [...menu().querySelectorAll('a[aria-current="page"]')].map((a) => a.textContent);
+    const current = [...menu().querySelectorAll('a[aria-current="page"]')].map(
+      (a) => a.textContent,
+    );
     expect(current).toEqual(['My availability']);
+  });
+
+  it('on phones the menu button and every menu item are at least 44 px tall', () => {
+    renderHeader({ id: 2, role: 'DOCTOR', fullName: 'Dr. Kamal Silva' });
+    const button = screen.getByRole('button', { name: 'Open menu' });
+    expect(button.classList.contains('min-h-11')).toBe(true);
+    expect(button.classList.contains('min-w-11')).toBe(true);
+    const items = [...menu().querySelectorAll(':scope > a, :scope > button')];
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.classList.contains('max-md:min-h-11')).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 // Top bar with the logo and the menu. New menu links are added inside <div id="main-menu">.
 // CC-61 (style guide 4 "Screen sizes" and 7, NFR-RESP-01): on phones the menu folds behind a ☰ button; from
-// 768 px it is shown in the bar and wraps onto a second line when it does not fit.
+// 768 px it is shown in the bar and wraps onto a second line when it does not fit. On phones the
+// button and every menu item are at least 44 px tall (style guide 7, WCAG 2.5.5).
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
@@ -8,7 +9,7 @@ import { useAuth } from '../auth/auth-context';
 import NotificationLink from './NotificationLink.jsx';
 
 const linkClass = ({ isActive }) =>
-  `rounded px-3 py-2 text-sm font-medium text-white ${isActive ? 'bg-brand-700' : 'hover:bg-brand-700'}`;
+  `rounded px-3 py-2 text-sm font-medium text-white max-md:flex max-md:min-h-11 max-md:items-center ${isActive ? 'bg-brand-700' : 'hover:bg-brand-700'}`;
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -50,7 +51,7 @@ export default function Header() {
         <button
           type="button"
           id="main-menu-button"
-          className="rounded px-3 py-2 text-2xl leading-none text-white hover:bg-brand-700 md:hidden"
+          className="min-h-11 min-w-11 rounded px-3 py-2 text-2xl leading-none text-white hover:bg-brand-700 md:hidden"
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="main-menu"
@@ -131,7 +132,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded px-3 py-2 text-left text-sm font-medium text-white hover:bg-brand-700"
+                className="rounded px-3 py-2 text-left text-sm font-medium text-white hover:bg-brand-700 max-md:min-h-11"
               >
                 Log out
               </button>
