@@ -13,6 +13,17 @@
    links inside a sentence keep their size (WCAG 2.5.5 exception). Checkboxes and radio buttons
    grow to 24 px, and a label around one becomes a 44 px tap area. */
 @layer base {
+  /* Style guide 7 (NFR-ACC-02, CC-61): keyboard focus is always a visible 2 px brand-coloured ring,
+     the same as the search buttons (ring-2 ring-brand-600 ring-offset-2). White on the brand-coloured
+     header. Contrast: 5.5:1 on the page, 5.8:1 for white on the header (WCAG 1.4.11 needs 3:1). */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  header :focus-visible {
+    outline-color: #fff;
+  }
+
   @media (max-width: 47.9375rem) {
     button,
     select,
