@@ -196,12 +196,16 @@ async function checkNewSlot(tx, { a, actor, newTimeSlotId, now }) {
     doctorId: slot.session.doctorId,
     clinicId: slot.session.clinicId,
     serviceId: a.serviceId,
+    timeSlotId: slot.id,
   });
   if (!locked.doctorActive) {
     throw conflict('DOCTOR_NOT_AVAILABLE', 'The doctor is not currently available.');
   }
   if (!locked.clinicActive) {
     throw conflict('CLINIC_NOT_AVAILABLE', 'The selected clinic is not currently available.');
+  }
+  if (!locked.slotActive) {
+    throw conflict('SLOT_NOT_AVAILABLE', 'The selected time slot is not available.');
   }
 
   const [doctorService, doctorType, consultationType] = await Promise.all([
