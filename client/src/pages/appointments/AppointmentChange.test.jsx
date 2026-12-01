@@ -70,7 +70,7 @@ afterEach(() => {
 });
 
 describe('appointment details: change buttons (FR-RSC-01, 04, 06)', () => {
-  it('shows Reschedule and Cancel while online changes are open', async () => {
+  it('TC-PDASH-08 shows Reschedule and Cancel while online changes are open', async () => {
     apiFetch.mockResolvedValue(reply(200, DETAIL));
     renderAt('/appointments/4');
     const link = await screen.findByRole('link', { name: 'Reschedule appointment' });
