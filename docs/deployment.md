@@ -147,7 +147,7 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatt
 Register-ScheduledTask -TaskName 'ChronoCare daily backup' -Action $action -Trigger $trigger -Settings $settings
 ```
 
-`-StartWhenAvailable` runs a missed backup as soon as the laptop is switched on again. The two battery options are needed because Windows otherwise skips the task when the laptop is not plugged in. The task runs only while its user is logged in. Check it in **Task Scheduler → Task Scheduler Library → ChronoCare daily backup** (Last Run Result `0x0` = success). Remove it after the project with `Unregister-ScheduledTask -TaskName 'ChronoCare daily backup'`.
+`-StartWhenAvailable` runs a missed backup as soon as it can afterwards, once the laptop is on and the user is logged in. The two battery options are needed because Windows otherwise skips the task when the laptop is not plugged in. The task runs only while its user is logged in. Check it in **Task Scheduler → Task Scheduler Library → ChronoCare daily backup** (Last Run Result `0x0` = success). Remove it after the project with `Unregister-ScheduledTask -TaskName 'ChronoCare daily backup'`.
 
 The task was created on the demo laptop on 1 Dec 2026 and started once by hand: result `0`, and a new backup file was made at 12:28 (Sri Lanka time).
 
@@ -242,6 +242,6 @@ Use this only when the live database is lost or damaged. It follows CC-30 sectio
 - ChronoCare runs on one team laptop, not on the internet. A real clinic would need a hosted server or a platform with managed MySQL, a certificate from a public certificate authority (for example Let's Encrypt) and an HTTPS proxy (`TRUST_PROXY=1`).
 - The certificate is self-signed, so browsers warn unless it is trusted on that laptop.
 - The backups are on the same laptop as the database, so a lost or broken laptop loses both. A real deployment keeps an encrypted copy somewhere else. Because the files are encrypted, the copy can be put in a shared folder that only the Back-end lead and the deputy can open.
-- The backup runs only when the laptop is on and the user is logged in (missed runs start when it is switched on again).
+- The backup runs only when the laptop is on and the user is logged in (a missed run starts as soon as it can once both are true).
 - The restore smoke test checks that login answers. It does not log in successfully, because the seed accounts have no passwords.
 - The rate limiter keeps its counts in memory (CC-30 section 7), which is fine for one API process.
