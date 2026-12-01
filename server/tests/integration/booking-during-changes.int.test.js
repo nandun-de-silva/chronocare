@@ -253,4 +253,41 @@ describe('a reassignment', () => {
     expect(result).toBe('NO_FREE_SLOT');
     expect(await targetOf(p)).toBe(0);
   });
+  it('is refused, and nothing moves, when the service of the appointment is switched off', async () => {
+    const p = await pair();
+    const { specialisationId } = p.from.service;
+
+    const service = await prisma.service.create({
+      data: {
+        name: `Switched off ${Date.now()}`,
+        description: 'Reassign test',
+        usualDuration: 15,
+        specialisationId,
+      },
+    });
+
+    for (const doctorId of [p.from.doctorId, p.to.doctorId]) {
+      await prisma.doctorService.create({ data: { doctorId, serviceId: service.id } });
+    }
+
+    await prisma.appointment.updateMany({
+      where: { timeSlotId: p.from.slot.id },
+      data: { serviceId: service.id },
+    });
+
+    await prisma.service.update({
+      where: { id: service.id },
+      data: { isActive: false },
+    });
+
+    expect(await settle(p.run())).toBe('NO_FREE_SLOT');
+    expect(await targetOf(p)).toBe(0);
+    expect(await prisma.slotAllocation.count({ where: { timeSlotId: p.from.slot.id } })).toBe(1);
+
+    const appointment = await prisma.appointment.findFirstOrThrow({
+      where: { timeSlotId: p.from.slot.id },
+    });
+    expect(appointment.status).toBe('Confirmed');
+  });
+
 });
