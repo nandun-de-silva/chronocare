@@ -8,11 +8,16 @@ import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import MfaCodeForm from '../components/MfaCodeForm.jsx';
 
-// Where each role goes after logging in (FR-LOG-04). The dashboards come with their
-// own tickets; until then everyone goes to the home page.
-// Where each role lands after logging in. The patient dashboard is CC-51 (FR-PDASH-01),
-// the doctor dashboard CC-106 (FR-DOC-01).
-const DASHBOARD = { PATIENT: '/dashboard', DOCTOR: '/doctor', RECEPTIONIST: '/', ADMIN: '/' };
+// Where each role lands after logging in (FR-LOG-04): the patient dashboard (CC-51),
+// the doctor dashboard (CC-106), the reception day view (CC-54) and the admin page.
+// A saved return page (from) still wins. An administrator with MFA gets here only after
+// the code step (CC-91).
+const DASHBOARD = {
+  PATIENT: '/dashboard',
+  DOCTOR: '/doctor',
+  RECEPTIONIST: '/reception',
+  ADMIN: '/admin',
+};
 
 export default function LoginPage() {
   const { user, refresh, logout } = useAuth();
