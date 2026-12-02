@@ -54,7 +54,10 @@ export default function UserAccountsPage() {
   return (
     <section className="space-y-4">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin"
+          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to administration
         </Link>
       </p>
@@ -139,7 +142,7 @@ export default function UserAccountsPage() {
                 <p>
                   <Link
                     to={`/admin/users/${u.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600 max-md:inline-flex max-md:items-center"
                     aria-label={`Edit ${u.fullName}`}
                   >
                     Edit

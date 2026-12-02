@@ -67,7 +67,7 @@ export default function VerifyEmailPage() {
           </p>
           <Link
             to={user ? '/' : '/login'}
-            className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+            className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 max-md:inline-flex max-md:items-center"
           >
             {user ? 'Go to the home page' : 'Log in'}
           </Link>

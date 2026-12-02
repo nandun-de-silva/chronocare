@@ -73,7 +73,7 @@ export default function ResetPasswordPage() {
         </p>
         <Link
           to="/forgot-password"
-          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 max-md:inline-flex max-md:items-center"
         >
           Send me a new link
         </Link>

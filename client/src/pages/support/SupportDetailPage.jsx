@@ -56,7 +56,10 @@ export default function SupportDetailPage() {
 
   return (
     <section className="max-w-3xl space-y-4">
-      <Link to="/support" className="text-sm text-brand-600 underline">
+      <Link
+        to="/support"
+        className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+      >
         ← My support requests
       </Link>
 
