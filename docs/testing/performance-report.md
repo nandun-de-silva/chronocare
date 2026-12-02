@@ -363,14 +363,14 @@ The coverage report should be regenerated after these improvements.
 | NFR | Requirement | Evidence | Assessment |
 |---|---|---|---|
 | NFR-PERF-01 | 95% of searches within 2 seconds | 2 Dec: p95 0.38 s for 26 different searches (name, specialisation, clinic, dates), 100 users for 1 minute. 30 Nov: p95 1.78 s, one unfiltered list only | Met in local test |
-| NFR-PERF-02 | 95% of booking, rescheduling and cancellation operations within 3 seconds | Response times met in both runs (2 Dec: booking flow p95 0.75 s, rescheduling 0.48 s, cancellation 0.30 s). 100 users were configured and all 100 completed, but each run ended within 0.5 s, so k6 did not record 100 users active at the same moment | Partly demonstrated |
+| NFR-PERF-02 | 95% of booking, rescheduling and cancellation operations within 3 seconds | Response times met in both runs (2 Dec: booking flow p95 0.75 s, rescheduling 0.48 s, cancellation 0.30 s). 100 users were configured and all 100 completed, but each run ended within 1 second (booking 0.8 s, rescheduling 0.5 s, cancellation 0.3 s), so k6 did not record 100 users active at the same moment | Partly demonstrated |
 | NFR-PERF-03 | Any page usable within 3 seconds on 4G | 2 Dec, production build, mid-range phone profile: LCP 3.36 to 3.39 s. 30 Nov (development server): LCP 7.29 s | Without compression: not met (3.4 s). With CC-119 (PR #114): LCP 1.63 to 1.67 s, met once #114 is merged (section 12.3) |
 | NFR-PERF-04 | 12-month reports within 5 seconds | 2 Dec: p95 0.09 s for the 12-month appointment report, 5 administrators for 1 minute | Met in local test |
 | NFR-MNT-02 | Automated tests cover at least 70% of back-end code | Line coverage: 81.24% (statements 79.81%; branches 67.59%, for information) | Met |
 
-The API performance measurements met their respective response-time targets in the local testing environment. However, the 4G page-loading measurement indicates that further frontend optimisation is necessary.
+The API performance measurements met their respective response-time targets in the local testing environment. The first 4G page-loading measurements showed that frontend optimisation was needed; with the compression added in CC-119 the pages load in about 1.6 seconds (section 12.3).
 
-The automated test suite passed all 798 tests, and overall statement coverage exceeded the 70% target. Branch coverage remains an area for improvement.
+On 30 November the automated test suite passed all 798 tests on this branch (872 server tests pass on `develop` on 2 December), and overall statement coverage exceeded the 70% target. Branch coverage remains an area for improvement.
 
 Sustained 100-user load was shown for search (100 users for 1 minute, section 12.2). For booking, rescheduling and cancellation, 100 users completed but were not shown to be active at the same moment, so NFR-PERF-02 is partly demonstrated.
 
@@ -422,7 +422,7 @@ This laptop is faster than the one used on 30 November, so the two sets of times
 | Rescheduling | 100 | 100 | 100% | 480 ms | 3,000 ms | Passed |
 | Cancellation | 100 | 100 | 100% | 297 ms | 3,000 ms | Passed |
 
-No HTTP request failed in any run. In the search run, k6 recorded 100 active users throughout the minute (`vus` min 100, max 100). The booking, rescheduling and cancellation runs started 100 users together and each finished in under 0.5 seconds, too fast for k6 to record how many were active at the same moment.
+No HTTP request failed in any run. In the search run, k6 recorded 100 active users throughout the minute (`vus` min 100, max 100). The booking, rescheduling and cancellation runs started 100 users together and each finished within 1 second (booking 0.8 s, rescheduling 0.5 s, cancellation 0.3 s), too fast for k6 to record how many were active at the same moment.
 
 ### 12.3 Page loading on the production build
 
@@ -434,7 +434,7 @@ The production build (`npm run build`) was served by the API (`SERVE_CLIENT=true
 | Find a doctor (`/doctors`) | 3.38 s | 3.21 s | 9 | 544 KB |
 | Log in (`/login`) | 3.36 s | 3.20 s | 4 | 533 KB |
 
-**Result: not met, but close.** The production build loads in about 3.4 seconds, against 7.29 seconds for the development server on 30 November. Most of the time is the main JavaScript file (515 KB), which the API sends uncompressed. Turning on gzip compression for the built files (136 KB with gzip, as the build reports) is the next step and is expected to bring the pages under 3 seconds; this was then done in CC-119 (PR #114).
+**Result: not met, but close.** The production build loads in about 3.4 seconds, against 7.29 seconds for the development server on 30 November. Most of the time is the main JavaScript file, which the API sends uncompressed: 515 KB in this branch's build (539 KB on `develop` on 2 December). Turning on gzip compression for the built files (136 KB with gzip in this branch's build, 141 KB on `develop`, as the builds report) is the next step and is expected to bring the pages under 3 seconds; this was then done in CC-119 (PR #114).
 
 **With compression (CC-119, PR #114), measured the same way on 2 Dec:**
 
