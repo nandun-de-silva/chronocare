@@ -134,7 +134,11 @@ async function listSessions(doctorId, { from, to }) {
   const end = to
     ? new Date(parseColomboDateTime(to, '00:00').getTime() + DAY_MS)
     : new Date(start.getTime() + DEFAULT_DAYS * DAY_MS);
-  if (end <= start || end - start > MAX_DAYS * DAY_MS) {
+  if (end <= start) {
+    const message = 'The end date must be on or after the start date.';
+    throw httpError(400, 'VALIDATION_ERROR', message, { to: [message] });
+  }
+  if (end - start > MAX_DAYS * DAY_MS) {
     throw httpError(400, 'VALIDATION_ERROR', 'Choose a date range of up to 92 days.', {
       to: ['Choose an end date on or after the start date, up to 92 days later.'],
     });
