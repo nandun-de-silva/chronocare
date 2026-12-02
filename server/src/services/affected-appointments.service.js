@@ -279,13 +279,22 @@ async function reassign(
           serviceId: a.serviceId,
           timeSlotId: slot.id,
         }));
-      if (
-        !slot ||
-        !locked.doctorActive ||
-        !locked.clinicActive ||
-        !locked.serviceActive ||
-        !locked.slotActive
-      ) {
+      // The real reason first (CC-115): another doctor would not help in this case.
+      if (slot && !locked.serviceActive) {
+        throw httpError(
+          409,
+          'NO_FREE_SLOT',
+          'The service of this appointment is switched off, so it cannot be reassigned. Cancel the appointment.',
+        );
+      }
+      if (slot && !locked.clinicActive) {
+        throw httpError(
+          409,
+          'NO_FREE_SLOT',
+          "That doctor's clinic is no longer active. Choose another doctor or cancel the appointment.",
+        );
+      }
+      if (!slot || !locked.doctorActive || !locked.slotActive) {
         throw httpError(
           409,
           'NO_FREE_SLOT',
