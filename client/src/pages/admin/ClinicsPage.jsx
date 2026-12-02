@@ -134,7 +134,7 @@ export default function ClinicsPage() {
                   <td className="p-3">{c.name}</td>
                   <td className="p-3">{c.city}</td>
                   <td className="p-3">{c.phoneNumber}</td>
-                  <td className="p-3">{c.email}</td>
+                  <td className="p-3 break-all">{c.email}</td>
                   <td className="p-3">{c.doctorCount}</td>
                   <td className="p-3">
                     <StatusBadge status={c.status} />
