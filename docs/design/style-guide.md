@@ -181,6 +181,9 @@ Use these instead of writing the classes again on each page. Each one only chang
 | Error state | `ErrorState` | Red-50 box with a red-200 border, ⚠ icon and the message, `role="alert"` |
 | Icons | `components/ui/Icons.jsx` | 24 px line icons drawn as SVG code, in the text colour, always next to text that says the same (decorative, `aria-hidden`) |
 | Footer | `components/Footer.jsx` | Logo, the clinic network line, a Help link and the copyright line, muted text 7.58:1 |
+| Home hero (CC-120) | `pages/HomePage.jsx`, class `on-brand` | Brand to brand-deep gradient, white text (5.79:1 to 11.41:1), white logo mark; inside `.on-brand` the focus ring is white |
+| Big link (CC-120) | `BigLink` in `pages/HomePage.jsx` | A whole-card link: icon in a brand-light circle, brand-dark title, one muted line; hover brand border and brand-light background |
+| Step card (CC-120) | Home page "How booking works" | `.cc-card` with a numbered step, a white icon in a brand circle, title and one line |
 
 ## 6. Wording (CC-10 NFR-USE-05)
 

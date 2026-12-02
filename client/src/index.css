@@ -51,7 +51,9 @@
     outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
   }
-  header :focus-visible {
+  header :focus-visible,
+  .on-brand :focus-visible {
+    /* CC-120: also on the home page hero (white on brand deep #083F51 is 11.41:1). */
     outline-color: #fff;
   }
 
