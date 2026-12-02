@@ -168,8 +168,8 @@ Times are Sri Lanka time.
 - [x] Sprint review on Wed 18 Nov and the demo results confirmed by the attendees (section 3.4).
 - [x] What went well, what to improve and the actions confirmed by the team (section 4).
 - [x] `docs/meetings/sprint-3-retro.md` committed (pull request #83). No meeting screenshot was taken.
-- [ ] Sprint 3 completed in Jira and unfinished work moved to Sprint 4 (action T5).
-- [ ] Sprint 4 started with every ticket owned and dated (action T5).
+- [x] Sprint 3 completed in Jira and unfinished work moved to Sprint 4 (action T5): done late on Sun 29 Nov 2026, see `sprint-4-retro.md` section 3.1.
+- [x] Sprint 4 started with every ticket owned and dated (action T5): started in Jira late on Sun 29 Nov 2026 with 16 tickets, each with an owner and a due date.
 
 ## 8. Review
 
