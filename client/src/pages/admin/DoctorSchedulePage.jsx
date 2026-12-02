@@ -11,6 +11,8 @@ import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import AffectedAppointments from './AffectedAppointments';
 import { DAY_NAMES, hoursText } from './clinic-hours';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
+import { CalendarIcon } from '../../components/ui/Icons.jsx';
 
 const EMPTY = { clinicId: '', date: '', startTime: '09:00', endTime: '12:00', slotLength: '15' };
 
@@ -185,7 +187,9 @@ export default function DoctorSchedulePage() {
       >
         ← Back to doctors
       </Link>
-      <h1 className="text-2xl font-bold">Schedule: Dr {data.doctor.fullName}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        Schedule: Dr {data.doctor.fullName}
+      </h1>
 
       {message && (
         <p
@@ -220,7 +224,7 @@ export default function DoctorSchedulePage() {
       )}
 
       {blocked && (
-        <div className="space-y-3 border-red-300 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-3 border-red-300 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <AffectedAppointments
             listPath={`/admin/sessions/${blocked.sessionId}/affected-appointments?appointmentIds=${blocked.ids.join(',')}`}
           />
@@ -247,7 +251,7 @@ export default function DoctorSchedulePage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
         <div>
           <label htmlFor="from" className="block text-sm font-medium">
             From
@@ -290,7 +294,7 @@ export default function DoctorSchedulePage() {
         <form
           onSubmit={save}
           noValidate
-          className="space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
+          className="space-y-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
         >
           <h2 className="text-lg font-semibold">
             {form.sessionId ? 'Edit session' : 'Add session'}
@@ -381,12 +385,20 @@ export default function DoctorSchedulePage() {
       )}
 
       {days.length === 0 ? (
-        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
-          No sessions between {dayLabel(data.from)} and {dayLabel(data.to)}.
-        </p>
+        <EmptyState
+          icon={CalendarIcon}
+          message={
+            <>
+              No sessions between {dayLabel(data.from)} and {dayLabel(data.to)}.
+            </>
+          }
+        />
       ) : (
         days.map((day) => (
-          <div key={day.date} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div
+            key={day.date}
+            className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
+          >
             <h2 className="font-semibold">{dayLabel(day.date)}</h2>
             <ul className="mt-2 space-y-2">
               {day.sessions.map((s) => (

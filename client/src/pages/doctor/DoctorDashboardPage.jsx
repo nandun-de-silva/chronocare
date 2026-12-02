@@ -7,9 +7,12 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import { useAuth } from '../../auth/auth-context';
-import { StatCards, WelcomeLine } from '../../components/ui/Dashboard.jsx';
+import { DashboardHero, StatCards } from '../../components/ui/Dashboard.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { formatSlot } from '../../utils/format';
+import { ErrorState, LoadingState } from '../../components/ui/PageStates.jsx';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
+import { CalendarIcon } from '../../components/ui/Icons.jsx';
 
 const NOT_ACTIVE = {
   Cancelled: 'Cancelled: not an active booking',
@@ -49,11 +52,11 @@ function List({ title, items, empty }) {
   return (
     <section
       aria-label={title}
-      className="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm"
+      className="bg-white px-4 py-2 rounded-2xl border border-slate-200 shadow-card"
     >
       <h2 className="py-2 text-lg font-semibold">{title}</h2>
       {items.length === 0 ? (
-        <p className="pb-3 text-slate-600">{empty}</p>
+        <EmptyState icon={CalendarIcon} message={empty} className="mb-3" />
       ) : (
         <ul>
           {items.map((a) => (
@@ -108,27 +111,21 @@ export default function DoctorDashboardPage() {
     load(filters);
   }
 
-  if (state === 'loading') return <p className="text-slate-600">Loading…</p>;
+  if (state === 'loading') return <LoadingState message="Loading…" />;
   if (state === 'error') {
-    return (
-      <p role="alert" className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50">
-        ⚠ Your appointments could not be loaded. Please try again.
-      </p>
-    );
+    return <ErrorState message="Your appointments could not be loaded. Please try again." />;
   }
 
   return (
     <section className="max-w-4xl space-y-4">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold">My appointments</h1>
-        <WelcomeLine user={user} />
-      </div>
+      <DashboardHero title="My appointments" user={user} />
 
       <StatCards
         label="Appointment counts"
         items={[
           { label: 'Today', value: data.counts.today },
           { label: 'This week', value: data.counts.thisWeek },
+          { label: 'Upcoming', value: data.upcomingAppointments.length },
         ]}
       />
 

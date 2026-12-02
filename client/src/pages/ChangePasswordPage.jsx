@@ -48,8 +48,8 @@ export default function ChangePasswordPage() {
 
   if (done) {
     return (
-      <section className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-        <h1 className="text-2xl font-bold">Password changed</h1>
+      <section className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Password changed</h1>
         <p
           role="status"
           className="px-3 py-2 text-sm text-green-800 rounded-lg border border-green-200 bg-green-50"
@@ -65,8 +65,8 @@ export default function ChangePasswordPage() {
 
   const type = show ? 'text' : 'password';
   return (
-    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-      <h1 className="text-2xl font-bold">Change password</h1>
+    <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Change password</h1>
       <p className="mt-1 text-sm text-slate-600">Changing it logs you out on your other devices.</p>
       {message && (
         <p

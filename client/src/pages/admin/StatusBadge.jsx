@@ -5,11 +5,11 @@ export default function StatusBadge({ status, locked }) {
   const s = STATUS[status] || STATUS.ACTIVE;
   return (
     <span className="inline-flex flex-wrap gap-1">
-      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.className}`}>
+      <span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${s.className}`}>
         {s.label}
       </span>
       {locked && (
-        <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">
+        <span className="inline-block rounded-full bg-[#FEE2E2] px-3 py-1 text-sm font-semibold text-[#991B1B]">
           Locked
         </span>
       )}

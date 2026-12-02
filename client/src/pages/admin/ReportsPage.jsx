@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import TrendChart from './TrendChart';
 import { chartOf, tablesOf, tilesOf, toCsv } from './report-tables';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 const TYPES = [
   ['appointments', 'Appointment activity'],
@@ -96,7 +97,7 @@ export default function ReportsPage() {
           ← Back to administration
         </Link>
       </p>
-      <h1 className="text-2xl font-bold">Reports</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Reports</h1>
       <p className="text-sm text-slate-600">
         Totals and trends only. No patient names or contact details are shown. Dates are appointment
         dates, Sri Lanka time.
@@ -105,7 +106,7 @@ export default function ReportsPage() {
       <form
         onSubmit={generate}
         noValidate
-        className="grid gap-3 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6 rounded-xl border border-slate-200 shadow-sm"
+        className="grid gap-3 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6 rounded-2xl border border-slate-200 shadow-card"
       >
         <Field label="Report" name="type" className="lg:col-span-2">
           <select id="type" name="type" value={filters.type} onChange={set} className={INPUT}>
@@ -186,7 +187,7 @@ export default function ReportsPage() {
           {problem}
         </p>
       )}
-      {!report && !problem && <p className="text-slate-500">Loading…</p>}
+      {!report && !problem && <LoadingState message="Loading…" />}
 
       {report && (
         <div className="space-y-4" aria-live="polite">
@@ -199,16 +200,14 @@ export default function ReportsPage() {
           </div>
 
           {report.empty ? (
-            <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
-              No data for this period. Try a longer period or another clinic.
-            </p>
+            <EmptyState message="No data for this period. Try a longer period or another clinic." />
           ) : (
             <>
               <dl className="grid gap-3 sm:grid-cols-3">
                 {tilesOf(report).map(([label, value]) => (
                   <div
                     key={label}
-                    className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+                    className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
                   >
                     <dt className="text-sm text-slate-600">{label}</dt>
                     <dd className="text-3xl font-bold text-slate-900">{value}</dd>
@@ -223,7 +222,7 @@ export default function ReportsPage() {
                 // scrollable-region-focusable).
                 <div
                   key={t.title}
-                  className="overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm"
+                  className="overflow-x-auto bg-white rounded-2xl border border-slate-200 shadow-card"
                   tabIndex={0}
                   role="region"
                   aria-label={t.title}

@@ -10,6 +10,7 @@ import { apiFetch } from '../../api/client';
 import AffectedAppointments from './AffectedAppointments';
 import StatusBadge from './StatusBadge';
 import { DAY_NAMES, WEEK_ORDER } from './clinic-hours';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
 
 const EMPTY_HOURS = WEEK_ORDER.map((weekday) => ({
   weekday,
@@ -162,7 +163,9 @@ export default function ClinicFormPage() {
       <Link to="/admin/clinics" className="text-sm text-brand-700 underline">
         ← Back to clinics
       </Link>
-      <h1 className="text-2xl font-bold">{isNew ? 'Add clinic' : clinic.name}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {isNew ? 'Add clinic' : clinic.name}
+      </h1>
       {clinic && <StatusBadge status={clinic.status} />}
 
       {(message || (createdNow && !problem)) && (
@@ -191,7 +194,7 @@ export default function ClinicFormPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
+        className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
       >
         <Field label="Clinic name (required)" name="name" error={errors.name}>
           <input
@@ -312,12 +315,10 @@ export default function ClinicFormPage() {
       </form>
 
       {clinic && (
-        <div className="space-y-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Doctors at this clinic</h2>
           {clinic.doctors.length === 0 ? (
-            <p className="text-sm text-slate-600">
-              No active doctors yet. Link a doctor to this clinic on the doctor&apos;s page.
-            </p>
+            <EmptyState message="No active doctors yet. Link a doctor to this clinic on the doctor's page." />
           ) : (
             <ul className="space-y-1 text-sm">
               {clinic.doctors.map((d) => (
@@ -334,7 +335,7 @@ export default function ClinicFormPage() {
       )}
 
       {clinic && clinic.status === 'ACTIVE' && (
-        <div className="space-y-3 border-red-300 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-3 border-red-300 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Deactivate clinic</h2>
           <p className="text-sm text-slate-700">
             The clinic disappears from search and doctor profiles and cannot be booked. Its future

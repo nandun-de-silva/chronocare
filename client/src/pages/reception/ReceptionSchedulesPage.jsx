@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { apiFetch } from '../../api/client';
 import { getColomboDateString } from '../DoctorProfilePage.jsx';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 function timeOnly(value) {
   return new Intl.DateTimeFormat('en-US', {
@@ -40,7 +41,7 @@ export default function ReceptionSchedulesPage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-2xl font-bold">Doctors&apos; schedules</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Doctors&apos; schedules</h1>
       <p className="text-sm text-slate-600">
         View only. To change a schedule, contact the doctor or an administrator.
       </p>
@@ -54,21 +55,17 @@ export default function ReceptionSchedulesPage() {
         />
       </label>
 
-      {state === 'loading' && <p className="text-slate-600">Loading schedules…</p>}
-      {state === 'error' && (
-        <p
-          role="alert"
-          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
-        >
-          ⚠ The schedules could not be loaded.
-        </p>
-      )}
+      {state === 'loading' && <LoadingState message="Loading schedules…" />}
+      {state === 'error' && <ErrorState message="The schedules could not be loaded." />}
       {state === 'ready' && data.sessions.length === 0 && (
-        <p className="text-slate-600">No sessions on this day.</p>
+        <EmptyState message="No sessions on this day." />
       )}
       {state === 'ready' &&
         data.sessions.map((s) => (
-          <article key={s.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <article
+            key={s.id}
+            className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
+          >
             <h2 className="font-semibold">
               {s.doctor.name} · {s.clinic.name}
             </h2>

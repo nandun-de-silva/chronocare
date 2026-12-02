@@ -9,6 +9,8 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { apiFetch } from '../../api/client';
 import { DAY_NAMES, WEEK_ORDER, hoursText } from '../admin/clinic-hours';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
+import { CalendarIcon } from '../../components/ui/Icons.jsx';
 
 const EMPTY = {
   clinicId: '',
@@ -200,7 +202,7 @@ export default function AvailabilityPage() {
   if (!data) {
     return (
       <section className="mx-auto max-w-3xl space-y-3">
-        <h1 className="text-2xl font-bold">My availability</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My availability</h1>
         <p role={problem ? 'alert' : undefined} className="text-slate-600">
           {problem || 'Loading…'}
         </p>
@@ -227,7 +229,7 @@ export default function AvailabilityPage() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-bold">My availability</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My availability</h1>
 
       {message && (
         <p
@@ -260,7 +262,7 @@ export default function AvailabilityPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
         {['from', 'to'].map((name) => (
           <div key={name}>
             <label htmlFor={name} className="block text-sm font-medium">
@@ -305,7 +307,7 @@ export default function AvailabilityPage() {
           onSubmit={save}
           noValidate
           aria-labelledby="form-title"
-          className="space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
+          className="space-y-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
         >
           <h2 id="form-title" className="text-lg font-semibold">
             {TITLES[mode]}
@@ -391,14 +393,19 @@ export default function AvailabilityPage() {
       )}
 
       {days.length === 0 ? (
-        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
-          No sessions or blocked times between {dayLabel(data.from)} and {dayLabel(data.to)}.
-        </p>
+        <EmptyState
+          icon={CalendarIcon}
+          message={
+            <>
+              No sessions or blocked times between {dayLabel(data.from)} and {dayLabel(data.to)}.
+            </>
+          }
+        />
       ) : (
         days.map((date) => (
           <div
             key={date}
-            className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+            className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
           >
             <h2 className="font-semibold">{dayLabel(date)}</h2>
             {data.blocks

@@ -65,8 +65,10 @@ export default function ResetPasswordPage() {
 
   if (invalid) {
     return (
-      <section className="mx-auto max-w-md space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-        <h1 className="text-2xl font-bold">This link is no longer valid</h1>
+      <section className="mx-auto max-w-md space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          This link is no longer valid
+        </h1>
         <p role="alert" className="text-slate-700">
           The link has already been used, has expired (links work for 30 minutes) or is not
           complete.
@@ -79,8 +81,8 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-      <h1 className="text-2xl font-bold">Choose a new password</h1>
+    <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Choose a new password</h1>
 
       {error && (
         <p

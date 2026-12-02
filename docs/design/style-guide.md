@@ -70,7 +70,7 @@ Checked with the WebAIM contrast checker formula (WCAG 2.1).
 
 | Style | Size / weight | Tailwind | Used for |
 | --- | --- | --- | --- |
-| Page title (H1) | 24 px, bold | `text-2xl font-bold` | One per page, e.g. "Book an appointment" |
+| Page title (H1) | 24 px on phones, 30 px from 640 px, bold (CC-120) | `text-2xl sm:text-3xl font-bold tracking-tight` | One per page, e.g. "Book an appointment" |
 | Section title (H2) | 20 px, semibold | `text-xl font-semibold` | Sections inside a page |
 | Card title (H3) | 18 px, semibold | `text-lg font-semibold` | Doctor name on a card |
 | Body | 16 px, normal | `text-base` | All normal text, inputs, buttons |
@@ -165,6 +165,18 @@ Badge style: rounded pill, 14 px semibold text, 4 px × 12 px padding. The word 
 
 ### 5.6 Shared page pieces (CC-120)
 
+**Look and feel (CC-120).** The ChronoCare look is the team's own design. It was inspired by current healthcare platform designs (calm colours, soft cards, lots of white space); no design, image or icon was copied. Every icon and illustration is drawn as SVG code in `client/src/components/ui/`.
+
+| Rule | Value | Tailwind |
+| --- | --- | --- |
+| Card corners | 16 px | `rounded-2xl` (cards, panels, empty states, dashboard hero); buttons and fields keep 8 px `rounded-lg`; badges are pills `rounded-full` |
+| Card shadow | Two soft layers: `0 1px 2px` at 4 % and `0 6px 20px` at 6 % of `#0F172A` | `shadow-card` (defined as `--shadow-card` in `index.css`) |
+| Card padding | 20 px | `p-5` |
+| Space between sections | 24 to 40 px | `space-y-6` to `space-y-10`, `mt-6` |
+| Page title (H1) | 24 px on phones, 30 px from 640 px, bold, slightly tight letter spacing | `text-2xl sm:text-3xl font-bold tracking-tight` |
+| Status badges | Same pill everywhere: appointment (5.4), account and support statuses | `inline-block rounded-full px-3 py-1 text-sm font-semibold` |
+
+
 Use these instead of writing the classes again on each page. Each one only changes how a page looks. Since CC-120 the pages use them: primary and secondary buttons, form fields, cards and the red and green message boxes (`rounded-lg`, a 1 px `red-200` or `green-200` border on `red-50` or `green-50`; red-800 on red-50 is 7.60:1). Every page title is 24 px (section 3). Links use brand dark `#0B5770` (8.04:1).
 
 | Piece | Where | Look |
@@ -185,8 +197,11 @@ Use these instead of writing the classes again on each page. Each one only chang
 | Big link (CC-120) | `BigLink` in `pages/HomePage.jsx` | A whole-card link: icon in a brand-light circle, brand-dark title, one muted line; hover brand border and brand-light background |
 | Step card (CC-120) | Home page "How booking works" | `.cc-card` with a numbered step, a white icon in a brand circle, title and one line |
 | Welcome line (CC-120) | `WelcomeLine` in `components/ui/Dashboard.jsx` | Under each dashboard's H1: "Signed in as <name> · <role>" with a person icon, muted text 7.58:1 |
+| Dashboard hero (CC-120) | `DashboardHero` in `components/ui/Dashboard.jsx` | Brand-light panel with a brand-pale border, the page's H1, the welcome line and the dashboard illustration (`Illustration.jsx`, decorative, hidden under 640 px). Patient, doctor, reception and admin dashboards |
+| Next appointment (CC-120) | Patient dashboard | A card with a white calendar icon in a brand circle, the date and time, doctor and clinic, the status badge and an "Open this appointment" button |
+| Doctor card (CC-120) | `components/DoctorCard.jsx` | Initials badge, name, specialisation in brand dark, then icon lines for clinic, consultation types, fee and next free time |
 | Number cards (CC-120) | `StatCards` in `components/ui/Dashboard.jsx` | A named `<dl>`: white cards with a 4 px brand left edge, a muted label and a 24 px bold number, an optional link under it. Patient, doctor, reception and admin dashboards |
-| Admin links (CC-120) | `pages/AdminPage.jsx` | The admin features as a grid of whole-card links (title and one line), instead of nine primary buttons (section 5.1: one primary per screen) |
+| Admin links (CC-120) | `pages/AdminPage.jsx` | The admin features as a grid of icon cards (icon in a brand-light rounded square, title, one line), instead of nine primary buttons (section 5.1: one primary per screen) |
 
 ## 6. Wording (CC-10 NFR-USE-05)
 

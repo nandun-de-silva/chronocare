@@ -167,7 +167,9 @@ export default function UserFormPage() {
       >
         ← Back to user accounts
       </Link>
-      <h1 className="text-2xl font-bold">{isNew ? 'Add staff account' : 'Edit user account'}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {isNew ? 'Add staff account' : 'Edit user account'}
+      </h1>
       {user && <StatusBadge status={user.status} locked={user.locked} />}
 
       {(message || (createdNow && !problem)) && (
@@ -190,7 +192,7 @@ export default function UserFormPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
+        className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
       >
         <Field label="Full name (required)" name="fullName" error={errors.fullName}>
           <input
@@ -288,7 +290,7 @@ export default function UserFormPage() {
       </form>
 
       {user && user.role !== 'DOCTOR' && user.status !== 'DEACTIVATED' && (
-        <div className="space-y-2 border-red-300 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-2 border-red-300 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Deactivate account</h2>
           <p className="text-sm text-slate-700">
             The user can no longer log in. Their records and appointment history are kept, and you

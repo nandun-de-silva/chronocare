@@ -9,6 +9,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import AffectedAppointments from './AffectedAppointments';
 import StatusBadge from './StatusBadge';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
 
 const EMPTY = { name: '', description: '', specialisationId: '', usualDuration: '30' };
 
@@ -183,7 +184,9 @@ export default function ServiceFormPage() {
       >
         ← Back to services
       </Link>
-      <h1 className="text-2xl font-bold">{isNew ? 'Add service' : service.name}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {isNew ? 'Add service' : service.name}
+      </h1>
       {service && <StatusBadge status={service.status} />}
 
       {(message || (createdNow && !problem)) && (
@@ -206,7 +209,7 @@ export default function ServiceFormPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
+        className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
       >
         <Field label="Service name (required)" name="name" error={errors.name}>
           <input
@@ -270,9 +273,10 @@ export default function ServiceFormPage() {
             <legend className="text-sm font-medium">Doctors who offer this service</legend>
             {errors.doctorIds && <p className="text-sm text-red-700">{errors.doctorIds[0]}</p>}
             {doctors.length === 0 && (
-              <p className="mt-1 text-sm text-slate-600">
-                No active doctors with this specialisation yet.
-              </p>
+              <EmptyState
+                message="No active doctors with this specialisation yet."
+                className="mt-1"
+              />
             )}
             <div className="mt-1 grid gap-1 sm:grid-cols-2">
               {doctors.map((d) => (
@@ -299,7 +303,7 @@ export default function ServiceFormPage() {
       </form>
 
       {service && service.status === 'ACTIVE' && (
-        <div className="space-y-3 border-red-300 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-3 border-red-300 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Deactivate service</h2>
           <p className="text-sm text-slate-700">
             The service disappears from search and the patient dashboard and cannot be booked. Past

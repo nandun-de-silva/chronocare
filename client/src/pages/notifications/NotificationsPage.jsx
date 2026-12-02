@@ -8,6 +8,7 @@ import { apiFetch } from '../../api/client';
 import { useAuth } from '../../auth/auth-context';
 import { notificationsChanged } from '../../components/notification-events';
 import { formatSlot } from '../../utils/format';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function NotificationsPage() {
   const { user } = useAuth();
@@ -59,22 +60,16 @@ export default function NotificationsPage() {
     );
 
   if (status === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading your notifications…
-      </p>
-    );
+    return <LoadingState message="Loading your notifications…" />;
   }
   if (status === 'error') {
     return (
       <section className="mx-auto max-w-3xl">
-        <h1 className="text-2xl font-bold">Notifications</h1>
-        <p
-          role="alert"
-          className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
-        >
-          ⚠ Your notifications could not be loaded. Check your connection and try again.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Notifications</h1>
+        <ErrorState
+          message="Your notifications could not be loaded. Check your connection and try again."
+          className="mt-4"
+        />
       </section>
     );
   }
@@ -84,7 +79,7 @@ export default function NotificationsPage() {
   return (
     <section className="mx-auto max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Notifications{data.unread > 0 ? ` (${data.unread} new)` : ''}
         </h1>
         {data.unread > 0 && (
@@ -108,7 +103,7 @@ export default function NotificationsPage() {
       )}
 
       {data.items.length === 0 ? (
-        <p className="mt-6 text-slate-600">You have no notifications yet.</p>
+        <EmptyState message="You have no notifications yet." className="mt-6" />
       ) : (
         <ul className="mt-4 space-y-2">
           {data.items.map((n) => (

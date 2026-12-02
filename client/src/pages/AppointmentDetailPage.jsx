@@ -8,6 +8,7 @@ import { apiFetch } from '../api/client';
 import StatusBadge from '../components/StatusBadge.jsx';
 import CancelAppointmentDialog from './appointments/CancelAppointmentDialog.jsx';
 import { formatFee, formatSlot } from '../utils/format';
+import { LoadingState } from '../components/ui/PageStates.jsx';
 
 function Row({ label, children }) {
   return (
@@ -55,17 +56,13 @@ export default function AppointmentDetailPage() {
   );
 
   if (status === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading the appointment…
-      </p>
-    );
+    return <LoadingState message="Loading the appointment…" />;
   }
   if (status === 'not-found' || status === 'error') {
     return (
       <section className="mx-auto max-w-2xl">
         {back}
-        <h1 className="mt-2 text-2xl font-bold">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
           {status === 'not-found' ? 'Appointment not found' : 'Appointment details'}
         </h1>
         <p
@@ -95,11 +92,11 @@ export default function AppointmentDetailPage() {
         </p>
       )}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Appointment details</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Appointment details</h1>
         <StatusBadge status={a.status} />
       </div>
 
-      <dl className="mt-4 bg-white px-4 rounded-xl border border-slate-200 shadow-sm">
+      <dl className="mt-4 bg-white px-4 rounded-2xl border border-slate-200 shadow-card">
         <Row label="Reference">{a.reference}</Row>
         <Row label="Date and time">{formatSlot(a.startsAt)} (Sri Lanka time)</Row>
         <Row label="Doctor">

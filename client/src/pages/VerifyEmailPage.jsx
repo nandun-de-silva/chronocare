@@ -58,10 +58,10 @@ export default function VerifyEmailPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+    <section className="mx-auto max-w-md space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
       {state === 'done' ? (
         <>
-          <h1 className="text-2xl font-bold">Email address verified</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Email address verified</h1>
           <p role="status" className="text-slate-700">
             {message}
           </p>
@@ -71,7 +71,9 @@ export default function VerifyEmailPage() {
         </>
       ) : state === 'invalid' ? (
         <>
-          <h1 className="text-2xl font-bold">This link is no longer valid</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            This link is no longer valid
+          </h1>
           <p role="alert" className="text-slate-700">
             The link has already been used, has expired or is not complete.
           </p>
@@ -88,7 +90,9 @@ export default function VerifyEmailPage() {
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-bold">Confirm your email address</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Confirm your email address
+          </h1>
           <p className="text-slate-700">
             Select the button to confirm that this email address is yours. You need to do this
             before you can book appointments.

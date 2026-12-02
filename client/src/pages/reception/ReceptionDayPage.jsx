@@ -8,9 +8,10 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import { useAuth } from '../../auth/auth-context';
-import { StatCards, WelcomeLine } from '../../components/ui/Dashboard.jsx';
+import { DashboardHero, StatCards } from '../../components/ui/Dashboard.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { getColomboDateString } from '../DoctorProfilePage.jsx';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 function timeOnly(value) {
   return new Intl.DateTimeFormat('en-US', {
@@ -67,17 +68,11 @@ export default function ReceptionDayPage() {
   const set = (field) => (e) => setFilters((f) => ({ ...f, [field]: e.target.value }));
 
   if (state === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading the day list…
-      </p>
-    );
+    return <LoadingState message="Loading the day list…" />;
   }
   if (state === 'error') {
     return (
-      <p role="alert" className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50">
-        ⚠ The day list could not be loaded. Check your connection and try again.
-      </p>
+      <ErrorState message="The day list could not be loaded. Check your connection and try again." />
     );
   }
 
@@ -86,13 +81,15 @@ export default function ReceptionDayPage() {
 
   return (
     <section className="space-y-4">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold">
-          {data.date === getColomboDateString() ? 'Today' : `${d}/${m}/${y}`} at{' '}
-          {clinicNames || 'your clinic'}
-        </h1>
-        <WelcomeLine user={user} />
-      </div>
+      <DashboardHero
+        user={user}
+        title={
+          <>
+            {data.date === getColomboDateString() ? 'Today' : `${d}/${m}/${y}`} at{' '}
+            {clinicNames || 'your clinic'}
+          </>
+        }
+      />
 
       <StatCards
         label="Day counts"
@@ -191,9 +188,9 @@ export default function ReceptionDayPage() {
       )}
 
       {data.appointments.length === 0 ? (
-        <p className="text-slate-600">No appointments on this day.</p>
+        <EmptyState message="No appointments on this day." />
       ) : (
-        <div className="overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm">
+        <div className="overflow-x-auto bg-white rounded-2xl border border-slate-200 shadow-card">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Appointments on {data.date}</caption>
             <thead className="bg-slate-50 text-slate-700">

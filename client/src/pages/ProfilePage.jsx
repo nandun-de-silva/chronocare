@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import CloseAccountSection from '../components/CloseAccountSection.jsx';
+import { ErrorState, LoadingState } from '../components/ui/PageStates.jsx';
 
 const CONTACT_METHODS = [
   { value: 'EMAIL', label: 'Email' },
@@ -179,23 +180,17 @@ export default function ProfilePage() {
   }
 
   if (status === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading your profile…
-      </p>
-    );
+    return <LoadingState message="Loading your profile…" />;
   }
 
   if (status === 'error') {
     return (
       <section className="mx-auto max-w-2xl">
-        <h1 className="text-2xl font-bold">My profile</h1>
-        <p
-          role="alert"
-          className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
-        >
-          ⚠ Your profile could not be loaded. Check your connection and refresh the page.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My profile</h1>
+        <ErrorState
+          message="Your profile could not be loaded. Check your connection and refresh the page."
+          className="mt-4"
+        />
       </section>
     );
   }
@@ -205,7 +200,7 @@ export default function ProfilePage() {
 
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">My profile</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My profile</h1>
 
       {saved && (
         <p

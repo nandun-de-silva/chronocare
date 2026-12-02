@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import StatusBadge from './StatusBadge';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 const names = (list) => list.map((x) => x.name).join(', ') || '–';
 
@@ -50,7 +51,7 @@ export default function ServicesPage() {
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Healthcare services</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Healthcare services</h1>
         <Link to="/admin/services/new" className="btn-primary rounded-lg px-4 py-2">
           Add service
         </Link>
@@ -88,12 +89,8 @@ export default function ServicesPage() {
           {error}
         </p>
       )}
-      {!services && !error && <p className="text-slate-500">Loading…</p>}
-      {services && services.length === 0 && (
-        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
-          No services match.
-        </p>
-      )}
+      {!services && !error && <LoadingState message="Loading…" />}
+      {services && services.length === 0 && <EmptyState message="No services match." />}
 
       {services && services.length > 0 && (
         <>
@@ -101,7 +98,7 @@ export default function ServicesPage() {
             {services.map((s) => (
               <li
                 key={s.id}
-                className="space-y-1 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
               >
                 <p className="font-semibold">{s.name}</p>
                 <p>Specialisation: {s.specialisation.name}</p>
@@ -121,7 +118,7 @@ export default function ServicesPage() {
             ))}
           </ul>
 
-          <table className="hidden w-full bg-white text-left text-sm md:table rounded-xl border border-slate-200 shadow-sm">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
             <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Service</th>

@@ -109,18 +109,18 @@ export default function RegisterPage() {
   if (doneMessage) {
     return (
       <section
-        className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
+        className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
         aria-live="polite"
       >
-        <h1 className="text-2xl font-bold">Registration received</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Registration received</h1>
         <p className="text-slate-600">{doneMessage}</p>
       </section>
     );
   }
 
   return (
-    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-      <h1 className="text-2xl font-bold">Create your account</h1>
+    <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Create your account</h1>
       <p className="mt-1 text-sm text-slate-600">
         Register as a patient to book appointments online.
       </p>

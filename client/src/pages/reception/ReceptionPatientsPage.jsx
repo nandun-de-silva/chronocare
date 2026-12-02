@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
 
 const EMPTY = {
   fullName: '',
@@ -66,7 +67,7 @@ function WalkInForm({ onRegistered }) {
   return (
     <form
       onSubmit={save}
-      className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+      className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
       aria-labelledby="walk-in-heading"
     >
       <h2 id="walk-in-heading" className="text-lg font-semibold">
@@ -124,7 +125,7 @@ export default function ReceptionPatientsPage() {
 
   return (
     <section className="max-w-4xl space-y-4">
-      <h1 className="text-2xl font-bold">Find patient</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Find patient</h1>
       <form onSubmit={search} className="flex flex-wrap items-end gap-2">
         <label className="text-sm">
           <span className="block font-medium">Name, phone, reference, NIC or passport</span>
@@ -177,14 +178,14 @@ export default function ReceptionPatientsPage() {
         </p>
       )}
       {state === 'ready' && results.length === 0 && (
-        <p className="text-slate-600">No patient found. You can register them as a walk-in.</p>
+        <EmptyState message="No patient found. You can register them as a walk-in." />
       )}
       {state === 'ready' && results.length > 0 && (
         <ul className="space-y-2">
           {results.map((p) => (
             <li
               key={p.id}
-              className="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200 shadow-sm"
+              className="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-card"
             >
               <div>
                 <p className="font-medium">{p.name}</p>

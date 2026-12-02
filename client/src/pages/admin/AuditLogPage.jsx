@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import { formatSlot } from '../../utils/format';
 import { actionLabel, recordText } from './audit-labels';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 const inputClass = 'rounded border border-slate-300 bg-white px-3 py-2';
 
@@ -74,7 +75,7 @@ export default function AuditLogPage() {
         </Link>
       </p>
       <div>
-        <h1 className="text-2xl font-bold">Audit log</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Audit log</h1>
         <p className="mt-1 text-sm text-slate-600">
           Read only. Entries cannot be edited or deleted.
         </p>
@@ -146,10 +147,10 @@ export default function AuditLogPage() {
           ⚠ {error}
         </p>
       )}
-      {!error && !data && <p className="text-slate-500">Loading…</p>}
+      {!error && !data && <LoadingState message="Loading…" />}
 
       {data && data.entries.length === 0 && (
-        <div className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
+        <div className="bg-white p-4 text-slate-600 rounded-2xl border border-slate-200 shadow-card">
           <p>No entries match these filters.</p>
           <button type="button" onClick={clearFilters} className="mt-2 text-brand-700 underline">
             Clear filters
@@ -164,7 +165,7 @@ export default function AuditLogPage() {
             {data.entries.map((e) => (
               <li
                 key={e.id}
-                className="space-y-1 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
               >
                 <p className="font-semibold">{formatSlot(e.createdAt)}</p>
                 <p>User: {e.user || '–'}</p>
@@ -176,7 +177,7 @@ export default function AuditLogPage() {
           </ul>
 
           {/* Desktop: table */}
-          <table className="hidden w-full bg-white text-left text-sm md:table rounded-xl border border-slate-200 shadow-sm">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
             <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Date and time</th>

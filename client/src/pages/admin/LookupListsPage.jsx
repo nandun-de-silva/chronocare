@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import StatusBadge from './StatusBadge';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 const LISTS = [
   { kind: 'specialisations', title: 'Specialisations', one: 'specialisation' },
@@ -24,7 +25,9 @@ export default function LookupListsPage() {
           ← Back to administration
         </Link>
       </p>
-      <h1 className="text-2xl font-bold">Specialisations and consultation types</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        Specialisations and consultation types
+      </h1>
       <div className="grid gap-6 lg:grid-cols-2">
         {LISTS.map((list) => (
           <LookupList key={list.kind} {...list} />
@@ -96,7 +99,7 @@ function LookupList({ kind, title, one }) {
   const inputId = `${kind}-new`;
 
   return (
-    <div className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+    <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
       <h2 className="text-xl font-semibold">{title}</h2>
       {message && (
         <p role="status" className="text-sm text-green-800">
@@ -126,7 +129,7 @@ function LookupList({ kind, title, one }) {
         </button>
       </form>
 
-      {!items && !error && <p className="text-sm text-slate-500">Loading…</p>}
+      {!items && !error && <LoadingState message="Loading…" />}
       <ul className="divide-y divide-slate-200">
         {items?.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">

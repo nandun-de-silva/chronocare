@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import StatusBadge from './StatusBadge';
 import { ROLE_NAMES, STATUS } from './user-labels';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 const clinicText = (user) => user.clinics.map((c) => c.name).join(', ') || '–';
 
@@ -62,7 +63,7 @@ export default function UserAccountsPage() {
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">User accounts</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">User accounts</h1>
         <Link to="/admin/users/new" className="btn-primary rounded-lg px-4 py-2">
           Add staff account
         </Link>
@@ -119,13 +120,9 @@ export default function UserAccountsPage() {
           {error}
         </p>
       )}
-      {!data && !error && <p className="text-slate-500">Loading…</p>}
+      {!data && !error && <LoadingState message="Loading…" />}
 
-      {data && data.users.length === 0 && (
-        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
-          No accounts match.
-        </p>
-      )}
+      {data && data.users.length === 0 && <EmptyState message="No accounts match." />}
 
       {data && data.users.length > 0 && (
         <>
@@ -134,7 +131,7 @@ export default function UserAccountsPage() {
             {data.users.map((u) => (
               <li
                 key={u.id}
-                className="space-y-1 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
               >
                 <p className="font-semibold">{u.fullName}</p>
                 <p>Email: {u.email}</p>
@@ -155,7 +152,7 @@ export default function UserAccountsPage() {
           </ul>
 
           {/* Desktop: table */}
-          <table className="hidden w-full bg-white text-left text-sm md:table rounded-xl border border-slate-200 shadow-sm">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
             <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Name</th>
