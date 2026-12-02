@@ -10,7 +10,7 @@ const bookingFlowDuration = new Trend('booking_flow_duration', true);
 // Default to 100 users. Override with -e VUS=1 for diagnostic testing.
 const virtualUsers = Number(__ENV.VUS || 100);
 
-const validTypes = ['search', 'booking', 'reschedule', 'cancel'];
+const validTypes = ['search', 'booking', 'reschedule', 'cancel', 'report'];
 
 if (!validTypes.includes(testType)) {
   throw new Error(`Invalid TEST_TYPE: ${testType}`);
@@ -23,11 +23,11 @@ if (!Number.isInteger(virtualUsers) || virtualUsers < 1 || virtualUsers > 100) {
 export const options = {
   scenarios: {
     load_test:
-      testType === 'search'
+      testType === 'search' || testType === 'report'
         ? {
             executor: 'constant-vus',
-            vus: virtualUsers,
-            duration: '1m',
+            vus: testType === 'report' ? Math.min(virtualUsers, 5) : virtualUsers,
+            duration: __ENV.DURATION || '1m',
           }
         : {
             executor: 'per-vu-iterations',
@@ -37,7 +37,8 @@ export const options = {
           },
   },
   thresholds: {
-    http_req_duration: [testType === 'search' ? 'p(95)<2000' : 'p(95)<3000'],
+    // NFR-PERF-01 search 2 s, NFR-PERF-02 changes 3 s, NFR-PERF-04 a 12-month report 5 s.
+    http_req_duration: [{ search: 'p(95)<2000', report: 'p(95)<5000' }[testType] || 'p(95)<3000'],
     checks: ['rate>0.95'],
     ...(testType === 'booking' ? { booking_flow_duration: ['p(95)<3000'] } : {}),
   },
@@ -59,12 +60,33 @@ function authenticatedParams(fixture) {
 
 export default function () {
   if (testType === 'search') {
-    const response = http.get(`${baseUrl}${fixtures.search.endpoint}`, {
+    // Each request picks one of the prepared searches (name, specialisation, clinic, dates).
+    const queries = fixtures.search.queries || [fixtures.search.endpoint];
+    const query = queries[Math.floor(Math.random() * queries.length)];
+    const response = http.get(`${baseUrl}${query}`, {
       tags: { operation: 'search' },
     });
 
     check(response, {
       'search returns HTTP 200': (r) => r.status === 200,
+    });
+
+    return;
+  }
+
+  if (testType === 'report') {
+    // NFR-PERF-04: the appointment report for the last 12 months, grouped by month.
+    const response = http.get(`${baseUrl}${fixtures.report.endpoint}`, {
+      headers: {
+        'X-ChronoCare-Request': '1',
+        Origin: 'http://localhost:5173',
+        Cookie: `cc_session=${fixtures.report.cookie}`,
+      },
+      tags: { operation: 'report' },
+    });
+
+    check(response, {
+      'report returns HTTP 200': (r) => r.status === 200,
     });
 
     return;

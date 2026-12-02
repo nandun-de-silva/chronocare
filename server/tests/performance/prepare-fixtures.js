@@ -103,6 +103,49 @@ async function main() {
 
   console.log('Created', cookies.length, 'authenticated sessions.');
 
+  // NFR-PERF-04 (CC-98 review point 4): one administrator session for the 12-month report test.
+  // Fictional account in the load-test database only. The session is created directly, so the
+  // administrator's second sign-in step is not part of the measured report time.
+  const admin = await prisma.user.create({
+    data: {
+      roleId: (await prisma.role.findUniqueOrThrow({ where: { code: 'ADMIN' } })).id,
+      fullName: 'CC-98 Report Admin',
+      email: `admin.${crypto.randomBytes(6).toString('hex')}@cc98.test`,
+      emailVerifiedAt: new Date(),
+    },
+  });
+  const adminCookie = await createSession(prisma, {
+    userId: admin.id,
+    ip: '127.0.0.1',
+    userAgent: 'ChronoCare CC-98 k6 performance test',
+  });
+
+  // NFR-PERF-01 (review point 3): a mix of real searches, not one unfiltered list.
+  // Name, specialisation, clinic and date filters, alone and combined (FR-SRCH-02 to 07).
+  const doctors = await prisma.doctor.findMany({
+    where: { isActive: true },
+    take: 5,
+    include: { user: { select: { fullName: true } } },
+  });
+  const specialisationIds = [...new Set(doctors.map((d) => d.specialisationId))];
+  const clinics = await prisma.clinic.findMany({ take: 5, select: { id: true } });
+  const day = (n) => new Date(Date.now() + n * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const searchQueries = [
+    ...doctors.map((d) => `name=${encodeURIComponent(d.user.fullName.split(' ')[0])}`),
+    ...specialisationIds.map((id) => `specialisationId=${id}`),
+    ...clinics.map((c) => `clinicId=${c.id}`),
+    `availableFrom=${day(1)}&availableTo=${day(7)}`,
+    ...specialisationIds.map(
+      (id) => `specialisationId=${id}&availableFrom=${day(1)}&availableTo=${day(14)}`,
+    ),
+    ...clinics.map((c, i) =>
+      specialisationIds[i % specialisationIds.length]
+        ? `clinicId=${c.id}&specialisationId=${specialisationIds[i % specialisationIds.length]}`
+        : `clinicId=${c.id}`,
+    ),
+  ];
+  console.log('Prepared', searchQueries.length, 'search queries.');
+
   const rescheduleFixtures = [];
   const cancellationFixtures = [];
 
@@ -178,6 +221,11 @@ async function main() {
     baseUrl: 'http://localhost:4000',
     search: {
       endpoint: '/api/doctors?limit=20',
+      queries: searchQueries.map((q) => `/api/doctors?${q}&limit=20`),
+    },
+    report: {
+      cookie: adminCookie,
+      endpoint: `/api/admin/reports/appointments?from=${day(-365)}&to=${day(0)}&groupBy=month`,
     },
     booking: Array.from({ length: 100 }, (_, i) => ({
       cookie: cookies[i],
