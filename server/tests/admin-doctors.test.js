@@ -161,7 +161,7 @@ beforeEach(() => {
   prisma.tx.user.create.mockResolvedValue({ id: 40 });
   prisma.tx.doctor.create.mockResolvedValue({ id: 5 });
   prisma.tx.accountToken.updateMany.mockResolvedValue({ count: 0 });
-  prisma.tx.$queryRaw.mockResolvedValue([{ id: 5 }]);
+  prisma.tx.$queryRaw.mockResolvedValue([{ id: 5, isActive: 1 }]);
   prisma.tx.appointment.updateMany.mockResolvedValue({ count: 1 });
   prisma.tx.notification.create.mockImplementation(async () => ({ id: 1 }));
 });

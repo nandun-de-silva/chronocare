@@ -79,6 +79,11 @@ const SESSION_SELECT = {
   timeSlots: { select: { id: true, isActive: true, activeAllocation: { select: { id: true } } } },
 };
 
+// MySQL's default REPEATABLE READ keeps showing the data as it was at the transaction's first
+// ordinary read, even after waiting for a lock. A booking saved during that wait would be
+// missed, so every read here must see what is saved now (CC-107).
+const FRESH_READS = { isolationLevel: 'ReadCommitted' };
+
 function auditRow(tx, action, { actor, ip }, sessionId) {
   return tx.auditLog.create({
     data: {
@@ -129,7 +134,11 @@ async function listSessions(doctorId, { from, to }) {
   const end = to
     ? new Date(parseColomboDateTime(to, '00:00').getTime() + DAY_MS)
     : new Date(start.getTime() + DEFAULT_DAYS * DAY_MS);
-  if (end <= start || end - start > MAX_DAYS * DAY_MS) {
+  if (end <= start) {
+    const message = 'The end date must be on or after the start date.';
+    throw httpError(400, 'VALIDATION_ERROR', message, { to: [message] });
+  }
+  if (end - start > MAX_DAYS * DAY_MS) {
     throw httpError(400, 'VALIDATION_ERROR', 'Choose a date range of up to 92 days.', {
       to: ['Choose an end date on or after the start date, up to 92 days later.'],
     });
@@ -159,6 +168,74 @@ async function listSessions(doctorId, { from, to }) {
     from: fromDate,
     to: formatColomboDateTime(new Date(end.getTime() - DAY_MS)).slice(0, 10),
     sessions: sessions.map((s) => toView(s, now)),
+  };
+}
+
+// GET /api/doctors/me/schedule?from&to (CC-107, UC-17): the doctor's own sessions with every
+// slot marked, and the blocked periods (FR-AVL-06). No patient details are included.
+async function ownSchedule(doctorId, range) {
+  const view = await listSessions(doctorId, range);
+  const start = parseColomboDateTime(view.from, '00:00');
+  const end = new Date(parseColomboDateTime(view.to, '00:00').getTime() + DAY_MS);
+  const [slots, blocks] = await Promise.all([
+    prisma.timeSlot.findMany({
+      where: { sessionId: { in: view.sessions.map((s) => s.id) } },
+      select: {
+        sessionId: true,
+        startsAt: true,
+        endsAt: true,
+        isActive: true,
+        activeAllocation: { select: { id: true } },
+      },
+      orderBy: { startsAt: 'asc' },
+    }),
+    prisma.availabilityBlock.findMany({
+      where: { doctorId, startsAt: { lt: end }, endsAt: { gt: start } },
+      select: {
+        id: true,
+        clinicId: true,
+        startsAt: true,
+        endsAt: true,
+        reason: true,
+        clinic: { select: { name: true } },
+      },
+      orderBy: { startsAt: 'asc' },
+    }),
+  ]);
+  const time = (date) => formatColomboDateTime(date).slice(11);
+
+  return {
+    ...view,
+    sessions: view.sessions.map((s) => ({
+      ...s,
+      slots: slots
+        .filter((t) => t.sessionId === s.id)
+        .map((t) => {
+          const blocked = blocks.some(
+            (b) =>
+              (b.clinicId === null || b.clinicId === s.clinic.id) &&
+              b.startsAt < t.endsAt &&
+              b.endsAt > t.startsAt,
+          );
+          const state = t.activeAllocation
+            ? 'booked'
+            : t.isActive
+              ? 'free'
+              : blocked
+                ? 'blocked'
+                : null; // switched off by an earlier change: no longer part of the session
+          return { startTime: time(t.startsAt), endTime: time(t.endsAt), state };
+        })
+        .filter((t) => t.state !== null),
+    })),
+    blocks: blocks.map((b) => ({
+      id: b.id,
+      clinic: b.clinic?.name ?? null,
+      date: formatColomboDateTime(b.startsAt).slice(0, 10),
+      startTime: time(b.startsAt),
+      endTime: time(b.endsAt),
+      reason: b.reason,
+    })),
   };
 }
 
@@ -430,7 +507,7 @@ async function updateSession(sessionId, input, { actor, ip, expectedDoctorId }) 
     }
     await auditRow(tx, 'SESSION_UPDATED', { actor, ip }, resultId);
     return resultId;
-  });
+  }, FRESH_READS);
   return viewOf(id);
 }
 
@@ -443,7 +520,7 @@ async function removeSession(sessionId, { actor, ip }) {
     await tx.timeSlot.updateMany({ where: { sessionId: old.id }, data: { isActive: false } });
     await tx.session.update({ where: { id: old.id }, data: { isActive: false } });
     await auditRow(tx, 'SESSION_REMOVED', { actor, ip }, old.id);
-  });
+  }, FRESH_READS);
   return { message: 'Session removed. Its time slots can no longer be booked.' };
 }
 
@@ -457,6 +534,7 @@ async function affectedAppointments(sessionId, { appointmentIds }) {
 
 module.exports = {
   listSessions,
+  ownSchedule,
   createSession,
   updateSession,
   removeSession,

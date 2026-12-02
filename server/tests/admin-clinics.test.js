@@ -492,6 +492,17 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     });
   });
 
+  it.each([
+    ['2099-03-10', '2099-03-09', 'The end date must be on or after the start date.'],
+    ['2099-01-01', '2099-12-31', 'Choose a date range of up to 92 days.'],
+  ])('CC-113 refuses the range %s to %s with its own message', async (from, to, message) => {
+    const res = await api('get', `/admin/doctors/5/sessions?from=${from}&to=${to}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toBe(message);
+    expect(prisma.session.findMany).not.toHaveBeenCalled();
+  });
+
   it('TC-ADM-19 protects booked slots: removing a session with a booking is refused with the list', async () => {
     prisma.timeSlot.findMany.mockResolvedValue([bookedSlot(1, '09:15')]);
 
