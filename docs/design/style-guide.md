@@ -246,3 +246,16 @@ Use these instead of writing the classes again on each page. Each one only chang
 2. **Use case narratives:** copy `templates/use-case-narrative-template.md`. Use the use case names and IDs from the CC-13 diagram exactly.
 3. **Front end:** use only the Tailwind classes listed in this guide. New colours or components are added to this guide first, through a PR.
 4. **Review:** reviewers check each wireframe and screen against sections 2 to 8.
+
+## 8. The calm editorial look (CC-124, 2 Dec 2026)
+
+The team's own style, inspired by current healthcare website designs (for example the "Curevo" template on Envato, viewed for ideas only; no code, images or layout were copied, and nothing was bought or downloaded).
+
+| Piece | Rule |
+| --- | --- |
+| Headings | h1 and h2 use the display serif `--font-display` (Palatino Linotype, Palatino, Book Antiqua, Iowan Old Style, Georgia), already installed on Windows, macOS and phones, so no font is downloaded. Body text stays in the system sans. |
+| Page ground | Mint 50 `#F1F8F5` behind every page. |
+| Top bar | A floating deep-teal bar (`#083F51`) with rounded ends, 12 px from the top, sticky. Links are white pills; the current page has a white 15% pill. |
+| Accent | Mint 300 `#9FE3C7` is the one bright colour: the "Book an appointment" button (visitors and patients) and the free-time pills. Brand deep on mint 300 is 9.9:1. |
+| Home hero | Deep teal with the faint ruled lines of a day timetable; the free-times board is a glass card (white 10% with blur). White text on it is 11.4:1. |
+| Footer | Deep teal like the top bar; text white 80% (8.7:1), links mint. |

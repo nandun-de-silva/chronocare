@@ -9,6 +9,26 @@
   --color-brand-900: #083f51; /* CC-120: the dark end of the home page hero */
   /* CC-120 PR 3: a soft two-layer card shadow (style guide 5.6). */
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 20px rgb(15 23 42 / 0.06);
+  /* CC-124: the calm editorial look. Headings use a book serif that Windows, macOS and phones
+     already have (no font download); text stays in the system sans. Mint is the one accent: the
+     "Book an appointment" button and free-time pills. Brand deep on mint-300 is 9.9:1. */
+  --font-display: 'Palatino Linotype', Palatino, 'Book Antiqua', 'Iowan Old Style', Georgia, serif;
+  --color-mint-50: #f1f8f5;
+  --color-mint-100: #e3f3ec;
+  --color-mint-300: #9fe3c7;
+  --color-mint-400: #7fd8b4;
+}
+
+/* CC-124: page and section titles in the display serif, everywhere. */
+@layer base {
+  body {
+    background-color: var(--color-mint-50);
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
 }
 
 /* CC-120 (style guide 5): shared looks for cards, buttons, form fields and tables, so every page
@@ -99,6 +119,20 @@
     linear-gradient(to bottom, rgb(15 110 140 / 0.07) 1px, transparent 1px),
     linear-gradient(to right, rgb(15 110 140 / 0.05) 1px, transparent 1px);
   background-size:
+    100% 44px,
+    160px 100%;
+}
+
+/* CC-124: the home hero in deep teal, with the faint ruled lines of a day timetable in white.
+   White on brand deep #083F51 is 11.4:1; mint-300 on it is 9.9:1. */
+.hero-deep {
+  background-color: var(--color-brand-900);
+  background-image:
+    radial-gradient(60rem 30rem at 85% 10%, rgb(15 110 140 / 0.55), transparent 60%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size:
+    100% 100%,
     100% 44px,
     160px 100%;
 }

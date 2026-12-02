@@ -14,14 +14,18 @@ import NotificationLink from './NotificationLink.jsx';
 import Logo from './ui/Logo.jsx';
 
 const linkClass = ({ isActive }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium text-white max-md:flex max-md:min-h-11 max-md:items-center ${isActive ? 'bg-brand-700' : 'hover:bg-brand-700'}`;
+  `rounded-full px-3 py-2 text-sm font-medium text-white max-md:flex max-md:min-h-11 max-md:items-center ${isActive ? 'bg-white/15' : 'hover:bg-white/10'}`;
+
+// CC-124: the one bright action in the bar (visitors and patients).
+const ctaClass =
+  'rounded-full bg-mint-300 px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-mint-400 max-md:flex max-md:min-h-11 max-md:items-center md:ml-2';
 
 // The account items: white panel on desktop, plain menu lines on phones.
 const accountItemClass = ({ isActive } = {}) =>
   `block rounded-lg px-3 py-2 text-left text-sm font-medium max-md:min-h-11 max-md:text-white md:text-slate-800 ${
     isActive
-      ? 'max-md:bg-brand-700 md:bg-brand-50'
-      : 'max-md:hover:bg-brand-700 md:hover:bg-slate-100'
+      ? 'max-md:bg-white/15 md:bg-mint-100'
+      : 'max-md:hover:bg-white/10 md:hover:bg-slate-100'
   }`;
 
 const ROLE_NAME = {
@@ -74,9 +78,10 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-brand-600 shadow-sm">
+    // CC-124: a floating deep-teal bar with rounded ends, sitting on the page's mint ground.
+    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4">
       <nav
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 rounded-3xl bg-brand-900 px-4 py-2 shadow-card md:rounded-full md:pl-6"
         aria-label="Main"
         onKeyDown={closeOnEscape}
       >
@@ -90,7 +95,7 @@ export default function Header() {
         <button
           type="button"
           id="main-menu-button"
-          className="min-h-11 min-w-11 rounded px-3 py-2 text-2xl leading-none text-white hover:bg-brand-700 md:hidden"
+          className="min-h-11 min-w-11 rounded px-3 py-2 text-2xl leading-none text-white hover:bg-white/10 md:hidden"
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="main-menu"
@@ -159,6 +164,11 @@ export default function Header() {
                 Help
               </NavLink>
               <NotificationLink className={linkClass} />
+              {user.role === 'PATIENT' && (
+                <NavLink to="/doctors" end className={ctaClass}>
+                  Book an appointment
+                </NavLink>
+              )}
               <div ref={accountRef} className="relative md:ml-2">
                 <button
                   type="button"
@@ -166,7 +176,7 @@ export default function Header() {
                   aria-expanded={accountOpen}
                   aria-controls="account-menu"
                   onClick={() => setAccountOpen((open) => !open)}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-white max-md:min-h-11 md:border md:border-white/40 md:hover:bg-brand-700"
+                  className="flex w-full items-center gap-2 rounded-full px-3 py-2 text-left text-sm font-medium text-white max-md:min-h-11 md:border md:border-white/30 md:hover:bg-white/10"
                 >
                   <span>Hi, {user.fullName}</span>
                   <span aria-hidden="true" className="hidden md:inline">
@@ -208,9 +218,12 @@ export default function Header() {
               </NavLink>
               <NavLink
                 to="/register"
-                className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 max-md:flex max-md:min-h-11 max-md:items-center md:ml-2"
+                className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 max-md:flex max-md:min-h-11 max-md:items-center md:ml-2"
               >
                 Register
+              </NavLink>
+              <NavLink to="/doctors" end className={ctaClass}>
+                Book an appointment
               </NavLink>
             </>
           )}

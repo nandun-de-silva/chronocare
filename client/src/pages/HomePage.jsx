@@ -75,15 +75,15 @@ function RoleLink({ to, icon: Icon, label, hint, strong = false }) {
   return (
     <Link
       to={to}
-      className={`group flex items-center gap-4 rounded-xl border p-4 transition-colors ${
+      className={`group flex items-center gap-4 rounded-2xl border p-5 transition-colors ${
         strong
-          ? 'border-brand-600 bg-brand-600 text-white hover:bg-brand-700'
+          ? 'border-brand-900 bg-brand-900 text-white hover:bg-brand-700'
           : 'border-slate-200 bg-white hover:border-brand-600'
       }`}
     >
       <span
         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
-          strong ? 'bg-white/15 text-white' : 'bg-brand-50 text-brand-700'
+          strong ? 'bg-mint-300 text-brand-900' : 'bg-mint-100 text-brand-700'
         }`}
       >
         <Icon size={22} />
@@ -105,29 +105,29 @@ function FreeTimesBoard({ doctors }) {
   return (
     <section
       aria-labelledby="free-times-heading"
-      className="rounded-2xl border border-brand-100 bg-white p-5 shadow-card"
+      className="rounded-3xl border border-white/20 bg-white/10 p-5 text-white shadow-2xl backdrop-blur-md"
     >
-      <div className="flex items-center gap-2 text-brand-900">
+      <div className="flex items-center gap-2 text-mint-300">
         <ClockIcon size={20} />
-        <h2 id="free-times-heading" className="font-semibold">
+        <h2 id="free-times-heading" className="text-xl text-white">
           Next free times
         </h2>
       </div>
-      <ul className="mt-3 divide-y divide-slate-100">
+      <ul className="mt-3 divide-y divide-white/10">
         {doctors.map((d) => (
           <li key={d.id}>
             <Link
               to={`/doctors/${d.id}`}
-              className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-brand-50"
+              className="flex items-center justify-between gap-3 rounded-xl px-2 py-3 hover:bg-white/10"
             >
               <span className="min-w-0">
-                <span className="block truncate font-semibold text-slate-900">Dr {d.name}</span>
-                <span className="block truncate text-sm text-slate-600">
+                <span className="block truncate font-semibold text-white">Dr {d.name}</span>
+                <span className="block truncate text-sm text-white/75">
                   {d.specialisation?.name}
                   {d.clinics?.[0] ? `, ${d.clinics[0].name.replace(/^ChronoCare /, '')}` : ''}
                 </span>
               </span>
-              <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+              <span className="shrink-0 rounded-full bg-mint-300 px-3 py-1 text-sm font-semibold text-brand-900">
                 {shortTime(d.nextAvailableSlot.startsAt)}
               </span>
             </Link>
@@ -136,7 +136,7 @@ function FreeTimesBoard({ doctors }) {
       </ul>
       <Link
         to="/doctors"
-        className="mt-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand-700 underline"
+        className="mt-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-mint-300 underline"
       >
         See all doctors and times
       </Link>
@@ -180,23 +180,23 @@ export default function HomePage() {
   return (
     <div className="space-y-12">
       {/* Hero: a light timetable grid behind the welcome, and the free-times board beside it. */}
-      <section className="hero-timetable overflow-hidden -mx-4 -mt-8 px-4 py-10 sm:mx-0 sm:mt-0 sm:rounded-3xl sm:px-10 sm:py-14">
+      <section className="hero-deep on-brand overflow-hidden -mx-4 -mt-8 px-4 py-12 sm:mx-0 sm:mt-0 sm:rounded-[2rem] sm:px-12 sm:py-16">
         <div
           className={`grid items-center gap-10 ${doctors.length > 0 ? 'lg:grid-cols-[1.15fr_1fr]' : ''}`}
         >
           <div className="max-w-xl">
-            <h1 className="text-4xl font-bold tracking-tight text-brand-900 sm:text-5xl">
+            <h1 className="text-5xl font-medium leading-[1.05] text-white sm:text-6xl">
               Welcome to ChronoCare
             </h1>
-            <p className="mt-4 text-lg text-slate-700">
+            <p className="mt-5 max-w-lg text-lg text-white/85">
               Find doctors and healthcare services across our clinics, and book your appointment
               online.
             </p>
             <form onSubmit={search} role="search" className="mt-8">
-              <label htmlFor="home-doctor-name" className="block font-semibold text-brand-900">
+              <label htmlFor="home-doctor-name" className="block font-semibold text-mint-300">
                 Doctor name
               </label>
-              <div className="mt-2 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-card ring-1 ring-brand-100 sm:flex-row">
+              <div className="mt-2 flex flex-col gap-2 rounded-3xl bg-white p-2 shadow-2xl sm:flex-row sm:rounded-full">
                 <input
                   id="home-doctor-name"
                   type="search"
@@ -204,11 +204,11 @@ export default function HomePage() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Perera"
                   maxLength={100}
-                  className="min-h-11 w-full min-w-0 flex-1 rounded-xl border-0 px-3 text-base outline-none placeholder:text-slate-400"
+                  className="min-h-11 w-full min-w-0 flex-1 rounded-full border-0 px-4 text-base text-slate-900 outline-none placeholder:text-slate-400"
                 />
                 <button
                   type="submit"
-                  className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-900 px-6 font-semibold text-white hover:bg-brand-700"
                 >
                   <SearchIcon size={20} />
                   Search
@@ -217,13 +217,13 @@ export default function HomePage() {
             </form>
             {specialisations.length > 0 && (
               <nav aria-label="Specialisations" className="mt-6">
-                <p className="text-sm font-medium text-slate-700">Or choose a specialisation</p>
+                <p className="text-sm font-medium text-white/80">Or choose a specialisation</p>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {specialisations.map((s) => (
                     <li key={s.id}>
                       <Link
                         to={`/doctors?specialisationId=${s.id}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-100 bg-white px-4 text-sm font-medium text-brand-900 hover:border-brand-600"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-medium text-white backdrop-blur hover:bg-white/20"
                       >
                         <StethoscopeIcon size={16} />
                         {s.name}
@@ -239,7 +239,7 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="start-heading">
-        <h2 id="start-heading" className="text-2xl font-semibold text-brand-900">
+        <h2 id="start-heading" className="text-3xl font-medium text-brand-900">
           {user ? `Hello, ${user.fullName}` : 'Get started'}
         </h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -290,7 +290,7 @@ export default function HomePage() {
 
       {!staff && (
         <section aria-labelledby="how-heading">
-          <h2 id="how-heading" className="text-2xl font-semibold text-brand-900">
+          <h2 id="how-heading" className="text-3xl font-medium text-brand-900">
             How booking works
           </h2>
           <ol className="mt-6 grid gap-8 sm:grid-cols-3 sm:gap-6">
@@ -299,10 +299,10 @@ export default function HomePage() {
                 {i < STEPS.length - 1 && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-14 right-0 top-6 hidden h-px bg-brand-100 sm:block"
+                    className="absolute left-14 right-0 top-6 hidden h-px bg-mint-300 sm:block"
                   />
                 )}
-                <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white ring-8 ring-white">
+                <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white ring-8 ring-mint-50">
                   <Icon size={22} />
                 </span>
                 <span className="mt-4 block text-sm font-semibold text-brand-700">
@@ -318,7 +318,7 @@ export default function HomePage() {
 
       {clinics.length > 0 && (
         <section aria-labelledby="clinics-phone-heading">
-          <h2 id="clinics-phone-heading" className="text-2xl font-semibold text-brand-900">
+          <h2 id="clinics-phone-heading" className="text-3xl font-medium text-brand-900">
             Call a clinic
           </h2>
           <ul className="mt-4 grid divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
