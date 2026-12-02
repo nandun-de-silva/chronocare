@@ -19,5 +19,13 @@ module.exports = [
     files: ['tests/**/*.js'],
     languageOptions: { globals: { ...globals.jest } },
   },
+  {
+    // CC-98: k6 runs this file itself, as an ES module with its own globals.
+    files: ['tests/performance/load-test.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: { __ENV: 'readonly', __VU: 'readonly', open: 'readonly' },
+    },
+  },
   prettier,
 ];
