@@ -60,6 +60,27 @@ describe('serveClient', () => {
     expect(res.headers['cache-control']).toContain('immutable');
   });
 
+  it('sends build files gzip-compressed to browsers that accept it (NFR-PERF-03, CC-119)', async () => {
+    const res = await request(app).get('/assets/index-abc123.js').set('Accept-Encoding', 'gzip');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-encoding']).toBe('gzip');
+    expect(res.headers.vary).toContain('Accept-Encoding');
+    expect(res.headers['content-type']).toContain('javascript');
+    expect(res.headers['cache-control']).toContain('immutable');
+    expect(res.text).toBe('console.log(1)'); // supertest unzips it: the content is unchanged
+  });
+
+  it('sends the normal file to a client that does not accept gzip', async () => {
+    const res = await request(app)
+      .get('/assets/index-abc123.js')
+      .set('Accept-Encoding', 'identity');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-encoding']).toBeUndefined();
+    expect(res.text).toBe('console.log(1)');
+  });
+
   it('leaves /api and non-GET requests alone', async () => {
     expect((await request(app).get('/api/anything')).status).toBe(401);
     expect((await request(app).post('/doctors')).status).toBe(404);
