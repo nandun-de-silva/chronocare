@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import { formatSlot } from '../../utils/format';
 import SlotPicker from './SlotPicker';
+import { ErrorState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function ReceptionBookPage() {
   const { patientId } = useParams();
@@ -91,17 +92,12 @@ export default function ReceptionBookPage() {
       <Link to="/reception/patients" className="text-sm text-brand-700 underline">
         ← Find patient
       </Link>
-      <h1 className="text-2xl font-bold">Book for {patientName}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Book for {patientName}</h1>
 
       {loadError && (
-        <p
-          role="alert"
-          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
-        >
-          ⚠ The doctors could not be loaded. Check your connection and try again.
-        </p>
+        <ErrorState message="The doctors could not be loaded. Check your connection and try again." />
       )}
-      {!doctors && !loadError && <p className="text-slate-600">Loading doctors…</p>}
+      {!doctors && !loadError && <LoadingState message="Loading doctors…" />}
 
       {doctors && (
         <div className="grid gap-3 sm:grid-cols-2">

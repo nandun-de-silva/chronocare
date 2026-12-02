@@ -10,6 +10,7 @@ import {
   getColomboDateString,
   groupSlotsByDate,
 } from '../DoctorProfilePage.jsx';
+import { ErrorState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 function dateLabel(dateString) {
   const date = new Date(`${dateString}T00:00:00.000Z`);
@@ -56,13 +57,9 @@ export default function SlotPicker({ doctorId, clinicId, selectedId, onSelect, r
     };
   }, [doctorId, clinicId, reloadKey]);
 
-  if (state === 'loading') return <p className="text-sm text-slate-600">Loading free times…</p>;
+  if (state === 'loading') return <LoadingState message="Loading free times…" />;
   if (state === 'error') {
-    return (
-      <p role="alert" className="text-sm text-red-700">
-        ⚠ The free times could not be loaded.
-      </p>
-    );
+    return <ErrorState message="The free times could not be loaded." />;
   }
   const byDate = groupSlotsByDate(slots);
   const dates = Object.keys(byDate);

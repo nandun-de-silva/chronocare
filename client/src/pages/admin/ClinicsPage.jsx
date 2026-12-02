@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import StatusBadge from './StatusBadge';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function ClinicsPage() {
   const [search, setSearch] = useState('');
@@ -45,7 +46,7 @@ export default function ClinicsPage() {
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Clinics</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Clinics</h1>
         <Link to="/admin/clinics/new" className="btn-primary rounded-lg px-4 py-2">
           Add clinic
         </Link>
@@ -83,12 +84,8 @@ export default function ClinicsPage() {
           {error}
         </p>
       )}
-      {!clinics && !error && <p className="text-slate-500">Loading…</p>}
-      {clinics && clinics.length === 0 && (
-        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
-          No clinics match.
-        </p>
-      )}
+      {!clinics && !error && <LoadingState message="Loading…" />}
+      {clinics && clinics.length === 0 && <EmptyState message="No clinics match." />}
 
       {clinics && clinics.length > 0 && (
         <>
@@ -96,7 +93,7 @@ export default function ClinicsPage() {
             {clinics.map((c) => (
               <li
                 key={c.id}
-                className="space-y-1 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
               >
                 <p className="font-semibold">{c.name}</p>
                 <p>City: {c.city}</p>
@@ -116,7 +113,7 @@ export default function ClinicsPage() {
             ))}
           </ul>
 
-          <table className="hidden w-full bg-white text-left text-sm md:table rounded-xl border border-slate-200 shadow-sm">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
             <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Clinic</th>

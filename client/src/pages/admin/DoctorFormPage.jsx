@@ -196,7 +196,9 @@ export default function DoctorFormPage() {
       >
         ← Back to doctors
       </Link>
-      <h1 className="text-2xl font-bold">{isNew ? 'Add doctor' : `Dr ${doctor.fullName}`}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {isNew ? 'Add doctor' : `Dr ${doctor.fullName}`}
+      </h1>
       {doctor && <StatusBadge status={doctor.status} locked={doctor.locked} />}
 
       {(message || (createdNow && !problem)) && (
@@ -226,7 +228,7 @@ export default function DoctorFormPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
+        className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
       >
         <Field label="Full name (required)" name="fullName" error={errors.fullName}>
           <input
@@ -363,7 +365,7 @@ export default function DoctorFormPage() {
       </form>
 
       {doctor && doctor.status !== 'DEACTIVATED' && (
-        <div className="space-y-3 border-red-300 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-3 border-red-300 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Deactivate doctor</h2>
           <p className="text-sm text-slate-700">
             The doctor is hidden from search and profiles, cannot receive new bookings and cannot

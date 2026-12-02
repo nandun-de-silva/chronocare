@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import { formatSlot } from '../../utils/format';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function ClosureRequestsPage() {
   const [requests, setRequests] = useState(null);
@@ -55,7 +56,7 @@ export default function ClosureRequestsPage() {
       >
         ← Back to administration
       </Link>
-      <h1 className="text-2xl font-bold">Account closure requests</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Account closure requests</h1>
       <p className="text-sm text-slate-600">
         Closing an account erases the patient&apos;s personal data. It cannot be undone.
       </p>
@@ -75,18 +76,14 @@ export default function ClosureRequestsPage() {
           ⚠ {error}
         </p>
       )}
-      {!requests && !error && <p className="text-slate-500">Loading…</p>}
-      {requests && requests.length === 0 && (
-        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
-          No open requests.
-        </p>
-      )}
+      {!requests && !error && <LoadingState message="Loading…" />}
+      {requests && requests.length === 0 && <EmptyState message="No open requests." />}
 
       <ul className="space-y-3">
         {(requests || []).map((r) => (
           <li
             key={r.id}
-            className="space-y-2 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+            className="space-y-2 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
           >
             <p className="font-semibold">{r.fullName}</p>
             <p>Email: {r.email}</p>

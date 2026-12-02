@@ -9,6 +9,7 @@ import { formatSlot } from '../../utils/format';
 import SupportStatusBadge from './SupportStatusBadge';
 import ReplyForm from './ReplyForm';
 import { typeLabel } from './support-labels';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function SupportDetailPage() {
   const { requestId } = useParams();
@@ -87,14 +88,14 @@ export default function SupportDetailPage() {
           ⚠ {error || actionError}
         </p>
       )}
-      {!error && !request && <p className="text-slate-500">Loading…</p>}
+      {!error && !request && <LoadingState message="Loading…" />}
 
       {request && (
         <>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {request.reference} · {request.subject}
           </h1>
-          <dl className="grid grid-cols-[8rem_1fr] gap-y-2 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm">
+          <dl className="grid grid-cols-[8rem_1fr] gap-y-2 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card">
             <dt className="text-slate-600">Type</dt>
             <dd>{typeLabel(request.type)}</dd>
             <dt className="text-slate-600">Appointment</dt>
@@ -108,7 +109,7 @@ export default function SupportDetailPage() {
           </dl>
 
           <div className="space-y-2">
-            <article className="bg-white p-3 sm:mr-16 rounded-xl border border-slate-200 shadow-sm">
+            <article className="bg-white p-3 sm:mr-16 rounded-2xl border border-slate-200 shadow-card">
               <h2 className="text-sm font-semibold">You · {formatSlot(request.createdAt)}</h2>
               <p className="mt-1 whitespace-pre-wrap text-sm">{request.description}</p>
             </article>

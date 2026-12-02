@@ -47,7 +47,7 @@ export default function CloseAccountSection() {
   }
 
   return (
-    <section className="space-y-3 border-red-700 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+    <section className="space-y-3 border-red-700 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
       <h2 className="text-lg font-semibold">Close account</h2>
       <p className="text-sm text-slate-700">
         You can ask us to close your account. Your personal data will then be erased. Appointment

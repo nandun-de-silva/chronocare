@@ -36,8 +36,8 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-      <h1 className="text-2xl font-bold">Reset your password</h1>
+    <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Reset your password</h1>
 
       {sent && (
         <p

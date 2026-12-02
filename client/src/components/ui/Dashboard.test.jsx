@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { StatCards, WelcomeLine } from './Dashboard';
+import { DashboardHero, StatCards, WelcomeLine } from './Dashboard';
+import PatientDashboardPage from '../../pages/PatientDashboardPage';
 import AdminPage from '../../pages/AdminPage';
 import { AuthContext } from '../../auth/auth-context';
 import { apiFetch } from '../../api/client';
@@ -80,5 +81,57 @@ describe('dashboard pieces (CC-120)', () => {
     expect(await screen.findByText('The system status could not be loaded.')).toBeTruthy();
     expect(screen.getByLabelText('Key numbers').textContent).toContain('Open support requests–');
     expect(screen.getByRole('link', { name: /^Reports/ })).toBeTruthy();
+  });
+
+  it('the dashboard hero has the one h1, the welcome line and a decorative illustration', () => {
+    render(
+      <DashboardHero
+        title="My appointments"
+        user={{ fullName: 'Ezra Testwood', role: 'DOCTOR' }}
+      />,
+    );
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
+      'My appointments',
+    ]);
+    expect(screen.getByText(/Signed in as/).textContent).toContain('Doctor');
+    const svgs = [...document.querySelectorAll('svg')];
+    expect(svgs.length).toBeGreaterThan(0);
+    expect(svgs.every((svg) => svg.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
+  it('the patient dashboard shows the first upcoming appointment as the next appointment', async () => {
+    const appt = (id, startsAt) => ({
+      id,
+      startsAt,
+      status: 'Confirmed',
+      reference: `CC-2026-00000${id}`,
+      doctor: { id: 5, name: 'Dr. Kavindu Perera', specialisation: 'Cardiology' },
+      clinic: { id: 1, name: 'ChronoCare Colombo Central' },
+      consultationType: 'In-person',
+    });
+    apiFetch.mockResolvedValue(
+      reply({
+        upcoming: [appt(4, '2026-12-20T04:00:00.000Z'), appt(5, '2026-12-22T04:00:00.000Z')],
+        upcomingTotal: 2,
+        previous: [],
+        notifications: { unread: 1, items: [] },
+        services: [],
+      }),
+    );
+    render(
+      <AuthContext.Provider value={{ user: { fullName: 'Kasun Silva', role: 'PATIENT' } }}>
+        <MemoryRouter>
+          <PatientDashboardPage />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    const next = await screen.findByLabelText('Your next appointment');
+    expect(next.textContent).toContain('Dr. Kavindu Perera · ChronoCare Colombo Central');
+    expect(next.textContent).toContain('Confirmed');
+    expect(screen.getByRole('link', { name: 'Open this appointment' }).getAttribute('href')).toBe(
+      '/appointments/4',
+    );
+    expect(screen.getByLabelText('Your numbers').textContent).toContain('Upcoming bookings2');
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 });

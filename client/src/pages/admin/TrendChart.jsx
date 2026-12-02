@@ -33,7 +33,7 @@ export default function TrendChart({ title, points }) {
   const highest = points.reduce((best, p) => (p.value > (best?.value ?? -1) ? p : best), null);
 
   return (
-    <figure className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+    <figure className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
       <figcaption id={`${id}-title`} className="font-semibold">
         {title}
       </figcaption>

@@ -9,6 +9,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import DoctorCard from '../components/DoctorCard';
 import { formatDate, formatSlot } from '../utils/format';
+import { ErrorState, LoadingState } from '../components/ui/PageStates.jsx';
 
 const FILTER_KEYS = [
   'name',
@@ -293,7 +294,9 @@ export default function DoctorListPage() {
 
   return (
     <section>
-      <h1 className="text-2xl font-bold text-slate-900">Find a doctor</h1>
+      <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
+        Find a doctor
+      </h1>
       <p className="mt-2 text-base text-slate-600">
         Search by name, specialisation, clinic or consultation type.
       </p>
@@ -311,7 +314,7 @@ export default function DoctorListPage() {
           </button>
           <div
             id="filter-panel"
-            className={`${showFilters ? 'block' : 'hidden'} mt-3 rounded-lg border border-slate-300 bg-white p-4 md:mt-0 md:block`}
+            className={`${showFilters ? 'block' : 'hidden'} mt-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-card md:mt-0 md:block`}
           >
             <h2 className="mb-3 text-lg font-semibold text-slate-900">Filters</h2>
             <FilterForm
@@ -344,16 +347,10 @@ export default function DoctorListPage() {
 
           <h2 className="sr-only">Doctors</h2>
 
-          {status === 'loading' && (
-            <p role="status" className="text-base text-slate-600">
-              Loading doctors…
-            </p>
-          )}
+          {status === 'loading' && <LoadingState message="Loading doctors…" />}
 
           {status === 'error' && (
-            <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">
-              ⚠ The doctors could not be loaded. Please try again.
-            </p>
+            <ErrorState message="The doctors could not be loaded. Please try again." />
           )}
 
           {status === 'ready' && doctors.length === 0 && (

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import StatusBadge from './StatusBadge';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 const names = (list) => list.map((x) => x.name).join(', ') || '–';
 
@@ -73,7 +74,7 @@ export default function DoctorsPage() {
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Doctors</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Doctors</h1>
         <Link to="/admin/doctors/new" className="btn-primary rounded-lg px-4 py-2">
           Add doctor
         </Link>
@@ -143,13 +144,9 @@ export default function DoctorsPage() {
           {error}
         </p>
       )}
-      {!data && !error && <p className="text-slate-500">Loading…</p>}
+      {!data && !error && <LoadingState message="Loading…" />}
 
-      {data && data.doctors.length === 0 && (
-        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
-          No doctors match.
-        </p>
-      )}
+      {data && data.doctors.length === 0 && <EmptyState message="No doctors match." />}
 
       {data && data.doctors.length > 0 && (
         <>
@@ -158,7 +155,7 @@ export default function DoctorsPage() {
             {data.doctors.map((d) => (
               <li
                 key={d.id}
-                className="space-y-1 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
               >
                 <p className="font-semibold">Dr {d.fullName}</p>
                 <p>Specialisation: {d.specialisation.name}</p>
@@ -186,7 +183,7 @@ export default function DoctorsPage() {
           </ul>
 
           {/* Desktop: table */}
-          <table className="hidden w-full bg-white text-left text-sm md:table rounded-xl border border-slate-200 shadow-sm">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
             <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Name</th>

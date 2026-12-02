@@ -89,9 +89,9 @@ export default function SupportFormPage() {
       >
         ← My support requests
       </Link>
-      <h1 className="text-2xl font-bold">Contact support</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Contact support</h1>
       <p className="text-slate-600">Send the clinic a question, complaint, feedback or request.</p>
-      <p className="border-brand-600 bg-white px-3 py-2 text-sm rounded-xl border border-slate-200 shadow-sm">
+      <p className="border-brand-600 bg-white px-3 py-2 text-sm rounded-2xl border border-slate-200 shadow-card">
         ℹ Please do not include medical details. File uploads are not available.
       </p>
       {message && (

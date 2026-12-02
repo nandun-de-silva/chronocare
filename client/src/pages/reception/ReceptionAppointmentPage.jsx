@@ -10,6 +10,7 @@ import { apiFetch } from '../../api/client';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { formatSlot } from '../../utils/format';
 import SlotPicker from './SlotPicker';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 function Row({ label, children }) {
   return (
@@ -69,7 +70,7 @@ export default function ReceptionAppointmentPage() {
       ← Day list
     </Link>
   );
-  if (state === 'loading') return <p className="text-slate-600">Loading…</p>;
+  if (state === 'loading') return <LoadingState message="Loading…" />;
   if (state !== 'ready') {
     return (
       <section className="max-w-3xl space-y-4">
@@ -107,10 +108,10 @@ export default function ReceptionAppointmentPage() {
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{a.patient.name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{a.patient.name}</h1>
         <StatusBadge status={a.status} />
       </div>
-      <dl className="bg-white px-4 rounded-xl border border-slate-200 shadow-sm">
+      <dl className="bg-white px-4 rounded-2xl border border-slate-200 shadow-card">
         <Row label="Date and time">{formatSlot(a.startsAt)}</Row>
         <Row label="Reference">{a.reference}</Row>
         <Row label="Phone">{a.patient.mobileNumber}</Row>
@@ -191,7 +192,7 @@ export default function ReceptionAppointmentPage() {
       </div>
 
       {mode === 'reschedule' && (
-        <div className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="font-semibold">New time with {a.doctor.name}</h2>
           <SlotPicker
             doctorId={a.doctor.id}
@@ -220,7 +221,7 @@ export default function ReceptionAppointmentPage() {
       )}
 
       {mode === 'cancel' && (
-        <div className="space-y-3 border-red-300 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-3 border-red-300 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="font-semibold">Cancel this appointment?</h2>
           <p className="text-sm text-slate-700">
             The time will be freed for other patients. You can&apos;t undo this.

@@ -111,8 +111,8 @@ export default function LoginPage() {
 
   if (user) {
     return (
-      <section className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-        <h1 className="text-2xl font-bold">You are logged in</h1>
+      <section className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">You are logged in</h1>
         <p className="text-slate-600">Logged in as {user.fullName}.</p>
         <button type="button" onClick={logout} className="btn-secondary rounded-lg px-4 py-2">
           Log out
@@ -122,8 +122,8 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-      <h1 className="text-2xl font-bold">Log in</h1>
+    <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Log in</h1>
 
       <p className="mt-1 text-sm text-slate-600">
         New to ChronoCare?{' '}

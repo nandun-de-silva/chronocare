@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 const inputClass = 'mt-1 w-full max-w-xs rounded border border-slate-300 bg-white px-3 py-2';
 const primary =
@@ -75,7 +76,7 @@ export default function MfaSetupPage() {
       >
         ← Back to administration
       </Link>
-      <h1 className="text-2xl font-bold">Sign-in security</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Sign-in security</h1>
       {error && (
         <p
           role="alert"
@@ -84,10 +85,10 @@ export default function MfaSetupPage() {
           ⚠ {error}
         </p>
       )}
-      {!state && !error && <p className="text-slate-500">Loading…</p>}
+      {!state && !error && <LoadingState message="Loading…" />}
 
       {recoveryCodes && (
-        <div className="border-amber-400 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="border-amber-400 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="font-semibold">Save your recovery codes now</h2>
           <p className="mt-1 text-sm text-slate-600">
             They are shown only once. Each code works once if you lose your phone.
@@ -101,7 +102,7 @@ export default function MfaSetupPage() {
       )}
 
       {state && !state.enabled && !setup && (
-        <div className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <p>Two-step sign-in is off. Use a free authenticator app on your phone to turn it on.</p>
           <button type="button" onClick={start} disabled={busy} className={primary}>
             Set up authenticator app
@@ -112,7 +113,7 @@ export default function MfaSetupPage() {
       {setup && (
         <form
           onSubmit={confirm}
-          className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+          className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
         >
           <p>1. Scan this QR code with your authenticator app.</p>
           <img
@@ -146,7 +147,7 @@ export default function MfaSetupPage() {
       )}
 
       {state?.enabled && (
-        <div className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <p>
             Two-step sign-in is <strong>on</strong>. Recovery codes left: {state.recoveryCodesLeft}.
           </p>

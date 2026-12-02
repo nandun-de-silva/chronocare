@@ -10,6 +10,7 @@ import { formatSlot } from '../../utils/format';
 import ReplyForm from './ReplyForm';
 import SupportStatusBadge from './SupportStatusBadge';
 import { STATUSES, typeLabel } from './support-labels';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function StaffSupportDetailPage() {
   const { requestId } = useParams();
@@ -59,7 +60,7 @@ export default function StaffSupportDetailPage() {
     </Link>
   );
 
-  if (state === 'loading') return <p className="text-slate-500">Loading…</p>;
+  if (state === 'loading') return <LoadingState message="Loading…" />;
   if (state !== 'ready') {
     return (
       <section className="max-w-3xl space-y-4">
@@ -98,10 +99,10 @@ export default function StaffSupportDetailPage() {
         </p>
       )}
 
-      <h1 className="text-2xl font-bold">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         {r.reference} · {r.subject}
       </h1>
-      <dl className="grid grid-cols-[8rem_1fr] gap-y-2 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm">
+      <dl className="grid grid-cols-[8rem_1fr] gap-y-2 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card">
         <dt className="text-slate-600">Patient</dt>
         <dd>{r.patientName}</dd>
         <dt className="text-slate-600">Type</dt>
@@ -126,7 +127,7 @@ export default function StaffSupportDetailPage() {
       </dl>
 
       <div className="space-y-2">
-        <article className="bg-white p-3 sm:mr-16 rounded-xl border border-slate-200 shadow-sm">
+        <article className="bg-white p-3 sm:mr-16 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-sm font-semibold">
             {r.patientName} · {formatSlot(r.createdAt)}
           </h2>
@@ -158,7 +159,7 @@ export default function StaffSupportDetailPage() {
       )}
 
       {r.nextStatuses.length > 0 && (
-        <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <label className="text-sm">
             <span className="block font-medium">Change status</span>
             <select

@@ -10,18 +10,40 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
-import { StatCards, WelcomeLine } from '../components/ui/Dashboard.jsx';
+import { DashboardHero, StatCards } from '../components/ui/Dashboard.jsx';
+import { LoadingState } from '../components/ui/PageStates.jsx';
+import {
+  BuildingIcon,
+  ChartIcon,
+  ClipboardIcon,
+  DoorIcon,
+  HeartIcon,
+  ListIcon,
+  ShieldIcon,
+  StethoscopeIcon,
+  UsersIcon,
+} from '../components/ui/Icons.jsx';
 
 const LINKS = [
-  ['/admin/users', 'User accounts', 'Create, edit and deactivate accounts'],
-  ['/admin/security', 'Sign-in security', 'Your two-step sign-in'],
-  ['/admin/doctors', 'Doctors', 'Profiles, services and schedules'],
-  ['/admin/closure-requests', 'Account closure requests', 'Patients asking to close an account'],
-  ['/admin/services', 'Healthcare services', 'Services, fees and durations'],
-  ['/admin/clinics', 'Clinics', 'Addresses, phone numbers and opening hours'],
-  ['/admin/lists', 'Specialisations and consultation types', 'The lists used across the site'],
-  ['/admin/audit-log', 'Audit log', 'Who did what, and when'],
-  ['/admin/reports', 'Reports', 'Appointments and trends'],
+  ['/admin/users', UsersIcon, 'User accounts', 'Create, edit and deactivate accounts'],
+  ['/admin/security', ShieldIcon, 'Sign-in security', 'Two-step sign-in for your account'],
+  ['/admin/doctors', StethoscopeIcon, 'Doctors', 'Profiles, services and schedules'],
+  [
+    '/admin/closure-requests',
+    DoorIcon,
+    'Account closure requests',
+    'Patients asking to close an account',
+  ],
+  ['/admin/services', HeartIcon, 'Healthcare services', 'Services, fees and durations'],
+  ['/admin/clinics', BuildingIcon, 'Clinics', 'Addresses, phone numbers and opening hours'],
+  [
+    '/admin/lists',
+    ListIcon,
+    'Specialisations and consultation types',
+    'The lists used across the site',
+  ],
+  ['/admin/audit-log', ClipboardIcon, 'Audit log', 'Who did what, and when'],
+  ['/admin/reports', ChartIcon, 'Reports', 'Appointments and trends'],
 ];
 
 export default function AdminPage() {
@@ -68,29 +90,32 @@ export default function AdminPage() {
 
   return (
     <section className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold">Administration</h1>
-        <WelcomeLine user={user} />
+      <DashboardHero title="Administration" user={user}>
         <p className="text-slate-600">Only administrators can open this page.</p>
-      </div>
+      </DashboardHero>
 
       <div aria-live="polite" className="space-y-2">
         <h2 className="text-xl font-semibold">System status</h2>
         {error && <p className="text-red-700">{error}</p>}
-        {!error && !status && <p className="text-slate-600">Loading…</p>}
+        {!error && !status && <LoadingState message="Loading…" />}
         <StatCards label="Key numbers" items={cards} />
       </div>
 
       <nav aria-label="Administration">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {LINKS.map(([to, label, hint]) => (
+          {LINKS.map(([to, Icon, label, hint]) => (
             <li key={to}>
               <Link
                 to={to}
-                className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-brand-600 hover:bg-brand-50"
+                className="flex h-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card hover:border-brand-600 hover:bg-brand-50"
               >
-                <span className="font-semibold text-brand-700">{label}</span>
-                <span className="text-sm text-slate-600">{hint}</span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                  <Icon size={22} />
+                </span>
+                <span>
+                  <span className="block font-semibold text-brand-700">{label}</span>
+                  <span className="block text-sm text-slate-600">{hint}</span>
+                </span>
               </Link>
             </li>
           ))}

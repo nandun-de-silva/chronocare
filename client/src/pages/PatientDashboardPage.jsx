@@ -8,7 +8,10 @@ import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import AppointmentCard from '../components/AppointmentCard.jsx';
 import { formatSlot } from '../utils/format';
-import { StatCards, WelcomeLine } from '../components/ui/Dashboard.jsx';
+import { DashboardHero, StatCards } from '../components/ui/Dashboard.jsx';
+import StatusBadge from '../components/StatusBadge.jsx';
+import { CalendarIcon } from '../components/ui/Icons.jsx';
+import { EmptyState, ErrorState, LoadingState } from '../components/ui/PageStates.jsx';
 
 export default function PatientDashboardPage() {
   const { user } = useAuth() || {};
@@ -33,23 +36,19 @@ export default function PatientDashboardPage() {
   const firstName = user?.fullName?.split(' ')[0];
 
   if (status === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading your appointments…
-      </p>
-    );
+    return <LoadingState message="Loading your appointments…" />;
   }
 
   if (status === 'error') {
     return (
       <section>
-        <h1 className="text-2xl font-bold">Welcome{firstName ? `, ${firstName}` : ''}</h1>
-        <p
-          role="alert"
-          className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
-        >
-          ⚠ Your appointments could not be loaded. Check your connection and refresh the page.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Welcome{firstName ? `, ${firstName}` : ''}
+        </h1>
+        <ErrorState
+          message="Your appointments could not be loaded. Check your connection and refresh the page."
+          className="mt-4"
+        />
       </section>
     );
   }
@@ -58,12 +57,34 @@ export default function PatientDashboardPage() {
 
   return (
     <section>
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold">Welcome{firstName ? `, ${firstName}` : ''}</h1>
-        <WelcomeLine user={user} />
-      </div>
+      <DashboardHero title={`Welcome${firstName ? `, ${firstName}` : ''}`} user={user} />
 
-      <div className="mt-4">
+      {/* CC-120: the next appointment (the first upcoming one, already in the dashboard data). */}
+      {upcoming.length > 0 && (
+        <aside
+          aria-label="Your next appointment"
+          className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card"
+        >
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
+            <CalendarIcon size={24} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-slate-600">Your next appointment</p>
+            <p className="text-lg font-semibold text-slate-900">
+              {formatSlot(upcoming[0].startsAt)}
+            </p>
+            <p className="text-sm text-slate-700">
+              {[upcoming[0].doctor?.name, upcoming[0].clinic?.name].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+          <StatusBadge status={upcoming[0].status} />
+          <Link to={`/appointments/${upcoming[0].id}`} className="btn-primary rounded-lg">
+            Open this appointment
+          </Link>
+        </aside>
+      )}
+
+      <div className="mt-6">
         <StatCards
           label="Your numbers"
           items={[
@@ -80,15 +101,16 @@ export default function PatientDashboardPage() {
               Upcoming appointments
             </h2>
             {upcoming.length === 0 ? (
-              <div className="mt-3 rounded-lg bg-slate-100 p-4 text-slate-700">
-                <p>You have no upcoming appointments.</p>
-                <Link
-                  to="/doctors"
-                  className="mt-1 inline-block font-medium text-brand-700 underline"
-                >
-                  Find a doctor
-                </Link>
-              </div>
+              <EmptyState
+                icon={CalendarIcon}
+                className="mt-3"
+                message="You have no upcoming appointments."
+                action={
+                  <Link to="/doctors" className="btn-primary rounded-lg">
+                    Find a doctor
+                  </Link>
+                }
+              />
             ) : (
               <ul className="mt-3 space-y-3">
                 {upcoming.map((a) => (
@@ -111,7 +133,7 @@ export default function PatientDashboardPage() {
               Previous appointments
             </h2>
             {previous.length === 0 ? (
-              <p className="mt-3 text-slate-600">No previous appointments yet.</p>
+              <EmptyState message="No previous appointments yet." className="mt-3" />
             ) : (
               <>
                 <ul className="mt-3 space-y-3">
@@ -136,7 +158,7 @@ export default function PatientDashboardPage() {
               Notifications{notifications.unread > 0 ? ` (${notifications.unread} new)` : ''}
             </h2>
             {notifications.items.length === 0 ? (
-              <p className="mt-3 text-slate-600">No notifications yet.</p>
+              <EmptyState message="No notifications yet." className="mt-3" />
             ) : (
               <ul className="mt-3 space-y-2">
                 {notifications.items.map((n) => (

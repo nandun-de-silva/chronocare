@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import { DAY_NAMES, WEEK_ORDER } from './admin/clinic-hours';
+import { EmptyState, ErrorState, LoadingState } from '../components/ui/PageStates.jsx';
 
 // Monday first, as people read a week (Sunday is stored as 0).
 const mondayFirst = (hours) =>
@@ -27,24 +28,18 @@ export default function HelpPage() {
   }, []);
 
   if (state === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading help…
-      </p>
-    );
+    return <LoadingState message="Loading help…" />;
   }
   if (state === 'error') {
     return (
-      <p role="alert" className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50">
-        ⚠ The help page could not be loaded. Check your connection and try again.
-      </p>
+      <ErrorState message="The help page could not be loaded. Check your connection and try again." />
     );
   }
 
   return (
     <section className="mx-auto max-w-4xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Help</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Help</h1>
         <p className="mt-1 text-slate-700">
           Answers to common questions, and how to reach each clinic.
           {user?.role === 'PATIENT' ? (
@@ -65,13 +60,13 @@ export default function HelpPage() {
           Frequently asked questions
         </h2>
         {data.faqs.length === 0 ? (
-          <p className="mt-2 text-slate-600">No questions yet.</p>
+          <EmptyState message="No questions yet." className="mt-2" />
         ) : (
           <div className="mt-2 space-y-2">
             {data.faqs.map((f) => (
               <details
                 key={f.id}
-                className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"
+                className="bg-white p-3 rounded-2xl border border-slate-200 shadow-card"
               >
                 <summary className="cursor-pointer font-medium">{f.question}</summary>
                 <p className="mt-2 whitespace-pre-wrap text-slate-700">{f.answer}</p>
@@ -89,7 +84,7 @@ export default function HelpPage() {
           {data.clinics.map((c) => (
             <article
               key={c.id}
-              className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+              className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
             >
               <h3 className="font-semibold">{c.name}</h3>
               <p className="text-sm text-slate-700">
