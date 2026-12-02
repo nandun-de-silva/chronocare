@@ -273,10 +273,8 @@ Both apps restart by themselves when you save a file. To stop them, click in the
 
 With `npm run dev` still running:
 
-1. Open http://localhost:5173. The home page must show:
-   - **API: running**
-   - **Database: up**
-2. Open http://localhost:4000/api/health. You must see something like:
+1. Open http://localhost:5173. The home page must open with the heading **Welcome to ChronoCare**.
+2. Open http://localhost:4000/api/health. You must see `"status": "ok"` and `"database": "up"`, like this:
 
 ```json
 { "status": "ok", "service": "chronocare-api", "database": "up", "time": "..." }
@@ -425,10 +423,10 @@ Move the Jira ticket to **Done**.
 | `Invalid settings in server/.env: JWT_SECRET must be at least 32 characters` (or `PASSWORD_PEPPER ...`) | Your `server/.env` is older than CC-32 or CC-33 | Do step 3.3 |
 | `prisma:migrate` error **P1000** "Authentication failed" | Wrong password in `DATABASE_URL` | Check the password in `server/.env`, and replace special characters (3.2) |
 | `prisma:migrate` error **P1001** "Can't reach database server" | MySQL is not running | Open **Services** (Win+R, `services.msc`), find **MySQL84** (or **MySQL80** for MySQL 8.0), click **Start** and set Startup type to **Automatic** |
-| Home page shows **Database: down** | The API runs but cannot reach MySQL. Most often `server/.env` is **missing** (check with `Test-Path server\.env`, it must print `True`), or it has the wrong password (P1000), or MySQL is not running (P1001) | Create or fix `server/.env` (3.1, 3.2) or start MySQL, **then stop and restart `npm run dev`**: the API reads `server/.env` only when it starts |
+| http://localhost:4000/api/health shows `"database": "down"` | The API runs but cannot reach MySQL. Most often `server/.env` is **missing** (check with `Test-Path server\.env`, it must print `True`), or it has the wrong password (P1000), or MySQL is not running (P1001) | Create or fix `server/.env` (3.1, 3.2) or start MySQL, **then stop and restart `npm run dev`**: the API reads `server/.env` only when it starts |
 | No email in Mailpit after registering; `[server]` shows `EMAIL_SEND_FAILED ... (ECONNREFUSED)` | Mailpit is not running | Start `mailpit.exe` (1.5). Then log in as that patient and use **Send a new link** in the yellow banner |
 | The verification link says "This link is no longer valid" | The link was already used, is older than 24 hours, or a newer link was sent (only the newest works) | Log in and use **Send a new link**, then open the **newest** email |
-| Home page shows **API: not reachable** | The API crashed or did not start | Look at the `[server]` lines in the terminal for the error message |
+| http://localhost:4000/api/health does not open (or the home page cannot load doctors) | The API crashed or did not start | Look at the `[server]` lines in the terminal for the error message |
 | `EADDRINUSE: address already in use :::4000` (or 5173) | `npm run dev` is already running in another terminal | Close the other terminal. If nothing is open, run `netstat -ano \| findstr :4000`, then `taskkill /PID <number> /F` |
 | `npm run format:check` fails | A file is not in Prettier style | `npm run format`, check `git status`, commit the changed files |
 | `git push` rejected: "fetch first" or "non-fast-forward" | The branch on GitHub has a commit you do not have (often after **Update branch**) | `git pull`, then `git push` |
