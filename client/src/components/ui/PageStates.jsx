@@ -42,16 +42,18 @@ export function EmptyState({ message, action, icon: IconComponent = InboxIcon, c
   );
 }
 
-// Still loading. role="status" makes screen readers announce the text politely.
+// Still loading. role="status" makes screen readers announce the words politely. CC-125: three
+// grey skeleton bars (hidden from screen readers) pulse gently a few times above the words.
 export function LoadingState({ message = 'Loading…', className = '' }) {
   return (
-    <p role="status" className={`flex items-center gap-3 py-6 text-slate-700 ${className}`}>
-      <span
-        aria-hidden="true"
-        className="h-5 w-5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent motion-reduce:animate-none"
-      />
-      {message}
-    </p>
+    <div role="status" className={`py-6 text-slate-700 ${className}`}>
+      <div aria-hidden="true" className="cc-skeleton max-w-md space-y-2">
+        <span className="block h-3 w-2/3 rounded-full bg-slate-200" />
+        <span className="block h-3 w-full rounded-full bg-slate-200" />
+        <span className="block h-3 w-1/2 rounded-full bg-slate-200" />
+      </div>
+      <p className="mt-3">{message}</p>
+    </div>
   );
 }
 
