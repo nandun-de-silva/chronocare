@@ -236,6 +236,27 @@ describe('a reassignment', () => {
     expect(await targetOf(p)).toBe(0);
   });
 
+  it('CC-115 says that the clinic is closed when that is the reason', async () => {
+    const p = await pair();
+    const { id } = p.to.clinic;
+    let message;
+    const run = () =>
+      p.run().catch((err) => {
+        message = err.message;
+        throw err;
+      });
+
+    const result = await startBeforeCommit(
+      (tx) => tx.$queryRaw`SELECT id FROM \`Clinic\` WHERE id = ${id} FOR UPDATE`,
+      run,
+      (tx) => tx.clinic.update({ where: { id }, data: { isActive: false } }),
+    );
+
+    expect(result).toBe('NO_FREE_SLOT');
+    expect(message).toContain('clinic is no longer active');
+    expect(await targetOf(p)).toBe(0);
+  });
+
   it('is refused when the new slot is switched off at that moment', async () => {
     const p = await pair();
 
@@ -280,7 +301,10 @@ describe('a reassignment', () => {
       data: { isActive: false },
     });
 
-    expect(await settle(p.run())).toBe('NO_FREE_SLOT');
+    await expect(p.run()).rejects.toMatchObject({
+      code: 'NO_FREE_SLOT',
+      message: expect.stringContaining('service of this appointment is switched off'),
+    });
     expect(await targetOf(p)).toBe(0);
     expect(await prisma.slotAllocation.count({ where: { timeSlotId: p.from.slot.id } })).toBe(1);
 
