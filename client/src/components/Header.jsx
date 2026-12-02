@@ -7,6 +7,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/auth-context';
 import NotificationLink from './NotificationLink.jsx';
+import Logo from './ui/Logo.jsx';
 
 const linkClass = ({ isActive }) =>
   `rounded px-3 py-2 text-sm font-medium text-white max-md:flex max-md:min-h-11 max-md:items-center ${isActive ? 'bg-brand-700' : 'hover:bg-brand-700'}`;
@@ -36,17 +37,18 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-brand-600">
+    <header className="bg-brand-600 shadow-sm">
       <nav
         className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3"
         aria-label="Main"
         onKeyDown={closeOnEscape}
       >
+        {/* CC-120: the logo mark is decorative, so the link's name stays "ChronoCare". */}
         <Link
           to="/"
-          className="text-lg font-bold text-white max-md:inline-flex max-md:min-h-11 max-md:items-center"
+          className="rounded text-lg text-white max-md:inline-flex max-md:min-h-11 max-md:items-center"
         >
-          ChronoCare
+          <Logo size={30} tone="light" />
         </Link>
         <button
           type="button"
