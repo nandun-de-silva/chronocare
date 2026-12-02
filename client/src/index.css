@@ -89,3 +89,16 @@
     }
   }
 }
+
+/* CC-122: the home page hero. A soft mint ground with the faint ruled lines of a clinic's day
+   timetable (one line per half hour), so the first screen says "appointment times". Text on it
+   is brand deep #083F51 (12.4:1 on #EEF7F5) and slate-700. */
+.hero-timetable {
+  background-color: #eef7f5;
+  background-image:
+    linear-gradient(to bottom, rgb(15 110 140 / 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgb(15 110 140 / 0.05) 1px, transparent 1px);
+  background-size:
+    100% 44px,
+    160px 100%;
+}
