@@ -3,9 +3,9 @@
 - **Project:** ChronoCare – Hospital Appointment Booking System
 - **Task:** CC-98 – Performance and Load Testing Against NFR Targets
 - **Branch:** `feature/CC-98-load-tests`
-- **Testing date:** 30 November 2026
+- **Testing dates:** 30 November 2026 (first runs, Chavinda's laptop) and 2 December 2026 (repeat runs after the review, Nandun's laptop, section 12)
 - **Testing tool:** Grafana k6 v2.4.0
-- **Status:** Testing completed; performance improvements required
+- **Status:** Repeat runs done after the review of 30 Nov. NFR-PERF-01 and NFR-PERF-04 met; NFR-PERF-02 partly demonstrated; NFR-PERF-03 not met (3.4 s against 3 s)
 
 ---
 
@@ -52,7 +52,7 @@ The test-data preparation script was stored in:
 | Project drive | E: NTFS |
 | Project drive capacity | 278.83 GB |
 | Available drive space | 237.22 GB |
-| Node.js | v26.12.1 |
+| Node.js | v26.12.1 (the project and CI use Node.js 20, so results may differ slightly) |
 | npm | 11.20.0 |
 | Database | MySQL 8 |
 | Prisma | 6.19.3 |
@@ -234,6 +234,8 @@ The final successful API tests met their respective response-time thresholds.
 
 ## 6. Page-Loading Performance Under 4G
 
+**First attempt (30 Nov): the Vite development server, not the production build.** The 92 requests and 4.2 MB below come from the development server, which loads each source file separately. The production build was measured on 2 Dec (section 12.3).
+
 The frontend was tested using Google Chrome DevTools with the Network panel configured to use the **Fast 4G** throttling profile. The browser cache was disabled, and the page was reloaded to observe the initial loading behaviour.
 
 The following results were recorded:
@@ -286,11 +288,11 @@ The following command was used:
 | Tests passed | 798 |
 | Tests failed | 0 |
 
-**Result: Overall coverage target met, with a branch-coverage shortfall.**
+**Result: Target met (line coverage 81.24%).**
 
 The statement coverage of 79.81% exceeds the required 70% target. Line coverage and function coverage also exceed 70%.
 
-However, branch coverage is 67.59%, which is below the target. This indicates that some conditional paths and alternative execution branches are not yet exercised by the automated tests.
+NFR-MNT-02 asks for at least 70% of the back-end code and does not name a coverage type. Line coverage is used for the target because it counts the lines of code that the tests ran. Branch coverage (67.59%) is reported for information: it shows that some conditional paths are not yet tested.
 
 Additional tests should be written for the uncovered branches, particularly in areas with lower individual coverage. The overall statement coverage should not be interpreted as meaning that every back-end module or conditional path has sufficient coverage.
 
@@ -325,7 +327,7 @@ The following issues and improvement areas were identified.
 | ID | Observation | Classification | Recommended action |
 |---|---|---|---|
 | PERF-01 | Initial page LCP was 7.29 seconds under Fast 4G | Performance issue requiring a bug record | Optimise initial rendering and reduce loading time |
-| PERF-02 | Branch coverage was 67.59%, below 70% | Test coverage gap | Add tests for uncovered conditional branches |
+| PERF-02 | Branch coverage was 67.59% (for information; the target uses line coverage, 81.24%) | Test coverage gap | Add tests for uncovered conditional branches |
 | PERF-03 | Two `/api/auth/me` requests returned HTTP 401 during the browser test | Requires investigation | Confirm whether the responses are expected for unauthenticated users |
 | PERF-04 | `favicon.ico` returned HTTP 404 | Minor issue requiring review | Add or correctly reference the application favicon |
 | PERF-05 | Mutation-test summaries did not demonstrate 100 simultaneously active users | Testing limitation | Perform a sustained concurrency test and record active-user evidence |
@@ -360,16 +362,17 @@ The coverage report should be regenerated after these improvements.
 
 | NFR | Requirement | Evidence | Assessment |
 |---|---|---|---|
-| NFR-PERF-01 | 95% of searches within 2 seconds | Search p95: 1.78 seconds | Met in local test |
-| NFR-PERF-02 | 95% of booking, rescheduling and cancellation operations within 3 seconds | Booking p95: 1.54 seconds; rescheduling p95: 1.05 seconds; cancellation p95: 822.7 ms | Met in local tests |
-| NFR-PERF-03 | Any page usable within 3 seconds on 4G | LCP: 7.29 seconds; DOMContentLoaded: 7.10 seconds | Not demonstrated; improvement required |
-| NFR-MNT-02 | Automated tests cover at least 70% of back-end code | Statement coverage: 79.81%; line coverage: 81.24% | Met using statement coverage; branch coverage needs improvement |
+| NFR-PERF-01 | 95% of searches within 2 seconds | 2 Dec: p95 0.38 s for 26 different searches (name, specialisation, clinic, dates), 100 users for 1 minute. 30 Nov: p95 1.78 s, one unfiltered list only | Met in local test |
+| NFR-PERF-02 | 95% of booking, rescheduling and cancellation operations within 3 seconds | Response times met in both runs (2 Dec: booking flow p95 0.75 s, rescheduling 0.48 s, cancellation 0.30 s). 100 users were configured and all 100 completed, but each run ended within 0.5 s, so k6 did not record 100 users active at the same moment | Partly demonstrated |
+| NFR-PERF-03 | Any page usable within 3 seconds on 4G | 2 Dec, production build, mid-range phone profile: LCP 3.36 to 3.39 s. 30 Nov (development server): LCP 7.29 s | Not met (close); the JavaScript is sent uncompressed (section 12.3) |
+| NFR-PERF-04 | 12-month reports within 5 seconds | 2 Dec: p95 0.09 s for the 12-month appointment report, 5 administrators for 1 minute | Met in local test |
+| NFR-MNT-02 | Automated tests cover at least 70% of back-end code | Line coverage: 81.24% (statements 79.81%; branches 67.59%, for information) | Met |
 
 The API performance measurements met their respective response-time targets in the local testing environment. However, the 4G page-loading measurement indicates that further frontend optimisation is necessary.
 
 The automated test suite passed all 798 tests, and overall statement coverage exceeded the 70% target. Branch coverage remains an area for improvement.
 
-The mutation tests also require a more sustained concurrency test before making a definitive claim about 100 simultaneously active users.
+Sustained 100-user load was shown for search (100 users for 1 minute, section 12.2). For booking, rescheduling and cancellation, 100 users completed but were not shown to be active at the same moment, so NFR-PERF-02 is partly demonstrated.
 
 ## 11. Conclusion
 
@@ -383,4 +386,56 @@ However, the initial page-loading measurement under Fast 4G did not meet the 3-s
 
 Further sustained concurrency testing and additional branch-coverage tests are also recommended.
 
+The repeat runs on 2 December, after the review, used 26 different searches and added the 12-month report test (NFR-PERF-04), which met its target. The production build loaded in about 3.4 seconds on the mobile 4G profile: much faster than the first attempt on the development server, but still just above the 3-second target.
+
 Overall, the results demonstrate satisfactory API response times in the tested local environment while identifying specific areas that require further improvement.
+
+## 12. Repeat runs on 2 December 2026 (after the review)
+
+The review of 30 November asked for real searches instead of one list, a 12-month report test, the 4G test on the production build, and a clear statement on concurrency, coverage and the Node.js version. These runs answer it.
+
+### 12.1 What changed and where it ran
+
+- `prepare-fixtures.js` now prepares 26 searches from the seeded data: doctor names, specialisations, clinics, a date range, and combinations. `load-test.js` picks one at random for each request.
+- A new test type `report` asks for the appointment report for the last 12 months, grouped by month, as an administrator (NFR-PERF-04, target 5 seconds). The administrator session is created directly, so the second sign-in step is not part of the measured time.
+- Database: a fresh `chronocare_load_test_test` with the seed data (5 clinics, 50 doctors, 1,000 patients, 10,000 appointments, 40,000 time slots) and the fixtures above.
+
+| Component | Specification |
+|---|---|
+| Laptop | ASUS TUF Gaming A16 (Nandun's laptop) |
+| Processor | AMD Ryzen 7 7445HS, 6 cores, 12 threads |
+| Memory | about 16 GB |
+| Operating system | Windows 11 Pro |
+| Node.js | v26.7.0 (the project and CI use Node.js 20) |
+| Database | MySQL 8.0.46 |
+| Load-testing tool | Grafana k6 v2.4.0 |
+
+This laptop is faster than the one used on 30 November, so the two sets of times are not directly comparable.
+
+### 12.2 API results
+
+| Test | Users | Requests | Checks passed | p95 | Target | Result |
+|---|---:|---:|---:|---:|---:|---|
+| Search (26 mixed searches), 1 minute | 100 | 18,099 | 100% | 384 ms | 2,000 ms | Passed |
+| 12-month report, 1 minute | 5 | 4,257 | 100% | 88 ms | 5,000 ms | Passed |
+| Booking and confirmation (flow) | 100 | 200 | 100% | 754 ms | 3,000 ms | Passed |
+| Rescheduling | 100 | 100 | 100% | 480 ms | 3,000 ms | Passed |
+| Cancellation | 100 | 100 | 100% | 297 ms | 3,000 ms | Passed |
+
+No HTTP request failed in any run. In the search run, k6 recorded 100 active users throughout the minute (`vus` min 100, max 100). The booking, rescheduling and cancellation runs started 100 users together and each finished in under 0.5 seconds, too fast for k6 to record how many were active at the same moment.
+
+### 12.3 Page loading on the production build
+
+The production build (`npm run build`) was served by the API (`SERVE_CLIENT=true`) and opened in Chromium through Playwright with the settings that Lighthouse uses for mobile: a mid-range Android phone screen (412 x 823), the processor slowed four times, and slow 4G (150 ms latency, 1.6 Mbit/s down). The cache was off. Each page was loaded three times; the table shows the median.
+
+| Page | LCP | DOMContentLoaded | Requests | Transferred |
+|---|---:|---:|---:|---:|
+| Home (`/`) | 3.39 s | 3.23 s | 5 | 534 KB |
+| Find a doctor (`/doctors`) | 3.38 s | 3.21 s | 9 | 544 KB |
+| Log in (`/login`) | 3.36 s | 3.20 s | 4 | 533 KB |
+
+**Result: not met, but close.** The production build loads in about 3.4 seconds, against 7.29 seconds for the development server on 30 November. Most of the time is the main JavaScript file (515 KB), which the API sends uncompressed. Turning on gzip compression for the built files (136 KB with gzip, as the build reports) is the next step and is expected to bring the pages under 3 seconds; it has not been measured yet.
+
+### 12.4 Raw output
+
+The k6 summaries and the page-loading measurements of 2 December are in `docs/testing/performance-2026-12-02/`.

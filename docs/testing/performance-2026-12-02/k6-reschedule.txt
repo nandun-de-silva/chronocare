@@ -1,0 +1,32 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: load-test.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 2m30s max duration (incl. graceful stop):
+              * load_test: 1 iterations for each of 100 VUs (maxDuration: 2m0s, gracefulStop: 30s)
+  █ THRESHOLDS 
+    checks
+    ✓ 'rate>0.95' rate=100.00%
+    http_req_duration
+    ✓ 'p(95)<3000' p(95)=480.35ms
+  █ TOTAL RESULTS 
+    checks_total.......: 100     199.440569/s
+    checks_succeeded...: 100.00% 100 out of 100
+    checks_failed......: 0.00%   0 out of 100
+    ✓ rescheduling returns HTTP 200
+    HTTP
+    http_req_duration..............: avg=307.93ms min=139.24ms med=312.9ms  max=482.82ms p(90)=466.73ms p(95)=480.35ms
+      { expected_response:true }...: avg=307.93ms min=139.24ms med=312.9ms  max=482.82ms p(90)=466.73ms p(95)=480.35ms
+    http_req_failed................: 0.00%  0 out of 100
+    http_reqs......................: 100    199.440569/s
+    EXECUTION
+    iteration_duration.............: avg=323.46ms min=153.74ms med=328.04ms max=500.85ms p(90)=482.98ms p(95)=497.83ms
+    iterations.....................: 100    199.440569/s
+    NETWORK
+    data_received..................: 115 kB 229 kB/s
+    data_sent......................: 53 kB  106 kB/s
+load_test ✓ [ 100% ] 100 VUs  0m00.5s/2m0s  100/100 iters, 1 per VU
