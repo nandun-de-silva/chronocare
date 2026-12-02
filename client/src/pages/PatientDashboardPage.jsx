@@ -160,7 +160,7 @@ export default function PatientDashboardPage() {
                 <li key={s.id}>
                   <Link
                     to={`/doctors?serviceId=${s.id}`}
-                    className="inline-block rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-800 hover:bg-slate-200"
+                    className="inline-block rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-800 hover:bg-slate-200 max-md:inline-flex max-md:items-center"
                   >
                     {s.name}
                   </Link>

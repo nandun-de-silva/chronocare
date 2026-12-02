@@ -91,13 +91,19 @@ export default function HelpPage() {
               </p>
               <p className="mt-1 text-sm">
                 Phone:{' '}
-                <a href={`tel:${c.phoneNumber}`} className="text-brand-700 underline">
+                <a
+                  href={`tel:${c.phoneNumber}`}
+                  className="text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+                >
                   {c.phoneNumber}
                 </a>
               </p>
               <p className="text-sm">
                 Email:{' '}
-                <a href={`mailto:${c.email}`} className="text-brand-700 underline">
+                <a
+                  href={`mailto:${c.email}`}
+                  className="text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+                >
                   {c.email}
                 </a>
               </p>

@@ -51,7 +51,10 @@ export default function StaffSupportDetailPage() {
   }
 
   const back = (
-    <Link to="/staff/support" className="text-sm text-brand-600 underline">
+    <Link
+      to="/staff/support"
+      className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+    >
       ← Support requests
     </Link>
   );
