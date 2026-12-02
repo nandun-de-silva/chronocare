@@ -143,7 +143,10 @@ export default function UserFormPage() {
   if (!isNew && !user) {
     return (
       <section className="mx-auto max-w-2xl space-y-3">
-        <Link to="/admin/users" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin/users"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to user accounts
         </Link>
         <p role={problem ? 'alert' : undefined} className="text-slate-600">
@@ -158,10 +161,15 @@ export default function UserFormPage() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-4">
-      <Link to="/admin/users" className="text-sm text-brand-600 underline">
+      <Link
+        to="/admin/users"
+        className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+      >
         ← Back to user accounts
       </Link>
-      <h1 className="text-3xl font-bold">{isNew ? 'Add staff account' : 'Edit user account'}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {isNew ? 'Add staff account' : 'Edit user account'}
+      </h1>
       {user && <StatusBadge status={user.status} locked={user.locked} />}
 
       {(message || (createdNow && !problem)) && (
@@ -181,14 +189,18 @@ export default function UserFormPage() {
         </p>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-lg bg-white p-6 shadow">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
+      >
         <Field label="Full name (required)" name="fullName" error={errors.fullName}>
           <input
             id="fullName"
             name="fullName"
             value={form.fullName}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="Email address (required)" name="email" error={errors.email}>
@@ -198,7 +210,7 @@ export default function UserFormPage() {
             type="email"
             value={form.email}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="Role (required)" name="role" error={errors.role}>
@@ -208,7 +220,7 @@ export default function UserFormPage() {
               name="role"
               value={form.role}
               onChange={update}
-              className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg mt-1 px-3 py-2"
             >
               {STAFF_ROLES.map((r) => (
                 <option key={r} value={r}>
@@ -251,11 +263,7 @@ export default function UserFormPage() {
         )}
 
         <div className="flex flex-wrap gap-2">
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-          >
+          <button type="submit" disabled={busy} className="btn-primary rounded-lg px-4 py-2">
             {isNew ? 'Create account and send setup link' : 'Save changes'}
           </button>
           {user?.status === 'PENDING_SETUP' && (
@@ -263,7 +271,7 @@ export default function UserFormPage() {
               type="button"
               disabled={busy}
               onClick={() => action(`/admin/users/${id}/resend-setup`)}
-              className="rounded border border-brand-600 px-4 py-2 text-brand-600 disabled:opacity-60"
+              className="btn-secondary rounded-lg px-4 py-2"
             >
               Resend setup link
             </button>
@@ -273,7 +281,7 @@ export default function UserFormPage() {
               type="button"
               disabled={busy}
               onClick={() => action(`/admin/users/${id}/unlock`, 'Account unlocked.')}
-              className="rounded border border-brand-600 px-4 py-2 text-brand-600 disabled:opacity-60"
+              className="btn-secondary rounded-lg px-4 py-2"
             >
               Unlock account
             </button>
@@ -282,7 +290,7 @@ export default function UserFormPage() {
       </form>
 
       {user && user.role !== 'DOCTOR' && user.status !== 'DEACTIVATED' && (
-        <div className="space-y-2 rounded-lg border border-red-300 bg-white p-6">
+        <div className="space-y-2 border-red-300 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Deactivate account</h2>
           <p className="text-sm text-slate-700">
             The user can no longer log in. Their records and appointment history are kept, and you
@@ -301,7 +309,7 @@ export default function UserFormPage() {
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                className="rounded border border-slate-400 px-4 py-2"
+                className="btn-secondary rounded-lg px-4 py-2"
               >
                 Cancel
               </button>
@@ -323,7 +331,7 @@ export default function UserFormPage() {
           type="button"
           disabled={busy}
           onClick={() => action(`/admin/users/${id}/reactivate`, 'Account reactivated.')}
-          className="rounded border border-brand-600 px-4 py-2 text-brand-600 disabled:opacity-60"
+          className="btn-secondary rounded-lg px-4 py-2"
         >
           Reactivate account
         </button>

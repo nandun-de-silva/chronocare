@@ -15,6 +15,7 @@ import {
   groupSlotsByDate,
 } from '../DoctorProfilePage.jsx';
 import { formatSlot } from '../../utils/format';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 const errorMessage = (body, fallback) => body?.error?.message || fallback;
 
@@ -122,18 +123,19 @@ export default function RescheduleAppointmentPage() {
   );
 
   if (status === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading the free times…
-      </p>
-    );
+    return <LoadingState message="Loading the free times…" />;
   }
   if (status !== 'ready' && status !== 'closed') {
     return (
       <section className="mx-auto max-w-2xl">
         {back}
-        <h1 className="mt-2 text-2xl font-bold">Reschedule appointment</h1>
-        <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-red-800">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+          Reschedule appointment
+        </h1>
+        <p
+          role="alert"
+          className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠{' '}
           {status === 'not-found'
             ? 'We could not find this appointment in your account.'
@@ -151,7 +153,9 @@ export default function RescheduleAppointmentPage() {
     return (
       <section className="mx-auto max-w-2xl">
         {back}
-        <h1 className="mt-2 text-2xl font-bold">Reschedule appointment</h1>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+          Reschedule appointment
+        </h1>
         <p role="alert" className="mt-4 rounded border border-brand-600 bg-brand-50 px-3 py-2">
           This appointment can no longer be changed online.
           {a.upcoming && phone ? ` Please call ${a.clinic.name} on ${phone}.` : ''}
@@ -169,10 +173,12 @@ export default function RescheduleAppointmentPage() {
     <section className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-3">
       <div className="lg:col-span-2">
         {back}
-        <h1 className="mt-2 text-2xl font-bold">Reschedule appointment</h1>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+          Reschedule appointment
+        </h1>
 
         <h2 className="mt-4 text-sm font-medium text-slate-600">Current appointment</h2>
-        <div className="mt-1 rounded-lg border border-slate-300 bg-white p-4">
+        <div className="mt-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <div className="flex items-start justify-between gap-2">
             <p className="font-semibold">{formatSlot(a.startsAt)}</p>
             <StatusBadge status={a.status} />
@@ -246,7 +252,10 @@ export default function RescheduleAppointmentPage() {
         </p>
 
         {error && (
-          <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-red-800">
+          <p
+            role="alert"
+            className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+          >
             ⚠ {error}
           </p>
         )}
@@ -256,7 +265,7 @@ export default function RescheduleAppointmentPage() {
             type="button"
             onClick={save}
             disabled={!slotId || saving}
-            className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+            className="btn-primary rounded-lg px-4 py-2"
           >
             {saving ? 'Rescheduling…' : 'Reschedule appointment'}
           </button>

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
 
 const EMPTY = {
   fullName: '',
@@ -56,7 +57,7 @@ function WalkInForm({ onRegistered }) {
         value={form[name]}
         onChange={set(name)}
         aria-invalid={Boolean(errors[name])}
-        className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+        className="cc-input rounded-lg mt-1 px-3 py-2"
         {...props}
       />
       {errors[name] && <span className="block text-xs text-red-700">⚠ {errors[name][0]}</span>}
@@ -66,7 +67,7 @@ function WalkInForm({ onRegistered }) {
   return (
     <form
       onSubmit={save}
-      className="space-y-3 rounded-lg border border-slate-300 bg-white p-4"
+      className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
       aria-labelledby="walk-in-heading"
     >
       <h2 id="walk-in-heading" className="text-lg font-semibold">
@@ -87,15 +88,14 @@ function WalkInForm({ onRegistered }) {
         <p className="text-xs text-red-700">⚠ {errors.privacyConsent[0]}</p>
       )}
       {error && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={saving}
-        className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-      >
+      <button type="submit" disabled={saving} className="btn-primary rounded-lg px-4 py-2">
         {saving ? 'Registering…' : 'Register patient'}
       </button>
     </form>
@@ -125,7 +125,7 @@ export default function ReceptionPatientsPage() {
 
   return (
     <section className="max-w-4xl space-y-4">
-      <h1 className="text-2xl font-bold">Find patient</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Find patient</h1>
       <form onSubmit={search} className="flex flex-wrap items-end gap-2">
         <label className="text-sm">
           <span className="block font-medium">Name, phone, reference, NIC or passport</span>
@@ -133,13 +133,10 @@ export default function ReceptionPatientsPage() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="mt-1 w-72 rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 w-72 px-3 py-2 w-auto"
           />
         </label>
-        <button
-          type="submit"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
+        <button type="submit" className="btn-primary rounded-lg px-4 py-2">
           Search
         </button>
         <button
@@ -152,7 +149,10 @@ export default function ReceptionPatientsPage() {
       </form>
 
       {message && (
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-green-800">
+        <p
+          role="status"
+          className="px-3 py-2 text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ {message}
         </p>
       )}
@@ -170,19 +170,22 @@ export default function ReceptionPatientsPage() {
 
       {state === 'loading' && <p className="text-slate-600">Searching…</p>}
       {state === 'error' && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ The search did not work. Please try again.
         </p>
       )}
       {state === 'ready' && results.length === 0 && (
-        <p className="text-slate-600">No patient found. You can register them as a walk-in.</p>
+        <EmptyState message="No patient found. You can register them as a walk-in." />
       )}
       {state === 'ready' && results.length > 0 && (
         <ul className="space-y-2">
           {results.map((p) => (
             <li
               key={p.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white p-3"
+              className="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-card"
             >
               <div>
                 <p className="font-medium">{p.name}</p>
@@ -195,7 +198,7 @@ export default function ReceptionPatientsPage() {
               <Link
                 to={`/reception/book/${p.id}`}
                 state={{ patient: { id: p.id, name: p.name } }}
-                className="rounded bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                className="btn-primary rounded-lg px-3 py-2 text-sm"
               >
                 Book
               </Link>

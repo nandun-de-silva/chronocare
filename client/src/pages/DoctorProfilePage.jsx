@@ -6,6 +6,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import { formatFee } from '../utils/format';
+import { LoadingState } from '../components/ui/PageStates.jsx';
+import { EmptyState } from '../components/ui/PageStates.jsx';
+import { CalendarIcon } from '../components/ui/Icons.jsx';
 
 const COLOMBO_TIME_ZONE = 'Asia/Colombo';
 // How far ahead the page looks for free slots. The API allows at most 31 days.
@@ -72,8 +75,8 @@ export function groupSlotsByDate(slots) {
 
 function NotAvailable({ message }) {
   return (
-    <section className="mx-auto max-w-xl rounded-lg border border-slate-300 bg-white p-6">
-      <h1 className="text-2xl font-bold text-slate-900">{message}</h1>
+    <section className="mx-auto max-w-xl bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+      <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">{message}</h1>
       <p className="mt-2 text-slate-700">
         The profile you opened is not shown any more. You can find another doctor instead.
       </p>
@@ -151,11 +154,7 @@ export default function DoctorProfilePage() {
   }, [doctorId]);
 
   if (status === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading the doctor profile and free times…
-      </p>
-    );
+    return <LoadingState message="Loading the doctor profile and free times…" />;
   }
 
   if (status === 'not-available') {
@@ -165,7 +164,9 @@ export default function DoctorProfilePage() {
   if (status === 'error') {
     return (
       <section className="mx-auto max-w-xl">
-        <h1 className="text-2xl font-bold text-slate-900">Doctor profile</h1>
+        <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
+          Doctor profile
+        </h1>
         <div role="alert" className="mt-4 rounded-lg border border-red-300 bg-red-50 p-4">
           <p className="text-red-800">⚠ {message}</p>
           <p className="mt-1 text-sm text-red-700">
@@ -205,19 +206,26 @@ export default function DoctorProfilePage() {
           ← Back to Find a doctor
         </Link>
 
-        <div className="mt-3 rounded-lg border border-slate-300 bg-white p-5">
-          <h1 className="text-2xl font-bold text-slate-900">{doctor.name}</h1>
+        <div className="mt-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-card">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
+            {doctor.name}
+          </h1>
           <p className="mt-1 text-lg text-slate-700">{doctor.specialisation?.name}</p>
           {doctor.biography && <p className="mt-3 text-slate-600">{doctor.biography}</p>}
         </div>
 
         <h2 className="mt-6 text-lg font-semibold text-slate-900">Dates with free slots</h2>
         {dates.length === 0 ? (
-          <div role="status" className="mt-3 rounded-lg bg-slate-100 p-4 text-slate-700">
-            <p>No free times in the next {DAYS_AHEAD} days.</p>
-            <Link to="/doctors" className="mt-1 inline-block font-medium text-brand-700 underline">
-              Search for other doctors
-            </Link>
+          <div role="status" className="mt-3">
+            <EmptyState
+              icon={CalendarIcon}
+              message={<>No free times in the next {DAYS_AHEAD} days.</>}
+              action={
+                <Link to="/doctors" className="font-medium text-brand-700 underline">
+                  Search for other doctors
+                </Link>
+              }
+            />
           </div>
         ) : (
           <>

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import StatusBadge from './StatusBadge';
 import { ROLE_NAMES, STATUS } from './user-labels';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 const clinicText = (user) => user.clinics.map((c) => c.name).join(', ') || '–';
 
@@ -54,16 +55,16 @@ export default function UserAccountsPage() {
   return (
     <section className="space-y-4">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to administration
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">User accounts</h1>
-        <Link
-          to="/admin/users/new"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">User accounts</h1>
+        <Link to="/admin/users/new" className="btn-primary rounded-lg px-4 py-2">
           Add staff account
         </Link>
       </div>
@@ -78,7 +79,7 @@ export default function UserAccountsPage() {
           placeholder="🔍 Search by name or email"
           value={search}
           onChange={filter(setSearch)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         />
         <label className="sr-only" htmlFor="role-filter">
           Role
@@ -87,7 +88,7 @@ export default function UserAccountsPage() {
           id="role-filter"
           value={role}
           onChange={filter(setRole)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         >
           <option value="">Role: All</option>
           {Object.entries(ROLE_NAMES).map(([code, name]) => (
@@ -103,7 +104,7 @@ export default function UserAccountsPage() {
           id="status-filter"
           value={status}
           onChange={filter(setStatus)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         >
           <option value="">Status: All</option>
           {Object.entries(STATUS).map(([code, s]) => (
@@ -119,18 +120,19 @@ export default function UserAccountsPage() {
           {error}
         </p>
       )}
-      {!data && !error && <p className="text-slate-500">Loading…</p>}
+      {!data && !error && <LoadingState message="Loading…" />}
 
-      {data && data.users.length === 0 && (
-        <p className="rounded bg-white p-4 text-slate-600 shadow">No accounts match.</p>
-      )}
+      {data && data.users.length === 0 && <EmptyState message="No accounts match." />}
 
       {data && data.users.length > 0 && (
         <>
           {/* Phone: one card per user */}
           <ul className="space-y-3 md:hidden">
             {data.users.map((u) => (
-              <li key={u.id} className="space-y-1 rounded-lg bg-white p-4 text-sm shadow">
+              <li
+                key={u.id}
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
+              >
                 <p className="font-semibold">{u.fullName}</p>
                 <p>Email: {u.email}</p>
                 <p>Role: {ROLE_NAMES[u.role]}</p>
@@ -139,7 +141,7 @@ export default function UserAccountsPage() {
                 <p>
                   <Link
                     to={`/admin/users/${u.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="btn-secondary rounded-lg mt-2 inline-block px-4 py-1 max-md:inline-flex max-md:items-center"
                     aria-label={`Edit ${u.fullName}`}
                   >
                     Edit
@@ -150,8 +152,8 @@ export default function UserAccountsPage() {
           </ul>
 
           {/* Desktop: table */}
-          <table className="hidden w-full rounded-lg bg-white text-left text-sm shadow md:table">
-            <thead className="bg-slate-100">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
+            <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Name</th>
                 <th className="p-3">Email</th>
@@ -176,7 +178,7 @@ export default function UserAccountsPage() {
                   <td className="p-3">
                     <Link
                       to={`/admin/users/${u.id}`}
-                      className="rounded border border-brand-600 px-4 py-1 text-brand-600"
+                      className="btn-secondary rounded-lg px-4 py-1"
                       aria-label={`Edit ${u.fullName}`}
                     >
                       Edit
@@ -204,7 +206,7 @@ export default function UserAccountsPage() {
                 type="button"
                 disabled={last >= data.total}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded border border-brand-600 px-4 py-1 text-brand-600 disabled:opacity-40"
+                className="btn-secondary rounded-lg px-4 py-1 disabled:opacity-40"
               >
                 Next
               </button>

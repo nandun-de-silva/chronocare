@@ -10,6 +10,7 @@ import { formatSlot } from '../../utils/format';
 import ReplyForm from './ReplyForm';
 import SupportStatusBadge from './SupportStatusBadge';
 import { STATUSES, typeLabel } from './support-labels';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function StaffSupportDetailPage() {
   const { requestId } = useParams();
@@ -51,17 +52,23 @@ export default function StaffSupportDetailPage() {
   }
 
   const back = (
-    <Link to="/staff/support" className="text-sm text-brand-600 underline">
+    <Link
+      to="/staff/support"
+      className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+    >
       ← Support requests
     </Link>
   );
 
-  if (state === 'loading') return <p className="text-slate-500">Loading…</p>;
+  if (state === 'loading') return <LoadingState message="Loading…" />;
   if (state !== 'ready') {
     return (
       <section className="max-w-3xl space-y-4">
         {back}
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠{' '}
           {state === 'not-found'
             ? 'We could not find that support request among yours.'
@@ -76,20 +83,26 @@ export default function StaffSupportDetailPage() {
     <section className="max-w-3xl space-y-4">
       {back}
       {message && (
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-sm text-green-800">
+        <p
+          role="status"
+          className="px-3 py-2 text-sm text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ {message}
         </p>
       )}
       {actionError && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {actionError}
         </p>
       )}
 
-      <h1 className="text-2xl font-bold">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         {r.reference} · {r.subject}
       </h1>
-      <dl className="grid grid-cols-[8rem_1fr] gap-y-2 rounded-lg border border-slate-300 bg-white p-4 text-sm">
+      <dl className="grid grid-cols-[8rem_1fr] gap-y-2 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card">
         <dt className="text-slate-600">Patient</dt>
         <dd>{r.patientName}</dd>
         <dt className="text-slate-600">Type</dt>
@@ -106,13 +119,15 @@ export default function StaffSupportDetailPage() {
         <dd className="flex flex-wrap items-center gap-2">
           <SupportStatusBadge status={r.status} />
           {r.escalated && (
-            <span className="rounded bg-red-100 px-2 text-xs text-red-800">Escalated</span>
+            <span className="px-2 text-xs text-red-800 rounded-lg border border-red-200 bg-red-50">
+              Escalated
+            </span>
           )}
         </dd>
       </dl>
 
       <div className="space-y-2">
-        <article className="rounded-lg border border-slate-300 bg-white p-3 sm:mr-16">
+        <article className="bg-white p-3 sm:mr-16 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-sm font-semibold">
             {r.patientName} · {formatSlot(r.createdAt)}
           </h2>
@@ -144,13 +159,13 @@ export default function StaffSupportDetailPage() {
       )}
 
       {r.nextStatuses.length > 0 && (
-        <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-300 bg-white p-4">
+        <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <label className="text-sm">
             <span className="block font-medium">Change status</span>
             <select
               value={nextStatus}
               onChange={(e) => setNextStatus(e.target.value)}
-              className="mt-1 rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg mt-1 px-3 py-2 w-auto"
             >
               <option value="">Choose a status</option>
               {r.nextStatuses.map((s) => (
@@ -170,7 +185,7 @@ export default function StaffSupportDetailPage() {
                 'The status is changed. The patient has been told.',
               )
             }
-            className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+            className="btn-primary rounded-lg px-4 py-2"
           >
             Save status
           </button>

@@ -58,23 +58,22 @@ export default function VerifyEmailPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md space-y-4 rounded-lg bg-white p-6 shadow">
+    <section className="mx-auto max-w-md space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
       {state === 'done' ? (
         <>
-          <h1 className="text-2xl font-bold">Email address verified</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Email address verified</h1>
           <p role="status" className="text-slate-700">
             {message}
           </p>
-          <Link
-            to={user ? '/' : '/login'}
-            className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-          >
+          <Link to={user ? '/' : '/login'} className="btn-primary rounded-lg px-4 py-2">
             {user ? 'Go to the home page' : 'Log in'}
           </Link>
         </>
       ) : state === 'invalid' ? (
         <>
-          <h1 className="text-2xl font-bold">This link is no longer valid</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            This link is no longer valid
+          </h1>
           <p role="alert" className="text-slate-700">
             The link has already been used, has expired or is not complete.
           </p>
@@ -84,14 +83,16 @@ export default function VerifyEmailPage() {
               : 'Log in and select "Send a new link" to get a new one.'}
           </p>
           {!user && (
-            <Link to="/login" className="text-brand-600 underline">
+            <Link to="/login" className="text-brand-700 underline">
               Log in
             </Link>
           )}
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-bold">Confirm your email address</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Confirm your email address
+          </h1>
           <p className="text-slate-700">
             Select the button to confirm that this email address is yours. You need to do this
             before you can book appointments.
@@ -108,7 +109,7 @@ export default function VerifyEmailPage() {
             type="button"
             onClick={confirm}
             disabled={state === 'sending'}
-            className="w-full rounded bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+            className="btn-primary rounded-lg w-full py-2"
           >
             {state === 'sending' ? 'Confirming…' : 'Confirm my email'}
           </button>

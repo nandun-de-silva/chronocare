@@ -47,6 +47,25 @@ describe('AuditLogPage', () => {
     expect(screen.queryByRole('button', { name: /edit|delete/i })).toBeNull();
   });
 
+  it.each([
+    ['results=20', 'Patient search (20 matches)'],
+    ['results=1', 'Patient search (1 match)'],
+    ['results=0', 'Patient search (0 matches)'],
+  ])('CC-112 shows a patient search stored as %s as "%s"', async (recordId, text) => {
+    const entry = { ...ENTRY, action: 'PATIENT_SEARCH', recordType: 'Patient', recordId };
+    apiFetch.mockResolvedValue(reply(200, { ...PAGE, entries: [entry] }));
+    show();
+    expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/results=/)).toBeNull();
+  });
+
+  it('CC-112 keeps the record number of every other action', async () => {
+    const entry = { ...ENTRY, action: 'PATIENT_RECORD_VIEWED', recordType: 'Patient' };
+    apiFetch.mockResolvedValue(reply(200, { ...PAGE, entries: [entry] }));
+    show();
+    expect((await screen.findAllByText('Patient #42')).length).toBeGreaterThan(0);
+  });
+
   it('sends the chosen action to the API', async () => {
     show();
     await screen.findByRole('option', { name: 'Role changed' });

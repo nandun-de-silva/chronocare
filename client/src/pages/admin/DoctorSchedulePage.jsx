@@ -11,6 +11,8 @@ import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client';
 import AffectedAppointments from './AffectedAppointments';
 import { DAY_NAMES, hoursText } from './clinic-hours';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
+import { CalendarIcon } from '../../components/ui/Icons.jsx';
 
 const EMPTY = { clinicId: '', date: '', startTime: '09:00', endTime: '12:00', slotLength: '15' };
 
@@ -153,7 +155,10 @@ export default function DoctorSchedulePage() {
   if (!data) {
     return (
       <section className="mx-auto max-w-3xl space-y-3">
-        <Link to="/admin/doctors" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin/doctors"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to doctors
         </Link>
         <p role={problem ? 'alert' : undefined} className="text-slate-600">
@@ -176,10 +181,15 @@ export default function DoctorSchedulePage() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <Link to="/admin/doctors" className="text-sm text-brand-600 underline">
+      <Link
+        to="/admin/doctors"
+        className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+      >
         ← Back to doctors
       </Link>
-      <h1 className="text-3xl font-bold">Schedule: Dr {data.doctor.fullName}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        Schedule: Dr {data.doctor.fullName}
+      </h1>
 
       {message && (
         <p
@@ -206,7 +216,7 @@ export default function DoctorSchedulePage() {
       {data.doctor.isActive && data.clinics.length === 0 && (
         <p className="rounded bg-slate-100 p-3 text-sm">
           This doctor is not linked to an active clinic yet. Link a clinic on the{' '}
-          <Link to={`/admin/doctors/${id}`} className="text-brand-600 underline">
+          <Link to={`/admin/doctors/${id}`} className="text-brand-700 underline">
             doctor&apos;s page
           </Link>{' '}
           first.
@@ -214,7 +224,7 @@ export default function DoctorSchedulePage() {
       )}
 
       {blocked && (
-        <div className="space-y-3 rounded-lg border border-red-300 bg-white p-4">
+        <div className="space-y-3 border-red-300 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <AffectedAppointments
             listPath={`/admin/sessions/${blocked.sessionId}/affected-appointments?appointmentIds=${blocked.ids.join(',')}`}
           />
@@ -223,7 +233,7 @@ export default function DoctorSchedulePage() {
               type="button"
               disabled={busy}
               onClick={blocked.retry}
-              className="rounded bg-brand-600 px-4 py-2 font-medium text-white disabled:opacity-60"
+              className="btn-primary rounded-lg px-4 py-2"
             >
               Try the change again
             </button>
@@ -233,7 +243,7 @@ export default function DoctorSchedulePage() {
                 setBlocked(null);
                 setProblem('');
               }}
-              className="rounded border border-slate-400 px-4 py-2"
+              className="btn-secondary rounded-lg px-4 py-2"
             >
               Leave it
             </button>
@@ -241,7 +251,7 @@ export default function DoctorSchedulePage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow">
+      <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
         <div>
           <label htmlFor="from" className="block text-sm font-medium">
             From
@@ -251,7 +261,7 @@ export default function DoctorSchedulePage() {
             type="date"
             value={range.from || data.from}
             onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))}
-            className="rounded border border-slate-300 px-2 py-1"
+            className="cc-input rounded-lg px-2 py-1 w-auto"
           />
         </div>
         <div>
@@ -263,7 +273,7 @@ export default function DoctorSchedulePage() {
             type="date"
             value={range.to || data.to}
             onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))}
-            className="rounded border border-slate-300 px-2 py-1"
+            className="cc-input rounded-lg px-2 py-1 w-auto"
           />
         </div>
         {canAdd && !form && (
@@ -273,7 +283,7 @@ export default function DoctorSchedulePage() {
               setBlocked(null);
               setForm({ ...EMPTY, clinicId: String(data.clinics[0].id) });
             }}
-            className="ml-auto rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
+            className="btn-primary rounded-lg ml-auto px-4 py-2"
           >
             Add session
           </button>
@@ -281,7 +291,11 @@ export default function DoctorSchedulePage() {
       </div>
 
       {form && (
-        <form onSubmit={save} noValidate className="space-y-3 rounded-lg bg-white p-6 shadow">
+        <form
+          onSubmit={save}
+          noValidate
+          className="space-y-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
+        >
           <h2 className="text-lg font-semibold">
             {form.sessionId ? 'Edit session' : 'Add session'}
           </h2>
@@ -291,7 +305,7 @@ export default function DoctorSchedulePage() {
               name="clinicId"
               value={form.clinicId}
               onChange={update}
-              className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg mt-1 px-3 py-2"
             >
               {data.clinics.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -307,7 +321,7 @@ export default function DoctorSchedulePage() {
               type="date"
               value={form.date}
               onChange={update}
-              className="mt-1 rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg mt-1 px-3 py-2 w-auto"
             />
           </Field>
           {chosenClinic && form.date && (
@@ -324,7 +338,7 @@ export default function DoctorSchedulePage() {
                 type="time"
                 value={form.startTime}
                 onChange={update}
-                className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+                className="cc-input rounded-lg mt-1 px-3 py-2"
               />
             </Field>
             <Field label="End time" name="endTime" error={errors.endTime}>
@@ -334,7 +348,7 @@ export default function DoctorSchedulePage() {
                 type="time"
                 value={form.endTime}
                 onChange={update}
-                className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+                className="cc-input rounded-lg mt-1 px-3 py-2"
               />
             </Field>
             <Field label="Slot length (minutes)" name="slotLength" error={errors.slotLength}>
@@ -347,16 +361,12 @@ export default function DoctorSchedulePage() {
                 step="5"
                 value={form.slotLength}
                 onChange={update}
-                className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+                className="cc-input rounded-lg mt-1 px-3 py-2"
               />
             </Field>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-            >
+            <button type="submit" disabled={busy} className="btn-primary rounded-lg px-4 py-2">
               Save session
             </button>
             <button
@@ -366,7 +376,7 @@ export default function DoctorSchedulePage() {
                 setErrors({});
                 setProblem('');
               }}
-              className="rounded border border-slate-400 px-4 py-2"
+              className="btn-secondary rounded-lg px-4 py-2"
             >
               Cancel
             </button>
@@ -375,12 +385,20 @@ export default function DoctorSchedulePage() {
       )}
 
       {days.length === 0 ? (
-        <p className="rounded bg-white p-4 text-slate-600 shadow">
-          No sessions between {dayLabel(data.from)} and {dayLabel(data.to)}.
-        </p>
+        <EmptyState
+          icon={CalendarIcon}
+          message={
+            <>
+              No sessions between {dayLabel(data.from)} and {dayLabel(data.to)}.
+            </>
+          }
+        />
       ) : (
         days.map((day) => (
-          <div key={day.date} className="rounded-lg bg-white p-4 shadow">
+          <div
+            key={day.date}
+            className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
+          >
             <h2 className="font-semibold">{dayLabel(day.date)}</h2>
             <ul className="mt-2 space-y-2">
               {day.sessions.map((s) => (
@@ -398,7 +416,7 @@ export default function DoctorSchedulePage() {
                         type="button"
                         onClick={() => edit(s)}
                         aria-label={`Edit the session on ${dayLabel(s.date)} at ${s.startTime}`}
-                        className="rounded border border-brand-600 px-3 py-1 text-brand-600"
+                        className="btn-secondary rounded-lg px-3 py-1"
                       >
                         Edit
                       </button>
@@ -415,7 +433,7 @@ export default function DoctorSchedulePage() {
                           <button
                             type="button"
                             onClick={() => setRemoving(null)}
-                            className="rounded border border-slate-400 px-3 py-1"
+                            className="btn-secondary rounded-lg px-3 py-1"
                           >
                             Keep it
                           </button>

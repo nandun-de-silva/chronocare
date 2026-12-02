@@ -5,12 +5,10 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import { formatSlot } from '../../utils/format';
-import { actionLabel } from './audit-labels';
+import { actionLabel, recordText } from './audit-labels';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 const inputClass = 'rounded border border-slate-300 bg-white px-3 py-2';
-
-const recordText = (entry) =>
-  entry.recordId ? `${entry.recordType} #${entry.recordId}` : entry.recordType || '–';
 
 export default function AuditLogPage() {
   const [search, setSearch] = useState('');
@@ -69,12 +67,15 @@ export default function AuditLogPage() {
   return (
     <section className="space-y-4">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to administration
         </Link>
       </p>
       <div>
-        <h1 className="text-3xl font-bold">Audit log</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Audit log</h1>
         <p className="mt-1 text-sm text-slate-600">
           Read only. Entries cannot be edited or deleted.
         </p>
@@ -139,16 +140,19 @@ export default function AuditLogPage() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {error}
         </p>
       )}
-      {!error && !data && <p className="text-slate-500">Loading…</p>}
+      {!error && !data && <LoadingState message="Loading…" />}
 
       {data && data.entries.length === 0 && (
-        <div className="rounded bg-white p-4 text-slate-600 shadow">
+        <div className="bg-white p-4 text-slate-600 rounded-2xl border border-slate-200 shadow-card">
           <p>No entries match these filters.</p>
-          <button type="button" onClick={clearFilters} className="mt-2 text-brand-600 underline">
+          <button type="button" onClick={clearFilters} className="mt-2 text-brand-700 underline">
             Clear filters
           </button>
         </div>
@@ -159,7 +163,10 @@ export default function AuditLogPage() {
           {/* Phone: one card per entry */}
           <ul className="space-y-3 md:hidden">
             {data.entries.map((e) => (
-              <li key={e.id} className="space-y-1 rounded-lg bg-white p-4 text-sm shadow">
+              <li
+                key={e.id}
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
+              >
                 <p className="font-semibold">{formatSlot(e.createdAt)}</p>
                 <p>User: {e.user || '–'}</p>
                 <p>Action: {actionLabel(e.action)}</p>
@@ -170,8 +177,8 @@ export default function AuditLogPage() {
           </ul>
 
           {/* Desktop: table */}
-          <table className="hidden w-full rounded-lg bg-white text-left text-sm shadow md:table">
-            <thead className="bg-slate-100">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
+            <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Date and time</th>
                 <th className="p-3">User</th>
@@ -210,7 +217,7 @@ export default function AuditLogPage() {
                 type="button"
                 disabled={last >= data.total}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded border border-brand-600 px-4 py-1 text-brand-600 disabled:opacity-40"
+                className="btn-secondary rounded-lg px-4 py-1 disabled:opacity-40"
               >
                 Next
               </button>

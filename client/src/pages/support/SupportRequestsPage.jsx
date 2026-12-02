@@ -6,6 +6,8 @@ import { apiFetch } from '../../api/client';
 import { formatSlot } from '../../utils/format';
 import SupportStatusBadge from './SupportStatusBadge';
 import { STATUSES, typeLabel } from './support-labels';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
 
 const FILTERS = [['', 'All'], ...Object.entries(STATUSES).map(([k, s]) => [k, s.label])];
 
@@ -30,11 +32,8 @@ export default function SupportRequestsPage() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">My support requests</h1>
-        <Link
-          to="/support/new"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My support requests</h1>
+        <Link to="/support/new" className="btn-primary rounded-lg px-4 py-2">
           New request
         </Link>
       </div>
@@ -56,15 +55,20 @@ export default function SupportRequestsPage() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {error}
         </p>
       )}
-      {!error && requests === null && <p className="text-slate-500">Loading…</p>}
+      {!error && requests === null && <LoadingState message="Loading…" />}
       {requests && shown.length === 0 && (
-        <p className="text-slate-600">
-          {requests.length === 0 ? 'You have no support requests yet.' : 'No requests here.'}
-        </p>
+        <EmptyState
+          message={
+            requests.length === 0 ? 'You have no support requests yet.' : 'No requests here.'
+          }
+        />
       )}
 
       <ul className="space-y-2">

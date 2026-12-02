@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import StatusBadge from './StatusBadge';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function ClinicsPage() {
   const [search, setSearch] = useState('');
@@ -40,16 +41,13 @@ export default function ClinicsPage() {
   return (
     <section className="space-y-4">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link to="/admin" className="text-sm text-brand-700 underline">
           ← Back to administration
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Clinics</h1>
-        <Link
-          to="/admin/clinics/new"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Clinics</h1>
+        <Link to="/admin/clinics/new" className="btn-primary rounded-lg px-4 py-2">
           Add clinic
         </Link>
       </div>
@@ -64,7 +62,7 @@ export default function ClinicsPage() {
           placeholder="🔍 Search by name or city"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         />
         <label className="sr-only" htmlFor="clinic-status-filter">
           Status
@@ -73,7 +71,7 @@ export default function ClinicsPage() {
           id="clinic-status-filter"
           value={status}
           onChange={(event) => setStatus(event.target.value)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         >
           <option value="">Status: All</option>
           <option value="ACTIVE">Active</option>
@@ -86,16 +84,17 @@ export default function ClinicsPage() {
           {error}
         </p>
       )}
-      {!clinics && !error && <p className="text-slate-500">Loading…</p>}
-      {clinics && clinics.length === 0 && (
-        <p className="rounded bg-white p-4 text-slate-600 shadow">No clinics match.</p>
-      )}
+      {!clinics && !error && <LoadingState message="Loading…" />}
+      {clinics && clinics.length === 0 && <EmptyState message="No clinics match." />}
 
       {clinics && clinics.length > 0 && (
         <>
           <ul className="space-y-3 md:hidden">
             {clinics.map((c) => (
-              <li key={c.id} className="space-y-1 rounded-lg bg-white p-4 text-sm shadow">
+              <li
+                key={c.id}
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
+              >
                 <p className="font-semibold">{c.name}</p>
                 <p>City: {c.city}</p>
                 <p>Phone: {c.phoneNumber}</p>
@@ -104,7 +103,7 @@ export default function ClinicsPage() {
                 <p>
                   <Link
                     to={`/admin/clinics/${c.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="btn-secondary rounded-lg mt-2 inline-block px-4 py-1"
                     aria-label={`Edit ${c.name}`}
                   >
                     Edit
@@ -114,8 +113,8 @@ export default function ClinicsPage() {
             ))}
           </ul>
 
-          <table className="hidden w-full rounded-lg bg-white text-left text-sm shadow md:table">
-            <thead className="bg-slate-100">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
+            <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Clinic</th>
                 <th className="p-3">City</th>
@@ -134,7 +133,7 @@ export default function ClinicsPage() {
                   <td className="p-3">{c.name}</td>
                   <td className="p-3">{c.city}</td>
                   <td className="p-3">{c.phoneNumber}</td>
-                  <td className="p-3">{c.email}</td>
+                  <td className="p-3 break-all">{c.email}</td>
                   <td className="p-3">{c.doctorCount}</td>
                   <td className="p-3">
                     <StatusBadge status={c.status} />
@@ -142,7 +141,7 @@ export default function ClinicsPage() {
                   <td className="p-3">
                     <Link
                       to={`/admin/clinics/${c.id}`}
-                      className="rounded border border-brand-600 px-4 py-1 text-brand-600"
+                      className="btn-secondary rounded-lg px-4 py-1"
                       aria-label={`Edit ${c.name}`}
                     >
                       Edit

@@ -83,7 +83,7 @@ No Critical or High findings in round 1 (one Medium, two Low, all fixed). The ad
 | SEC-AC-05 admin second factor | TC-SEC-AC-05 | `mfa.int.test.js`, `totp.test.js` | Pass |
 | SEC-DATA-01 HTTPS, TLS 1.2+ | TC-SEC-DATA-01 | CC-96 manual check, `deployment.test.js` | Pass |
 | SEC-DATA-02 secrets outside Git | TC-SEC-DATA-02 | `git ls-files` shows no `.env`, key or certificate; CI needs no secrets | Pass |
-| SEC-DATA-03 consultation notes restricted | TC-SEC-DATA-03 | `security.int.test.js` round 2 (doctor pages), `doctor-notes.int.test.js` | Pass (1 Dec run; CI TO FILL) |
+| SEC-DATA-03 consultation notes restricted | TC-SEC-DATA-03 | `security.int.test.js` round 2 (doctor pages), `doctor-notes.int.test.js` | Pass (1 Dec run and CI run 46693447815, commit c6cb846) |
 | SEC-DATA-04 backup and tested restore | TC-SEC-DATA-04 | `backup-restore.int.test.js` (CI). The real restore on the demo laptop is recorded in `docs/deployment.md` 6.2 | CI pass; laptop run pending |
 | SEC-DATA-05 no technical details in errors | TC-SEC-DATA-05 | F-01, `errorHandler.test.js`, `security.int.test.js` #13 | Fixed; unit pass |
 | SEC-IN-01 server-side validation | TC-SEC-IN-01 | Zod schemas with `.strict()`; `register.schema.test.js`, `zod-messages.test.js` | Pass |
@@ -124,8 +124,8 @@ separate MySQL 8.0 test database. **145 of 145** integration tests, **800** API 
 | R2-7 | CC-53 PRV-06 | Book with a reason, confirm, cancel; read every notification for the patient and doctor | The reason appears in none | Pass (1 Dec run) |
 | R2-8 | CC-54 | Patient search audited, `%%` and `__` as wildcards, opening an appointment audited | Audit rows written; no wildcard matches | **Fail → fixed** (F-04, F-05, F-06) |
 | R2-9 | CC-54 | Search limits and fields (design 5.3) | 3 characters; masked mobile; year of birth | **Open, team decision** (F-07) |
-| R2-10 | CC-106 | Four doctor routes × no login and each role; another doctor opens, completes, reads and writes notes; the patient of the appointment, the clinic's receptionist and an administrator read the note | 401, 403 or 404; nothing changes and the note text is never sent | Pass (1 Dec run; CI TO FILL) |
-| R2-11 | CC-106 | Open an appointment, write and read its note, then look at the audit log | One audit row each, without the note text | Pass (1 Dec run; CI TO FILL) |
+| R2-10 | CC-106 | Four doctor routes × no login and each role; another doctor opens, completes, reads and writes notes; the patient of the appointment, the clinic's receptionist and an administrator read the note | 401, 403 or 404; nothing changes and the note text is never sent | Pass (1 Dec run and CI run 46693447815, commit c6cb846) |
+| R2-11 | CC-106 | Open an appointment, write and read its note, then look at the audit log | One audit row each, without the note text | Pass (1 Dec run and CI run 46693447815, commit c6cb846) |
 
 Note: the earlier plan in this section said "the 24-hour rule". The requirement is two hours (CC-12 FR-RSC-01,
 FR-RSC-04, FR-RSC-06; AS-18), and that is what the code and `appointment-change.int.test.js` check.
@@ -139,7 +139,7 @@ Each new test was shown to fail when the code was wrong, and the code was then r
 - The script test fails if the request is sent as HTML, and the PRV-06 test fails if a notice contains the reason (both 1 Dec).
 - Doctor pages: the tests fail when the owner check of the appointment page, of Mark Completed or of the notes is removed, when other roles are allowed, when a view or a note read is not audited, and when the note text is written to the audit log.
 
-Doctor pages run, 1 Dec 2026, on this branch with `develop` `22494dd` (Windows, Node 26, separate MySQL 8.0 test database): 865 API and 175 website unit tests and 174 of 174 integration tests passed.
+Doctor pages run, 1 Dec 2026, on this branch with `develop` `22494dd` (Windows, Node 26, separate MySQL 8.0 test database): 865 API and 175 website unit tests and 174 of 174 integration tests passed. CI run 46693447815 (Node 20, commit c6cb846): 868 API and 184 website unit tests and 221 of 221 integration tests passed. The numbers are higher because `develop` had more tests by then.
 
 ## 7. Limitations
 

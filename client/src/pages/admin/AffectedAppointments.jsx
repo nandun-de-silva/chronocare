@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { apiFetch } from '../../api/client';
 import { formatWhen } from './admin-format';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
 
 export default function AffectedAppointments({
   listPath,
@@ -91,9 +92,7 @@ export default function AffectedAppointments({
           {problem}
         </p>
       )}
-      {appointments.length === 0 && (
-        <p className="text-sm text-slate-700">No future appointments remain.</p>
-      )}
+      {appointments.length === 0 && <EmptyState message="No future appointments remain." />}
 
       <ul className="space-y-3">
         {appointments.map((a) => (
@@ -108,10 +107,7 @@ export default function AffectedAppointments({
             {open?.id === a.id && open.mode === 'reassign' && (
               <div className="space-y-2">
                 {open.options.length === 0 ? (
-                  <p className="text-slate-700">
-                    No doctor with the same specialisation is free at this time, so this appointment
-                    must be cancelled.
-                  </p>
+                  <EmptyState message="No doctor with the same specialisation is free at this time, so this appointment must be cancelled." />
                 ) : (
                   <ul className="space-y-1">
                     {open.options.map((o) => (
@@ -126,7 +122,7 @@ export default function AffectedAppointments({
                               ...(excludeClinicId ? { excludeClinicId } : {}),
                             })
                           }
-                          className="rounded border border-brand-600 px-3 py-1 text-brand-600 disabled:opacity-60"
+                          className="btn-secondary rounded-lg px-3 py-1"
                         >
                           Move to Dr {o.fullName} ({o.clinic.name})
                         </button>
@@ -152,7 +148,7 @@ export default function AffectedAppointments({
                 <button
                   type="button"
                   onClick={() => setOpen(null)}
-                  className="rounded border border-slate-400 px-3 py-1"
+                  className="btn-secondary rounded-lg px-3 py-1"
                 >
                   Keep it
                 </button>
@@ -164,7 +160,7 @@ export default function AffectedAppointments({
                     type="button"
                     disabled={busy}
                     onClick={() => startReassign(a)}
-                    className="rounded border border-brand-600 px-3 py-1 text-brand-600 disabled:opacity-60"
+                    className="btn-secondary rounded-lg px-3 py-1"
                   >
                     Reassign
                   </button>

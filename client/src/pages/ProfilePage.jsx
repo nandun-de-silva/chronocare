@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import CloseAccountSection from '../components/CloseAccountSection.jsx';
+import { ErrorState, LoadingState } from '../components/ui/PageStates.jsx';
 
 const CONTACT_METHODS = [
   { value: 'EMAIL', label: 'Email' },
@@ -179,20 +180,17 @@ export default function ProfilePage() {
   }
 
   if (status === 'loading') {
-    return (
-      <p role="status" className="text-slate-700">
-        Loading your profile…
-      </p>
-    );
+    return <LoadingState message="Loading your profile…" />;
   }
 
   if (status === 'error') {
     return (
       <section className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-bold">My profile</h1>
-        <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-red-800">
-          ⚠ Your profile could not be loaded. Check your connection and refresh the page.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My profile</h1>
+        <ErrorState
+          message="Your profile could not be loaded. Check your connection and refresh the page."
+          className="mt-4"
+        />
       </section>
     );
   }
@@ -202,15 +200,21 @@ export default function ProfilePage() {
 
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold">My profile</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My profile</h1>
 
       {saved && (
-        <p role="status" className="mt-4 rounded bg-green-100 px-3 py-2 text-sm text-green-800">
+        <p
+          role="status"
+          className="mt-4 px-3 py-2 text-sm text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ Your profile changes were saved.
         </p>
       )}
       {message && (
-        <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="mt-4 px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {message}
         </p>
       )}
@@ -414,11 +418,7 @@ export default function ProfilePage() {
         </fieldset>
 
         <div className="flex flex-wrap gap-3">
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded bg-brand-600 px-5 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-          >
+          <button type="submit" disabled={saving} className="btn-primary rounded-lg px-5 py-2">
             {saving ? 'Saving…' : 'Save changes'}
           </button>
           <button

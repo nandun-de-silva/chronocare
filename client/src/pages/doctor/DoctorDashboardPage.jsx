@@ -6,8 +6,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
+import { useAuth } from '../../auth/auth-context';
+import { DashboardHero, StatCards } from '../../components/ui/Dashboard.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { formatSlot } from '../../utils/format';
+import { ErrorState, LoadingState } from '../../components/ui/PageStates.jsx';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
+import { CalendarIcon } from '../../components/ui/Icons.jsx';
 
 const NOT_ACTIVE = {
   Cancelled: 'Cancelled: not an active booking',
@@ -45,10 +50,13 @@ function AppointmentRow({ a }) {
 
 function List({ title, items, empty }) {
   return (
-    <section aria-label={title} className="rounded-lg border border-slate-300 bg-white px-4 py-2">
+    <section
+      aria-label={title}
+      className="bg-white px-4 py-2 rounded-2xl border border-slate-200 shadow-card"
+    >
       <h2 className="py-2 text-lg font-semibold">{title}</h2>
       {items.length === 0 ? (
-        <p className="pb-3 text-slate-600">{empty}</p>
+        <EmptyState icon={CalendarIcon} message={empty} className="mb-3" />
       ) : (
         <ul>
           {items.map((a) => (
@@ -61,6 +69,7 @@ function List({ title, items, empty }) {
 }
 
 export default function DoctorDashboardPage() {
+  const user = useAuth()?.user;
   const [data, setData] = useState(null);
   const [state, setState] = useState('loading');
   const [filters, setFilters] = useState({ from: '', to: '', clinicId: '' });
@@ -102,29 +111,23 @@ export default function DoctorDashboardPage() {
     load(filters);
   }
 
-  if (state === 'loading') return <p className="text-slate-600">Loading…</p>;
+  if (state === 'loading') return <LoadingState message="Loading…" />;
   if (state === 'error') {
-    return (
-      <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
-        ⚠ Your appointments could not be loaded. Please try again.
-      </p>
-    );
+    return <ErrorState message="Your appointments could not be loaded. Please try again." />;
   }
 
   return (
     <section className="max-w-4xl space-y-4">
-      <h1 className="text-2xl font-bold">My appointments</h1>
+      <DashboardHero title="My appointments" user={user} />
 
-      <dl className="flex gap-4" aria-label="Appointment counts">
-        <div className="rounded-lg border border-slate-300 bg-white px-4 py-2">
-          <dt className="text-sm text-slate-600">Today</dt>
-          <dd className="text-2xl font-bold">{data.counts.today}</dd>
-        </div>
-        <div className="rounded-lg border border-slate-300 bg-white px-4 py-2">
-          <dt className="text-sm text-slate-600">This week</dt>
-          <dd className="text-2xl font-bold">{data.counts.thisWeek}</dd>
-        </div>
-      </dl>
+      <StatCards
+        label="Appointment counts"
+        items={[
+          { label: 'Today', value: data.counts.today },
+          { label: 'This week', value: data.counts.thisWeek },
+          { label: 'Upcoming', value: data.upcomingAppointments.length },
+        ]}
+      />
 
       <List title="Today" items={data.todayAppointments} empty="No appointments today." />
 
@@ -139,7 +142,7 @@ export default function DoctorDashboardPage() {
             type="date"
             value={filters.from}
             onChange={(e) => setFilters({ ...filters, from: e.target.value })}
-            className="rounded border border-slate-300 px-2 py-1"
+            className="cc-input rounded-lg px-2 py-1 w-auto"
           />
         </label>
         <label className="flex flex-col text-sm">
@@ -148,7 +151,7 @@ export default function DoctorDashboardPage() {
             type="date"
             value={filters.to}
             onChange={(e) => setFilters({ ...filters, to: e.target.value })}
-            className="rounded border border-slate-300 px-2 py-1"
+            className="cc-input rounded-lg px-2 py-1 w-auto"
           />
         </label>
         <label className="flex flex-col text-sm">
@@ -156,7 +159,7 @@ export default function DoctorDashboardPage() {
           <select
             value={filters.clinicId}
             onChange={(e) => setFilters({ ...filters, clinicId: e.target.value })}
-            className="rounded border border-slate-300 px-2 py-1"
+            className="cc-input rounded-lg px-2 py-1 w-auto"
           >
             <option value="">All clinics</option>
             {clinics.map((c) => (
@@ -166,15 +169,15 @@ export default function DoctorDashboardPage() {
             ))}
           </select>
         </label>
-        <button
-          type="submit"
-          className="rounded bg-brand-600 px-3 py-2 text-sm font-medium text-white"
-        >
+        <button type="submit" className="btn-primary rounded-lg px-3 py-2 text-sm">
           Show
         </button>
       </form>
       {filterError && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {filterError}
         </p>
       )}

@@ -9,6 +9,7 @@ import { formatSlot } from '../../utils/format';
 import SupportStatusBadge from './SupportStatusBadge';
 import ReplyForm from './ReplyForm';
 import { typeLabel } from './support-labels';
+import { LoadingState } from '../../components/ui/PageStates.jsx';
 
 export default function SupportDetailPage() {
   const { requestId } = useParams();
@@ -56,33 +57,45 @@ export default function SupportDetailPage() {
 
   return (
     <section className="max-w-3xl space-y-4">
-      <Link to="/support" className="text-sm text-brand-600 underline">
+      <Link
+        to="/support"
+        className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+      >
         ← My support requests
       </Link>
 
       {state?.sentReference && (
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-sm text-green-800">
+        <p
+          role="status"
+          className="px-3 py-2 text-sm text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ Request sent. Your reference is {state.sentReference}.
         </p>
       )}
       {message && (
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-sm text-green-800">
+        <p
+          role="status"
+          className="px-3 py-2 text-sm text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ {message}
         </p>
       )}
       {(error || actionError) && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {error || actionError}
         </p>
       )}
-      {!error && !request && <p className="text-slate-500">Loading…</p>}
+      {!error && !request && <LoadingState message="Loading…" />}
 
       {request && (
         <>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {request.reference} · {request.subject}
           </h1>
-          <dl className="grid grid-cols-[8rem_1fr] gap-y-2 rounded-lg border border-slate-300 bg-white p-4 text-sm">
+          <dl className="grid grid-cols-[8rem_1fr] gap-y-2 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card">
             <dt className="text-slate-600">Type</dt>
             <dd>{typeLabel(request.type)}</dd>
             <dt className="text-slate-600">Appointment</dt>
@@ -96,7 +109,7 @@ export default function SupportDetailPage() {
           </dl>
 
           <div className="space-y-2">
-            <article className="rounded-lg border border-slate-300 bg-white p-3 sm:mr-16">
+            <article className="bg-white p-3 sm:mr-16 rounded-2xl border border-slate-200 shadow-card">
               <h2 className="text-sm font-semibold">You · {formatSlot(request.createdAt)}</h2>
               <p className="mt-1 whitespace-pre-wrap text-sm">{request.description}</p>
             </article>

@@ -109,18 +109,18 @@ export default function RegisterPage() {
   if (doneMessage) {
     return (
       <section
-        className="mx-auto max-w-md space-y-3 rounded-lg bg-white p-6 shadow"
+        className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
         aria-live="polite"
       >
-        <h1 className="text-2xl font-bold">Registration received</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Registration received</h1>
         <p className="text-slate-600">{doneMessage}</p>
       </section>
     );
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
-      <h1 className="text-2xl font-bold">Create your account</h1>
+    <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Create your account</h1>
       <p className="mt-1 text-sm text-slate-600">
         Register as a patient to book appointments online.
       </p>
@@ -194,7 +194,7 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={() => setShowPassword((s) => !s)}
-            className="rounded border border-brand-600 px-3 text-sm text-brand-600"
+            className="btn-secondary rounded-lg px-3 text-sm"
           >
             {showPassword ? 'Hide' : 'Show'}
           </button>
@@ -213,7 +213,7 @@ export default function RegisterPage() {
             name="preferredContactMethod"
             value={form.preferredContactMethod}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           >
             <option value="">No preference</option>
             <option value="EMAIL">Email</option>
@@ -265,7 +265,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={sending || !notice}
-          className="w-full rounded bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+          className="btn-primary rounded-lg w-full py-2"
         >
           {sending ? 'Creating account…' : 'Create account'}
         </button>

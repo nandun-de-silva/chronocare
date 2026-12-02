@@ -33,7 +33,7 @@ export default function TrendChart({ title, points }) {
   const highest = points.reduce((best, p) => (p.value > (best?.value ?? -1) ? p : best), null);
 
   return (
-    <figure className="rounded-lg bg-white p-4 shadow">
+    <figure className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
       <figcaption id={`${id}-title`} className="font-semibold">
         {title}
       </figcaption>
@@ -82,6 +82,20 @@ export default function TrendChart({ title, points }) {
                 {/* hit area bigger than the bar */}
                 <rect x={LEFT + band * i} y={TOP} width={band} height={H} fill="transparent" />
                 {d && <path d={d} fill={hover === i ? '#0b5770' : '#0f6e8c'} />}
+                {/* A dark ring just outside the bar, with a white gap, shows which bar has the
+                    keyboard focus (CC-61, WCAG 2.4.7). A bar of 0 gets a ring on the baseline. */}
+                {hover === i && (
+                  <rect
+                    x={x - 2.5}
+                    y={(h === 0 ? y(0) : top) - 2.5}
+                    width={barW + 5}
+                    height={Math.max(h, 0) + 5}
+                    rx="4"
+                    fill="none"
+                    stroke="#0f172a"
+                    strokeWidth="2"
+                  />
+                )}
                 {i % every === 0 && (
                   <text
                     x={x + barW / 2}

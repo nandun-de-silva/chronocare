@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import StatusBadge from './StatusBadge';
+import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 const names = (list) => list.map((x) => x.name).join(', ') || '–';
 
@@ -65,16 +66,16 @@ export default function DoctorsPage() {
   return (
     <section className="space-y-4">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to administration
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Doctors</h1>
-        <Link
-          to="/admin/doctors/new"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Doctors</h1>
+        <Link to="/admin/doctors/new" className="btn-primary rounded-lg px-4 py-2">
           Add doctor
         </Link>
       </div>
@@ -143,18 +144,19 @@ export default function DoctorsPage() {
           {error}
         </p>
       )}
-      {!data && !error && <p className="text-slate-500">Loading…</p>}
+      {!data && !error && <LoadingState message="Loading…" />}
 
-      {data && data.doctors.length === 0 && (
-        <p className="rounded bg-white p-4 text-slate-600 shadow">No doctors match.</p>
-      )}
+      {data && data.doctors.length === 0 && <EmptyState message="No doctors match." />}
 
       {data && data.doctors.length > 0 && (
         <>
           {/* Phone: one card per doctor */}
           <ul className="space-y-3 md:hidden">
             {data.doctors.map((d) => (
-              <li key={d.id} className="space-y-1 rounded-lg bg-white p-4 text-sm shadow">
+              <li
+                key={d.id}
+                className="space-y-1 bg-white p-4 text-sm rounded-2xl border border-slate-200 shadow-card"
+              >
                 <p className="font-semibold">Dr {d.fullName}</p>
                 <p>Specialisation: {d.specialisation.name}</p>
                 <p>SLMC: {d.slmcNumber}</p>
@@ -163,14 +165,14 @@ export default function DoctorsPage() {
                 <p>
                   <Link
                     to={`/admin/doctors/${d.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="btn-secondary rounded-lg mt-2 inline-block px-4 py-1 max-md:inline-flex max-md:items-center"
                     aria-label={`Edit Dr ${d.fullName}`}
                   >
                     Edit
                   </Link>{' '}
                   <Link
                     to={`/admin/doctors/${d.id}/schedule`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="btn-secondary rounded-lg mt-2 inline-block px-4 py-1 max-md:inline-flex max-md:items-center"
                     aria-label={`Schedule of Dr ${d.fullName}`}
                   >
                     Schedule
@@ -181,8 +183,8 @@ export default function DoctorsPage() {
           </ul>
 
           {/* Desktop: table */}
-          <table className="hidden w-full rounded-lg bg-white text-left text-sm shadow md:table">
-            <thead className="bg-slate-100">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-2xl shadow-card ring-1 ring-slate-200">
+            <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Name</th>
                 <th className="p-3">Specialisation</th>
@@ -207,14 +209,14 @@ export default function DoctorsPage() {
                   <td className="p-3">
                     <Link
                       to={`/admin/doctors/${d.id}`}
-                      className="rounded border border-brand-600 px-4 py-1 text-brand-600"
+                      className="btn-secondary rounded-lg px-4 py-1"
                       aria-label={`Edit Dr ${d.fullName}`}
                     >
                       Edit
                     </Link>{' '}
                     <Link
                       to={`/admin/doctors/${d.id}/schedule`}
-                      className="rounded border border-brand-600 px-4 py-1 text-brand-600"
+                      className="btn-secondary rounded-lg px-4 py-1"
                       aria-label={`Schedule of Dr ${d.fullName}`}
                     >
                       Schedule
@@ -242,7 +244,7 @@ export default function DoctorsPage() {
                 type="button"
                 disabled={last >= data.total}
                 onClick={() => setPage((p) => p + 1)}
-                className="rounded border border-brand-600 px-4 py-1 text-brand-600 disabled:opacity-40"
+                className="btn-secondary rounded-lg px-4 py-1 disabled:opacity-40"
               >
                 Next
               </button>

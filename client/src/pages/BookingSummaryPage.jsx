@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import { formatFee } from '../utils/format';
+import { LoadingState } from '../components/ui/PageStates.jsx';
 
 const COLOMBO_TIME_ZONE = 'Asia/Colombo';
 const HOLD_DURATION_MS = 10 * 60 * 1000;
@@ -82,11 +83,7 @@ export default function BookingSummaryPage() {
   }, [appointment]);
 
   if (user === undefined) {
-    return (
-      <p role="status" className="text-slate-600">
-        Checking your login...
-      </p>
-    );
+    return <LoadingState message="Checking your login..." />;
   }
 
   if (!user) {
@@ -198,13 +195,15 @@ export default function BookingSummaryPage() {
 
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-slate-900">Booking summary</h1>
+      <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
+        Booking summary
+      </h1>
 
       <p className="mt-2 text-sm text-slate-600">
         Review your appointment details before reserving the selected time slot.
       </p>
 
-      <div className="mt-6 rounded-lg border border-slate-300 bg-white p-5">
+      <div className="mt-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-card">
         <h2 className="text-lg font-semibold text-slate-900">Doctor details</h2>
 
         <p className="mt-3 text-lg font-semibold text-slate-900">{doctor.name}</p>

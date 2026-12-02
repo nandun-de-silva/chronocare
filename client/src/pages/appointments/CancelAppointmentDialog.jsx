@@ -71,7 +71,7 @@ export default function CancelAppointmentDialog({ appointment, onClose, onCancel
           id="cancel-reason"
           value={choice}
           onChange={(e) => setChoice(e.target.value)}
-          className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg mt-1 px-3 py-2"
         >
           <option value="">Choose a reason</option>
           {CANCEL_REASONS.map((r) => (
@@ -90,13 +90,16 @@ export default function CancelAppointmentDialog({ appointment, onClose, onCancel
               value={other}
               maxLength={500}
               onChange={(e) => setOther(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg mt-1 px-3 py-2"
             />
           </>
         )}
 
         {error && (
-          <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-red-800">
+          <p
+            role="alert"
+            className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+          >
             ⚠ {error}
           </p>
         )}

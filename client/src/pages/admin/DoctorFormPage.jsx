@@ -165,7 +165,10 @@ export default function DoctorFormPage() {
   if (!options || (!isNew && !doctor)) {
     return (
       <section className="mx-auto max-w-2xl space-y-3">
-        <Link to="/admin/doctors" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin/doctors"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to doctors
         </Link>
         <p role={problem ? 'alert' : undefined} className="text-slate-600">
@@ -187,10 +190,15 @@ export default function DoctorFormPage() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-4">
-      <Link to="/admin/doctors" className="text-sm text-brand-600 underline">
+      <Link
+        to="/admin/doctors"
+        className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+      >
         ← Back to doctors
       </Link>
-      <h1 className="text-3xl font-bold">{isNew ? 'Add doctor' : `Dr ${doctor.fullName}`}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {isNew ? 'Add doctor' : `Dr ${doctor.fullName}`}
+      </h1>
       {doctor && <StatusBadge status={doctor.status} locked={doctor.locked} />}
 
       {(message || (createdNow && !problem)) && (
@@ -217,14 +225,18 @@ export default function DoctorFormPage() {
         </p>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-lg bg-white p-6 shadow">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
+      >
         <Field label="Full name (required)" name="fullName" error={errors.fullName}>
           <input
             id="fullName"
             name="fullName"
             value={form.fullName}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="Email address (required)" name="email" error={errors.email}>
@@ -234,7 +246,7 @@ export default function DoctorFormPage() {
             type="email"
             value={form.email}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="Mobile number (required)" name="mobileNumber" error={errors.mobileNumber}>
@@ -245,7 +257,7 @@ export default function DoctorFormPage() {
             placeholder="0771234567"
             value={form.mobileNumber}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field
@@ -258,7 +270,7 @@ export default function DoctorFormPage() {
             name="slmcNumber"
             value={form.slmcNumber}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field
@@ -271,7 +283,7 @@ export default function DoctorFormPage() {
             name="specialisationId"
             value={form.specialisationId}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           >
             <option value="">Choose…</option>
             {withCurrent(options.specialisations, doctor ? [doctor.specialisation] : []).map(
@@ -319,11 +331,7 @@ export default function DoctorFormPage() {
         )}
 
         <div className="flex flex-wrap gap-2">
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-          >
+          <button type="submit" disabled={busy} className="btn-primary rounded-lg px-4 py-2">
             {isNew ? 'Add doctor and send setup link' : 'Save changes'}
           </button>
           {doctor?.status === 'PENDING_SETUP' && (
@@ -331,7 +339,7 @@ export default function DoctorFormPage() {
               type="button"
               disabled={busy}
               onClick={() => action(`/admin/users/${doctor.userId}/resend-setup`)}
-              className="rounded border border-brand-600 px-4 py-2 text-brand-600 disabled:opacity-60"
+              className="btn-secondary rounded-lg px-4 py-2"
             >
               Resend setup link
             </button>
@@ -348,7 +356,7 @@ export default function DoctorFormPage() {
                   }
                 })
               }
-              className="rounded border border-brand-600 px-4 py-2 text-brand-600 disabled:opacity-60"
+              className="btn-secondary rounded-lg px-4 py-2"
             >
               Unlock account
             </button>
@@ -357,7 +365,7 @@ export default function DoctorFormPage() {
       </form>
 
       {doctor && doctor.status !== 'DEACTIVATED' && (
-        <div className="space-y-3 rounded-lg border border-red-300 bg-white p-6">
+        <div className="space-y-3 border-red-300 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Deactivate doctor</h2>
           <p className="text-sm text-slate-700">
             The doctor is hidden from search and profiles, cannot receive new bookings and cannot
@@ -404,7 +412,7 @@ export default function DoctorFormPage() {
                 <button
                   type="button"
                   onClick={() => setConfirming(false)}
-                  className="rounded border border-slate-400 px-4 py-2"
+                  className="btn-secondary rounded-lg px-4 py-2"
                 >
                   Keep doctor
                 </button>
@@ -427,7 +435,7 @@ export default function DoctorFormPage() {
           type="button"
           disabled={busy}
           onClick={() => action(`/admin/doctors/${doctor.id}/reactivate`, 'Doctor reactivated.')}
-          className="rounded border border-brand-600 px-4 py-2 text-brand-600 disabled:opacity-60"
+          className="btn-secondary rounded-lg px-4 py-2"
         >
           Reactivate doctor
         </button>

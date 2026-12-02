@@ -36,8 +36,8 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
-      <h1 className="text-2xl font-bold">Reset your password</h1>
+    <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Reset your password</h1>
 
       {sent && (
         <p
@@ -76,21 +76,20 @@ export default function ForgotPasswordPage() {
             placeholder="name@example.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={sending}
-          className="w-full rounded bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={sending} className="btn-primary rounded-lg w-full py-2">
           {sending ? 'Sending…' : 'Send reset link'}
         </button>
       </form>
 
       <p className="mt-4 text-center text-sm">
-        <Link to="/login" className="text-brand-600 underline">
+        <Link
+          to="/login"
+          className="text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           Back to log in
         </Link>
       </p>

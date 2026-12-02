@@ -48,14 +48,16 @@ export default function BookingConfirmationPage() {
           </span>
 
           <div>
-            <h1 className="text-2xl font-bold text-green-900">Appointment confirmed</h1>
+            <h1 className="text-2xl font-bold text-green-900 tracking-tight sm:text-3xl">
+              Appointment confirmed
+            </h1>
             <p className="mt-1 text-sm text-green-800">
               Your appointment has been successfully booked.
             </p>
           </div>
         </div>
 
-        <div className="mt-6 rounded-lg border border-green-200 bg-white p-4">
+        <div className="mt-6 border-green-200 bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
           <p className="text-sm font-medium text-slate-600">Booking reference</p>
           <p className="mt-1 break-all text-xl font-bold text-slate-900">{appointment.reference}</p>
           <p className="mt-2 text-xs text-slate-500">
@@ -64,7 +66,7 @@ export default function BookingConfirmationPage() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-lg border border-slate-300 bg-white p-5">
+      <div className="mt-6 bg-white p-5 rounded-2xl border border-slate-200 shadow-card">
         <h2 className="text-lg font-semibold text-slate-900">Appointment details</h2>
 
         <dl className="mt-4 space-y-4 text-sm">

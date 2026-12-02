@@ -3,6 +3,102 @@
 /* Brand colours. Ruksha's style guide (CC-77) replaces these values. */
 @theme {
   --color-brand-50: #e7f3f7; /* brand light (CC-77): avatar badge, highlighted panels */
+  --color-brand-100: #cde6ee; /* CC-120: borders of brand panels, icon circles */
   --color-brand-600: #0f6e8c;
   --color-brand-700: #0b5770;
+  --color-brand-900: #083f51; /* CC-120: the dark end of the home page hero */
+  /* CC-120 PR 3: a soft two-layer card shadow (style guide 5.6). */
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 20px rgb(15 23 42 / 0.06);
+}
+
+/* CC-120 (style guide 5): shared looks for cards, buttons, form fields and tables, so every page
+   uses the same ones. They only set colours, borders and spacing. */
+@layer components {
+  .cc-card {
+    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-card;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-brand-600 bg-white px-4 py-2 font-semibold text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2 font-semibold text-white shadow-sm hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .cc-input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-500;
+  }
+  .cc-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .cc-table th {
+    @apply border-b border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-700;
+  }
+  .cc-table td {
+    @apply border-b border-slate-100 px-3 py-2 align-top;
+  }
+}
+
+/* NFR-RESP-02 (CC-61): on phones, every control is at least 44 px tall so it is easy to tap.
+   Desktop sizes are unchanged. Links styled as buttons (rounded) and stand-alone links (an
+   underlined link placed straight in a section, list item or table cell) get the same height;
+   links inside a sentence keep their size (WCAG 2.5.5 exception). Checkboxes and radio buttons
+   grow to 24 px, and a label around one becomes a 44 px tap area. */
+@layer base {
+  /* Style guide 7 (NFR-ACC-02, CC-61): keyboard focus is always a visible 2 px brand-coloured ring,
+     the same as the search buttons (ring-2 ring-brand-600 ring-offset-2). White on the brand-coloured
+     header. Contrast: 5.5:1 on the page, 5.8:1 for white on the header (WCAG 1.4.11 needs 3:1). */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  header :focus-visible,
+  .on-brand :focus-visible {
+    /* CC-120: also on the home page hero (white on brand deep #083F51 is 11.41:1). */
+    outline-color: #fff;
+  }
+
+  @media (max-width: 47.9375rem) {
+    button,
+    select,
+    textarea,
+    input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='range']) {
+      min-height: 44px;
+    }
+    button {
+      min-width: 44px;
+    }
+    a:is(.rounded, .rounded-md, .rounded-lg, .rounded-full):not(.block, .flex, .grid),
+    :is(section, div, li, td, dd, aside) > a.underline {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    summary {
+      padding-block: 10px;
+    }
+    input[type='checkbox'],
+    input[type='radio'] {
+      width: 1.5rem;
+      height: 1.5rem;
+      flex-shrink: 0;
+    }
+    label:has(> input[type='checkbox'], > input[type='radio']) {
+      min-height: 44px;
+    }
+  }
+}
+
+/* CC-122: the home page hero. A soft mint ground with the faint ruled lines of a clinic's day
+   timetable (one line per half hour), so the first screen says "appointment times". Text on it
+   is brand deep #083F51 (12.4:1 on #EEF7F5) and slate-700. */
+.hero-timetable {
+  background-color: #eef7f5;
+  background-image:
+    linear-gradient(to bottom, rgb(15 110 140 / 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgb(15 110 140 / 0.05) 1px, transparent 1px);
+  background-size:
+    100% 44px,
+    160px 100%;
 }

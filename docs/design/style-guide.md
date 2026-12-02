@@ -30,6 +30,20 @@ The brand colours are the ones already used in the front end (`client/src/index.
 | Error background | `#FEF2F2` | `red-50` | Error banner |
 | Success | `#15803D` | `green-700` | Success messages |
 | Success background | `#F0FDF4` | `green-50` | Success banner |
+| Brand pale (CC-120) | `#CDE6EE` | `brand-100` | Borders of brand panels, icon circles |
+| Brand deep (CC-120) | `#083F51` | `brand-900` | The dark end of the home page hero |
+
+### 2.1 Logo (CC-120)
+
+The ChronoCare logo is a clock face (appointments) with a medical cross badge, drawn as SVG code in `client/src/components/ui/Logo.jsx`. It is original: no real hospital's or app's logo was copied.
+
+| Where | Version |
+| --- | --- |
+| Header (brand background) | White mark and word (`tone="light"`), 30 px |
+| Footer, home page (white or light background) | Brand mark, dark word (`tone="brand"`) |
+| Browser tab (favicon) | `client/public/favicon.svg`: white mark on a brand rounded square |
+
+The mark is decorative (`aria-hidden`); the word "ChronoCare" next to it is the link's accessible name. Never stretch the mark, change its colours, or use it without the word except as the favicon.
 
 ### Contrast check (CC-10 NFR-ACC-03: at least 4.5:1)
 
@@ -45,6 +59,10 @@ Checked with the WebAIM contrast checker formula (WCAG 2.1).
 | Error `#B91C1C` | White | 6.47:1 | ✅ |
 | White | Error `#B91C1C` (Danger button) | 6.47:1 | ✅ |
 | Success `#15803D` | White | 5.02:1 | ✅ |
+| White | Brand deep `#083F51` (CC-120) | 11.41:1 | ✅ |
+| Brand dark `#0B5770` | Brand light `#E7F3F7` (CC-120) | 7.11:1 | ✅ |
+| Brand dark `#0B5770` | Brand pale `#CDE6EE` (CC-120) | 6.18:1 | ✅ |
+| Brand dark `#0B5770` (secondary button text) | White (CC-120) | 8.04:1 | ✅ |
 
 **Rule:** never use a colour that is not in this table. Never use colour alone to show meaning: errors also have an icon and text, statuses also have the word.
 
@@ -52,7 +70,7 @@ Checked with the WebAIM contrast checker formula (WCAG 2.1).
 
 | Style | Size / weight | Tailwind | Used for |
 | --- | --- | --- | --- |
-| Page title (H1) | 24 px, bold | `text-2xl font-bold` | One per page, e.g. "Book an appointment" |
+| Page title (H1) | 24 px on phones, 30 px from 640 px, bold (CC-120) | `text-2xl sm:text-3xl font-bold tracking-tight` | One per page, e.g. "Book an appointment" |
 | Section title (H2) | 20 px, semibold | `text-xl font-semibold` | Sections inside a page |
 | Card title (H3) | 18 px, semibold | `text-lg font-semibold` | Doctor name on a card |
 | Body | 16 px, normal | `text-base` | All normal text, inputs, buttons |
@@ -144,6 +162,46 @@ Badge style: rounded pill, 14 px semibold text, 4 px × 12 px padding. The word 
 - **Tables** (doctor schedule, admin lists): header row bold on `#F8FAFC`; on mobile each row becomes a card.
 - **Time slots:** buttons in a grid; free = white with brand border; selected = brand-light background with brand border; taken = not shown.
 - **Confirm dialog** (before every Danger action): title, one sentence saying what will happen, Danger button on the right, "Keep appointment" secondary button on the left.
+
+### 5.6 Shared page pieces (CC-120)
+
+**Look and feel (CC-120).** The ChronoCare look is the team's own design. It was inspired by current healthcare platform designs (calm colours, soft cards, lots of white space); no design, image or icon was copied. Every icon and illustration is drawn as SVG code in `client/src/components/ui/`.
+
+| Rule | Value | Tailwind |
+| --- | --- | --- |
+| Card corners | 16 px | `rounded-2xl` (cards, panels, empty states, dashboard hero); buttons and fields keep 8 px `rounded-lg`; badges are pills `rounded-full` |
+| Card shadow | Two soft layers: `0 1px 2px` at 4 % and `0 6px 20px` at 6 % of `#0F172A` | `shadow-card` (defined as `--shadow-card` in `index.css`) |
+| Card padding | 20 px | `p-5` |
+| Space between sections | 24 to 40 px | `space-y-6` to `space-y-10`, `mt-6` |
+| Page title (H1) | 24 px on phones, 30 px from 640 px, bold, slightly tight letter spacing | `text-2xl sm:text-3xl font-bold tracking-tight` |
+| Status badges | Same pill everywhere: appointment (5.4), account and support statuses | `inline-block rounded-full px-3 py-1 text-sm font-semibold` |
+
+
+Use these instead of writing the classes again on each page. Each one only changes how a page looks. Since CC-120 the pages use them: primary and secondary buttons, form fields, cards and the red and green message boxes (`rounded-lg`, a 1 px `red-200` or `green-200` border on `red-50` or `green-50`; red-800 on red-50 is 7.60:1). Every page title is 24 px (section 3). Links use brand dark `#0B5770` (8.04:1).
+
+| Piece | Where | Look |
+| --- | --- | --- |
+| Page title area | `PageHeader` in `components/ui/PageStates.jsx` | The page's one H1 (24 px bold), an optional muted line under it, and optional actions on the right (under the title on phones) |
+| Card | `.cc-card` class, or `Card` | White, 1 px `slate-200` border, 12 px rounded corners, soft shadow, 20 px padding |
+| Primary button | `.btn-primary` | Brand background, white semibold text, 8 px corners; hover brand dark |
+| Secondary button | `.btn-secondary` | White background, brand border, brand-dark text (8.04:1); hover brand light |
+| Danger button | `.btn-danger` | Error red background, white text; hover `red-800` (8.31:1) |
+| Form field | `.cc-input` | Full width, 1 px `slate-300` border, 8 px corners; 44 px tall on phones (section 7) |
+| Table | `.cc-table` | Header row semibold on `slate-50`, thin row dividers; wide tables scroll inside their own box |
+| Empty state | `EmptyState` | Dashed border box, an icon in a brand-light circle, one helpful line, an optional next step |
+| Loading state | `LoadingState` | Brand spinner (still when the user asks for less motion) and a line of text, `role="status"` |
+| Error state | `ErrorState` | Red-50 box with a red-200 border, ⚠ icon and the message, `role="alert"` |
+| Icons | `components/ui/Icons.jsx` | 24 px line icons drawn as SVG code, in the text colour, always next to text that says the same (decorative, `aria-hidden`) |
+| Footer | `components/Footer.jsx` | Logo, the clinic network line, a Help link and the copyright line, muted text 7.58:1 |
+| Home hero (CC-120) | `pages/HomePage.jsx`, class `on-brand` | Brand to brand-deep gradient, white text (5.79:1 to 11.41:1), white logo mark; inside `.on-brand` the focus ring is white |
+| Big link (CC-120) | `BigLink` in `pages/HomePage.jsx` | A whole-card link: icon in a brand-light circle, brand-dark title, one muted line; hover brand border and brand-light background |
+| Step card (CC-120) | Home page "How booking works" | `.cc-card` with a numbered step, a white icon in a brand circle, title and one line |
+| Welcome line (CC-120) | `WelcomeLine` in `components/ui/Dashboard.jsx` | Under each dashboard's H1: "Signed in as <name> · <role>" with a person icon, muted text 7.58:1 |
+| Dashboard hero (CC-120) | `DashboardHero` in `components/ui/Dashboard.jsx` | Brand-light panel with a brand-pale border, the page's H1, the welcome line and the dashboard illustration (`Illustration.jsx`, decorative, hidden under 640 px). Patient, doctor, reception and admin dashboards |
+| Next appointment (CC-120) | Patient dashboard | A card with a white calendar icon in a brand circle, the date and time, doctor and clinic, the status badge and an "Open this appointment" button |
+| Doctor card (CC-120) | `components/DoctorCard.jsx` | Initials badge, name, specialisation in brand dark, then icon lines for clinic, consultation types, fee and next free time |
+| Number cards (CC-120) | `StatCards` in `components/ui/Dashboard.jsx` | A named `<dl>`: white cards with a 4 px brand left edge, a muted label and a 24 px bold number, an optional link under it. Patient, doctor, reception and admin dashboards |
+| Admin links (CC-120) | `pages/AdminPage.jsx` | The admin features as a grid of icon cards (icon in a brand-light rounded square, title, one line), instead of nine primary buttons (section 5.1: one primary per screen) |
 
 ## 6. Wording (CC-10 NFR-USE-05)
 

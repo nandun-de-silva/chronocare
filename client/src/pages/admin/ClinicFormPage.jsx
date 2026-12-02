@@ -10,6 +10,7 @@ import { apiFetch } from '../../api/client';
 import AffectedAppointments from './AffectedAppointments';
 import StatusBadge from './StatusBadge';
 import { DAY_NAMES, WEEK_ORDER } from './clinic-hours';
+import { EmptyState } from '../../components/ui/PageStates.jsx';
 
 const EMPTY_HOURS = WEEK_ORDER.map((weekday) => ({
   weekday,
@@ -147,7 +148,7 @@ export default function ClinicFormPage() {
   if (!isNew && !clinic) {
     return (
       <section className="mx-auto max-w-2xl space-y-3">
-        <Link to="/admin/clinics" className="text-sm text-brand-600 underline">
+        <Link to="/admin/clinics" className="text-sm text-brand-700 underline">
           ← Back to clinics
         </Link>
         <p role={problem ? 'alert' : undefined} className="text-slate-600">
@@ -159,10 +160,12 @@ export default function ClinicFormPage() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-4">
-      <Link to="/admin/clinics" className="text-sm text-brand-600 underline">
+      <Link to="/admin/clinics" className="text-sm text-brand-700 underline">
         ← Back to clinics
       </Link>
-      <h1 className="text-3xl font-bold">{isNew ? 'Add clinic' : clinic.name}</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        {isNew ? 'Add clinic' : clinic.name}
+      </h1>
       {clinic && <StatusBadge status={clinic.status} />}
 
       {(message || (createdNow && !problem)) && (
@@ -188,14 +191,18 @@ export default function ClinicFormPage() {
         </p>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-lg bg-white p-6 shadow">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
+      >
         <Field label="Clinic name (required)" name="name" error={errors.name}>
           <input
             id="name"
             name="name"
             value={form.name}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="Address (required)" name="address" error={errors.address}>
@@ -204,7 +211,7 @@ export default function ClinicFormPage() {
             name="address"
             value={form.address}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="City (required)" name="city" error={errors.city}>
@@ -213,7 +220,7 @@ export default function ClinicFormPage() {
             name="city"
             value={form.city}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="Phone number (required)" name="phoneNumber" error={errors.phoneNumber}>
@@ -223,7 +230,7 @@ export default function ClinicFormPage() {
             type="tel"
             value={form.phoneNumber}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="Email address (required)" name="email" error={errors.email}>
@@ -233,7 +240,7 @@ export default function ClinicFormPage() {
             type="email"
             value={form.email}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
 
@@ -245,7 +252,7 @@ export default function ClinicFormPage() {
           {errors.openingHours && (
             <p className="mt-1 text-sm text-red-700">{errors.openingHours.join(' ')}</p>
           )}
-          <table className="mt-2 w-full text-left text-sm">
+          <table className="mt-2 w-full text-left text-xs sm:text-sm">
             <thead>
               <tr>
                 <th className="py-1">Day</th>
@@ -277,7 +284,7 @@ export default function ClinicFormPage() {
                         value={h.opensAt}
                         disabled={h.isClosed}
                         onChange={(e) => updateDay(h.weekday, { opensAt: e.target.value })}
-                        className="rounded border border-slate-300 px-2 py-1 disabled:opacity-50"
+                        className="cc-input rounded-lg px-1 py-1 disabled:opacity-50 sm:px-2 w-auto"
                       />
                     </td>
                     <td className="py-1">
@@ -287,7 +294,7 @@ export default function ClinicFormPage() {
                         value={h.closesAt}
                         disabled={h.isClosed}
                         onChange={(e) => updateDay(h.weekday, { closesAt: e.target.value })}
-                        className="rounded border border-slate-300 px-2 py-1 disabled:opacity-50"
+                        className="cc-input rounded-lg px-1 py-1 disabled:opacity-50 sm:px-2 w-auto"
                       />
                     </td>
                   </tr>
@@ -298,32 +305,26 @@ export default function ClinicFormPage() {
         </fieldset>
 
         <div className="flex flex-wrap gap-2">
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-          >
+          <button type="submit" disabled={busy} className="btn-primary rounded-lg px-4 py-2">
             {isNew ? 'Add clinic' : 'Save changes'}
           </button>
-          <Link to="/admin/clinics" className="rounded border border-slate-400 px-4 py-2">
+          <Link to="/admin/clinics" className="btn-secondary rounded-lg px-4 py-2">
             Cancel
           </Link>
         </div>
       </form>
 
       {clinic && (
-        <div className="space-y-2 rounded-lg bg-white p-6 shadow">
+        <div className="space-y-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Doctors at this clinic</h2>
           {clinic.doctors.length === 0 ? (
-            <p className="text-sm text-slate-600">
-              No active doctors yet. Link a doctor to this clinic on the doctor&apos;s page.
-            </p>
+            <EmptyState message="No active doctors yet. Link a doctor to this clinic on the doctor's page." />
           ) : (
             <ul className="space-y-1 text-sm">
               {clinic.doctors.map((d) => (
                 <li key={d.id}>
                   Dr {d.fullName} ·{' '}
-                  <Link to={`/admin/doctors/${d.id}/schedule`} className="text-brand-600 underline">
+                  <Link to={`/admin/doctors/${d.id}/schedule`} className="text-brand-700 underline">
                     Schedule
                   </Link>
                 </li>
@@ -334,7 +335,7 @@ export default function ClinicFormPage() {
       )}
 
       {clinic && clinic.status === 'ACTIVE' && (
-        <div className="space-y-3 rounded-lg border border-red-300 bg-white p-6">
+        <div className="space-y-3 border-red-300 bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
           <h2 className="text-lg font-semibold">Deactivate clinic</h2>
           <p className="text-sm text-slate-700">
             The clinic disappears from search and doctor profiles and cannot be booked. Its future
@@ -372,7 +373,7 @@ export default function ClinicFormPage() {
                 <button
                   type="button"
                   onClick={() => setConfirming(false)}
-                  className="rounded border border-slate-400 px-4 py-2"
+                  className="btn-secondary rounded-lg px-4 py-2"
                 >
                   Keep clinic
                 </button>
@@ -401,7 +402,7 @@ export default function ClinicFormPage() {
                 'Clinic reactivated. Add new sessions on the doctors’ schedules.',
               )
             }
-            className="rounded border border-brand-600 px-4 py-2 text-brand-600 disabled:opacity-60"
+            className="btn-secondary rounded-lg px-4 py-2"
           >
             Reactivate clinic
           </button>
