@@ -14,10 +14,20 @@ function xpathText(text) {
 
 function ui(driver) {
   const find = (locator) => driver.wait(until.elementLocated(locator), WAIT_MS);
+  // CC-121: React may replace an element between finding it and checking it (for example when a
+  // page's data arrives). Selenium then throws StaleElementReferenceError; look it up again
+  // instead of failing, until the same time limit runs out.
   const visible = async (locator) => {
-    const el = await find(locator);
-    await driver.wait(until.elementIsVisible(el), WAIT_MS);
-    return el;
+    const deadline = Date.now() + WAIT_MS;
+    for (;;) {
+      try {
+        const el = await find(locator);
+        await driver.wait(until.elementIsVisible(el), Math.max(deadline - Date.now(), 1));
+        return el;
+      } catch (error) {
+        if (error.name !== 'StaleElementReferenceError' || Date.now() > deadline) throw error;
+      }
+    }
   };
 
   return {
