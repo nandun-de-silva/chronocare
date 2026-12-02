@@ -1,8 +1,16 @@
 'use strict';
 
 const availabilityService = require('../services/availability.service');
+const adminSchedulesService = require('../services/admin-schedules.service');
+const { httpError } = require('../lib/http-error');
+const { sessionSchema, sessionsQuery } = require('../schemas/admin-clinics.schema');
+const { idParam } = require('../schemas/admin-doctors.schema');
 
-function createAvailabilityController({ service = availabilityService, resolveDoctorId }) {
+function createAvailabilityController({
+  service = availabilityService,
+  scheduleService = adminSchedulesService,
+  resolveDoctorId,
+}) {
   if (typeof resolveDoctorId !== 'function') {
     throw new TypeError('resolveDoctorId must be supplied.');
   }
@@ -103,16 +111,84 @@ function createAvailabilityController({ service = availabilityService, resolveDo
       const doctorId = await getDoctorId(req);
       const body = req.body || {};
 
-      const data = await service.createSession({
-        doctorId,
-        clinicId: requirePositiveInteger(body.clinicId, 'clinicId'),
-        date: requireString(body.date, 'date'),
-        startsAt: requireString(body.startsAt, 'startsAt'),
-        endsAt: requireString(body.endsAt, 'endsAt'),
-        slotLength: requirePositiveInteger(body.slotLength, 'slotLength'),
-      });
+      // FR-AVL-01: the same rules as the administrator's sessions (FR-ADM-16, FR-ADM-17), so the
+      // same service: it locks the doctor, refuses past sessions, respects blocked periods and
+      // writes the audit row (CC-107).
+      const data = await scheduleService.createSession(
+        {
+          doctorId,
+          clinicId: requirePositiveInteger(body.clinicId, 'clinicId'),
+          date: requireString(body.date, 'date'),
+          startTime: requireString(body.startsAt, 'startsAt'),
+          endTime: requireString(body.endsAt, 'endsAt'),
+          slotLength: requirePositiveInteger(body.slotLength, 'slotLength'),
+        },
+        { actor: req.user, ip: req.ip },
+      );
 
       res.status(201).json({
+        success: true,
+        data,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  // CC-107: the calendar of the doctor's own sessions, slots and blocked periods.
+  async function getSchedule(req, res, next) {
+    try {
+      const doctorId = await getDoctorId(req);
+      const parsed = sessionsQuery.safeParse(req.query);
+
+      if (!parsed.success) {
+        throw httpError(
+          400,
+          'VALIDATION_ERROR',
+          'Check the dates.',
+          parsed.error.flatten().fieldErrors,
+        );
+      }
+
+      const data = await scheduleService.ownSchedule(doctorId, parsed.data);
+
+      res.status(200).json({
+        success: true,
+        data,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async function updateSession(req, res, next) {
+    try {
+      const doctorId = await getDoctorId(req);
+
+      const parsedId = idParam.safeParse(req.params.id);
+
+      if (!parsedId.success) {
+        throw httpError(400, 'VALIDATION_ERROR', 'Invalid session ID.');
+      }
+
+      const parsedBody = sessionSchema.safeParse(req.body);
+
+      if (!parsedBody.success) {
+        throw httpError(
+          400,
+          'VALIDATION_ERROR',
+          'Check the session details.',
+          parsedBody.error.flatten().fieldErrors,
+        );
+      }
+
+      const data = await scheduleService.updateSession(parsedId.data, parsedBody.data, {
+        actor: req.user,
+        ip: req.ip,
+        expectedDoctorId: doctorId,
+      });
+
+      res.status(200).json({
         success: true,
         data,
       });
@@ -223,6 +299,8 @@ function createAvailabilityController({ service = availabilityService, resolveDo
   return {
     listSessions,
     createSession,
+    getSchedule,
+    updateSession,
     listScheduleTemplates,
     createScheduleTemplate,
     listAvailabilityBlocks,

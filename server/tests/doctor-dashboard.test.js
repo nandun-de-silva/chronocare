@@ -2,7 +2,7 @@
 
 // The authenticated doctor's dashboard (CC-49).
 // The database is mocked so these tests verify authentication, role restrictions,
-// doctor ownership, filters, response structure and privacy at the API boundary.
+// doctor ownership, filters, response structure, privacy and appointment completion.
 
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
@@ -12,7 +12,15 @@ jest.mock('../src/lib/prisma', () => ({
   auditLog: { create: jest.fn() },
   doctor: { findFirst: jest.fn() },
   doctorClinic: { findFirst: jest.fn() },
-  appointment: { findMany: jest.fn(), count: jest.fn() },
+  appointment: {
+    findMany: jest.fn(),
+    count: jest.fn(),
+    findFirst: jest.fn(),
+    update: jest.fn(),
+  },
+  appointmentStatusHistory: { create: jest.fn() },
+  $queryRaw: jest.fn(),
+  $transaction: jest.fn(),
 }));
 
 const app = require('../src/app');
@@ -20,6 +28,21 @@ const prisma = require('../src/lib/prisma');
 
 const USER_ID = 30;
 const DOCTOR_ID = 5;
+const APPOINTMENT_ID = 25;
+
+const transactionMock = {
+  $queryRaw: jest.fn(),
+  appointment: {
+    findFirst: jest.fn(),
+    update: jest.fn(),
+  },
+  appointmentStatusHistory: {
+    create: jest.fn(),
+  },
+  auditLog: {
+    create: jest.fn(),
+  },
+};
 
 const cookie = `cc_session=${jwt.sign(
   { sid: 'doctor-dashboard-session', sub: String(USER_ID) },
@@ -90,6 +113,9 @@ function appointmentRow(id, status, startsAt, extra = {}) {
 
 const get = (path) => request(app).get(`/api${path}`).set('Cookie', cookie);
 
+const post = (path) =>
+  request(app).post(`/api${path}`).set('Cookie', cookie).set('X-ChronoCare-Request', '1');
+
 beforeEach(() => {
   jest.clearAllMocks();
 
@@ -100,6 +126,21 @@ beforeEach(() => {
   prisma.doctorClinic.findFirst.mockResolvedValue({ id: 10 });
   prisma.appointment.findMany.mockResolvedValue([]);
   prisma.appointment.count.mockResolvedValue(0);
+
+  transactionMock.$queryRaw.mockResolvedValue([]);
+  transactionMock.appointment.findFirst.mockResolvedValue({
+    id: APPOINTMENT_ID,
+    status: 'Confirmed',
+    timeSlotId: 50,
+    lastTimeSlot: {
+      startsAt: new Date('2026-11-25T03:30:00.000Z'),
+    },
+  });
+  transactionMock.appointment.update.mockResolvedValue({});
+  transactionMock.appointmentStatusHistory.create.mockResolvedValue({});
+  transactionMock.auditLog.create.mockResolvedValue({});
+
+  prisma.$transaction.mockImplementation(async (callback) => callback(transactionMock));
 });
 
 describe('GET /api/doctors/me/dashboard', () => {
@@ -323,5 +364,102 @@ describe('GET /api/doctors/me/dashboard', () => {
 
     const patientRes = await get('/doctors/me/dashboard');
     expect(patientRes.status).toBe(403);
+  });
+});
+
+describe('POST /api/appointments/:appointmentId/complete', () => {
+  it('allows a doctor to complete their own started appointment', async () => {
+    const res = await post(`/appointments/${APPOINTMENT_ID}/complete`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      success: true,
+      data: {
+        id: APPOINTMENT_ID,
+        status: 'Completed',
+      },
+    });
+
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(transactionMock.appointment.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          id: APPOINTMENT_ID,
+          lastTimeSlot: {
+            is: {
+              session: {
+                is: {
+                  doctorId: DOCTOR_ID,
+                },
+              },
+            },
+          },
+        },
+      }),
+    );
+
+    expect(transactionMock.appointment.update).toHaveBeenCalledWith({
+      where: {
+        id: APPOINTMENT_ID,
+      },
+      data: {
+        status: 'Completed',
+      },
+    });
+  });
+
+  it('requires authentication', async () => {
+    const res = await request(app)
+      .post(`/api/appointments/${APPOINTMENT_ID}/complete`)
+      .set('X-ChronoCare-Request', '1');
+
+    expect(res.status).toBe(401);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('allows doctors but refuses patients', async () => {
+    const doctorRes = await post(`/appointments/${APPOINTMENT_ID}/complete`);
+
+    expect(doctorRes.status).toBe(200);
+
+    loggedInAs('PATIENT');
+
+    const patientRes = await post(`/appointments/${APPOINTMENT_ID}/complete`);
+
+    expect(patientRes.status).toBe(403);
+  });
+
+  it('rejects an invalid appointment ID', async () => {
+    const res = await post('/appointments/invalid/complete');
+
+    expect(res.status).toBe(400);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 when the appointment is not owned by the doctor', async () => {
+    transactionMock.appointment.findFirst.mockResolvedValue(null);
+
+    const res = await post(`/appointments/${APPOINTMENT_ID}/complete`);
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('APPOINTMENT_NOT_FOUND');
+    expect(transactionMock.appointment.update).not.toHaveBeenCalled();
+  });
+
+  it('returns the service error when the appointment cannot be completed', async () => {
+    transactionMock.appointment.findFirst.mockResolvedValue({
+      id: APPOINTMENT_ID,
+      status: 'Cancelled',
+      timeSlotId: 50,
+      lastTimeSlot: {
+        startsAt: new Date('2026-11-25T03:30:00.000Z'),
+      },
+    });
+
+    const res = await post(`/appointments/${APPOINTMENT_ID}/complete`);
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('APPOINTMENT_NOT_COMPLETABLE');
+    expect(transactionMock.appointment.update).not.toHaveBeenCalled();
   });
 });

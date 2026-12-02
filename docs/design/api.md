@@ -418,7 +418,7 @@ Appointments are the core ChronoCare resource. All operations must follow CC-3, 
 | PATCH | `/api/appointments/:appointmentId/reschedule` | Patient, Receptionist, Admin | Reschedule appointment |
 | POST | `/api/appointments/:appointmentId/cancel` | Patient, Receptionist, Admin | Cancel appointment |
 | POST | `/api/appointments/:appointmentId/arrived` | Receptionist | Record patient arrival |
-| POST | `/api/appointments/:appointmentId/complete` | Treating Doctor; Receptionist only if authorised | Complete appointment |
+| POST | `/api/appointments/:appointmentId/complete` | Treating Doctor (built in CC-62). Reception has its own route (FR-REC-10) | Complete appointment |
 | GET | `/api/appointments/:appointmentId/history` | Patient owner, treating Doctor, assigned Receptionist, Admin | View permitted history |
 
 Reception-specific appointment operations use the same underlying appointment service and authorisation rules. They must not be implemented as duplicate business operations.
@@ -616,8 +616,9 @@ History must be append-only through ordinary API operations.
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
 | GET | `/api/doctors/me/sessions` | Doctor | View own sessions (built in CC-35) |
-| POST | `/api/doctors/me/sessions` | Doctor | Create own session (built in CC-35) |
-| PATCH | `/api/doctors/me/sessions/:sessionId` | Doctor | Update own session (planned) |
+| POST | `/api/doctors/me/sessions` | Doctor | Create own session (built in CC-35; since CC-107 it uses the administrator's session rules and returns the same session view) |
+| GET | `/api/doctors/me/schedule` | Doctor | Own calendar: sessions, slots marked free, booked or blocked, and blocked times; no patient details (built in CC-107) |
+| PATCH | `/api/doctors/me/sessions/:sessionId` | Doctor | Update own session (built in CC-62) |
 | GET | `/api/doctors/me/schedule-templates` | Doctor | View recurring patterns (built in CC-35) |
 | POST | `/api/doctors/me/schedule-templates` | Doctor | Create recurring patterns (built in CC-35) |
 | PATCH | `/api/doctors/me/schedule-templates/:templateId` | Doctor | Update recurring patterns (planned) |

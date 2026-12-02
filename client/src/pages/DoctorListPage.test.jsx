@@ -130,7 +130,7 @@ describe('DoctorListPage', () => {
     expect(screen.getAllByRole('button', { name: /^View profile of / })).toHaveLength(2);
   });
 
-  it('opens the doctor profile when View profile is selected (FR-SRCH-11)', async () => {
+  it('TC-SRCH-11 opens the doctor profile when View profile is selected (FR-SRCH-11)', async () => {
     api(() => reply(200, page([KAVINDU])));
     renderAt();
     fireEvent.click(
@@ -284,7 +284,7 @@ describe('pages', () => {
 });
 
 describe('DoctorCard', () => {
-  it('calls onViewProfile with the doctor when View profile is selected', () => {
+  it('TC-SRCH-11 calls onViewProfile with the doctor when View profile is selected', () => {
     const doctor = {
       id: 1,
       name: 'Dr. Nimal Perera',

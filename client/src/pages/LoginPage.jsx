@@ -8,10 +8,16 @@ import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import MfaCodeForm from '../components/MfaCodeForm.jsx';
 
-// Where each role goes after logging in (FR-LOG-04). The dashboards come with their
-// own tickets; until then everyone goes to the home page.
-// Where each role lands after logging in. The patient dashboard is CC-51 (FR-PDASH-01).
-const DASHBOARD = { PATIENT: '/dashboard', DOCTOR: '/', RECEPTIONIST: '/', ADMIN: '/' };
+// Where each role lands after logging in (FR-LOG-04): the patient dashboard (CC-51),
+// the doctor dashboard (CC-106), the reception day view (CC-54) and the admin page.
+// A saved return page (from) still wins. An administrator with MFA gets here only after
+// the code step (CC-91).
+const DASHBOARD = {
+  PATIENT: '/dashboard',
+  DOCTOR: '/doctor',
+  RECEPTIONIST: '/reception',
+  ADMIN: '/admin',
+};
 
 export default function LoginPage() {
   const { user, refresh, logout } = useAuth();
@@ -22,7 +28,8 @@ export default function LoginPage() {
   // passwordChanged: set by the reset page after a new password was saved (CC-39).
   // accountReady: set by the setup page after a new user chose their password (CC-40).
   // returnState: preserves booking information when a patient is redirected here.
-  const { sessionEnded, from, passwordChanged, accountReady, returnState } =
+  // endedUserId: whose session ended; only that user goes back to `from` (FR-LOG-04).
+  const { sessionEnded, from, passwordChanged, accountReady, returnState, endedUserId } =
     useLocation().state || {};
 
   const [form, setForm] = useState({ email: '', password: '' });
@@ -37,10 +44,12 @@ export default function LoginPage() {
 
   // The one navigation after login, for the password step or the code step.
   async function finishLogin(data) {
-    await refresh();
+    const me = await refresh();
+    const sameUser = !endedUserId || me?.id === endedUserId;
 
     // Go back to the page the user wanted, but only to a page inside this app.
     const safeFrom =
+      sameUser &&
       typeof from === 'string' &&
       from.startsWith('/') &&
       !from.startsWith('//') &&
@@ -51,7 +60,7 @@ export default function LoginPage() {
     // Restore the booking information when returning to the booking summary.
     navigate(safeFrom || DASHBOARD[data.role] || '/', {
       replace: true,
-      state: returnState || null,
+      state: (sameUser && returnState) || null,
     });
   }
 
@@ -207,7 +216,10 @@ export default function LoginPage() {
           </div>
 
           <p className="mt-1 text-right text-sm">
-            <Link to="/forgot-password" className="text-brand-600 underline">
+            <Link
+              to="/forgot-password"
+              className="text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+            >
               Forgot password?
             </Link>
           </p>

@@ -17,7 +17,10 @@ export default function LookupListsPage() {
   return (
     <section className="space-y-6">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin"
+          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to administration
         </Link>
       </p>

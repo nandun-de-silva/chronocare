@@ -5,12 +5,9 @@ import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
 import { formatSlot } from '../../utils/format';
-import { actionLabel } from './audit-labels';
+import { actionLabel, recordText } from './audit-labels';
 
 const inputClass = 'rounded border border-slate-300 bg-white px-3 py-2';
-
-const recordText = (entry) =>
-  entry.recordId ? `${entry.recordType} #${entry.recordId}` : entry.recordType || '–';
 
 export default function AuditLogPage() {
   const [search, setSearch] = useState('');
@@ -69,7 +66,10 @@ export default function AuditLogPage() {
   return (
     <section className="space-y-4">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin"
+          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to administration
         </Link>
       </p>

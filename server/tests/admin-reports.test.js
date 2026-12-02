@@ -86,14 +86,17 @@ beforeEach(() => {
 });
 
 describe('access and filters', () => {
-  it.each(['PATIENT', 'DOCTOR', 'RECEPTIONIST'])('%s gets 403 (FR-RBAC-09)', async (role) => {
-    loggedInAs(role);
-    expect((await get('/admin/reports')).status).toBe(403);
-    expect((await get('/admin/reports/appointments')).status).toBe(403);
-    expect(prisma.$queryRaw).not.toHaveBeenCalled();
-  });
+  it.each(['PATIENT', 'DOCTOR', 'RECEPTIONIST'])(
+    'TC-RBAC-09 %s gets 403 (FR-RBAC-09)',
+    async (role) => {
+      loggedInAs(role);
+      expect((await get('/admin/reports')).status).toBe(403);
+      expect((await get('/admin/reports/appointments')).status).toBe(403);
+      expect(prisma.$queryRaw).not.toHaveBeenCalled();
+    },
+  );
 
-  it('lists the five report types (FR-RPT-01)', async () => {
+  it('TC-RPT-01 lists the five report types (FR-RPT-01)', async () => {
     const res = await get('/admin/reports');
     expect(res.body.map((r) => r.type)).toEqual([
       'appointments',
@@ -108,26 +111,26 @@ describe('access and filters', () => {
     expect((await get('/admin/reports/patients')).status).toBe(404);
   });
 
-  it('refuses an end date before the start date (FR-RPT-02, UC-45 6a)', async () => {
+  it('TC-RPT-02 refuses an end date before the start date (FR-RPT-02, UC-45 6a)', async () => {
     const res = await get('/admin/reports/appointments?from=2026-11-10&to=2026-11-01');
     expect(res.status).toBe(400);
     expect(res.body.error.fields.to).toEqual(['The end date must be on or after the start date.']);
     expect(prisma.$queryRaw).not.toHaveBeenCalled();
   });
 
-  it('refuses unknown filters and groupings', async () => {
+  it('TC-RPT-02 refuses unknown filters and groupings', async () => {
     expect((await get('/admin/reports/appointments?groupBy=year')).status).toBe(400);
     expect((await get('/admin/reports/appointments?patientId=3')).status).toBe(400);
   });
 
-  it('defaults to the last 30 days, ending today (FR-RPT-02)', () => {
+  it('TC-RPT-02 defaults to the last 30 days, ending today (FR-RPT-02)', () => {
     const p = period({});
     const days = (Date.parse(p.to) - Date.parse(p.from)) / 86400000;
     expect(days).toBe(29);
     expect(p.endsBefore - p.startsAt).toBe(30 * 86400000);
   });
 
-  it('refuses more than a year even when only one date is sent', async () => {
+  it('TC-RPT-02 refuses more than a year even when only one date is sent', async () => {
     for (const query of ['from=2000-01-01', 'from=2026-01-01&to=2027-06-01']) {
       const res = await get(`/admin/reports/appointments?${query}`);
       expect(res.status).toBe(400);
@@ -136,7 +139,7 @@ describe('access and filters', () => {
     expect(prisma.$queryRaw).not.toHaveBeenCalled();
   });
 
-  it('refuses dates outside the years 2000 to 2099', async () => {
+  it('TC-RPT-02 refuses dates outside the years 2000 to 2099', async () => {
     for (const query of ['from=1900-01-01', 'to=9999-12-31']) {
       const res = await get(`/admin/reports/appointments?${query}`);
       expect(res.status).toBe(400);
@@ -144,19 +147,19 @@ describe('access and filters', () => {
     expect(prisma.$queryRaw).not.toHaveBeenCalled();
   });
 
-  it('refuses a start date after the default end date (today)', async () => {
+  it('TC-RPT-02 refuses a start date after the default end date (today)', async () => {
     const res = await get('/admin/reports/appointments?from=2099-01-01');
     expect(res.status).toBe(400);
     expect(res.body.error.fields.to).toEqual(['The end date must be on or after the start date.']);
     expect(prisma.$queryRaw).not.toHaveBeenCalled();
   });
 
-  it('accepts up to 366 days, the same limit as when both dates are sent', () => {
+  it('TC-RPT-02 accepts up to 366 days, the same limit as when both dates are sent', () => {
     expect(() => period({ from: '2026-01-01', to: '2027-01-01' })).not.toThrow();
     expect(() => period({ from: '2026-01-01', to: '2027-01-02' })).toThrow();
   });
 
-  it('filters by clinic inside the query', async () => {
+  it('TC-RPT-02 filters by clinic inside the query', async () => {
     await get('/admin/reports/appointments?clinicId=4');
     const call = prisma.$queryRaw.mock.calls[0];
     expect(sqlOf(call)).toContain('s.clinicId = ?');
@@ -167,7 +170,7 @@ describe('access and filters', () => {
 });
 
 describe('privacy (FR-RPT-09, PRV-05)', () => {
-  it('every report uses aggregated queries and never asks for patient details', async () => {
+  it('TC-RPT-09 TC-PRV-05 every report uses aggregated queries and never asks for patient details', async () => {
     for (const type of ['appointments', 'cancellations', 'clinics', 'services', 'users']) {
       const res = await get(`/admin/reports/${type}?from=2026-11-01&to=2026-11-30`);
       expect(res.status).toBe(200);
@@ -185,7 +188,7 @@ describe('privacy (FR-RPT-09, PRV-05)', () => {
 });
 
 describe('appointment activity (FR-RPT-03, 04)', () => {
-  it('counts booked appointments by status, clinic and doctor, with the weekly trend', async () => {
+  it('TC-RPT-03 TC-RPT-04 counts booked appointments by status, clinic and doctor, with the weekly trend', async () => {
     dayRows = [
       row('2026-11-02', 'Confirmed', 3),
       row('2026-11-03', 'Completed', 2),
@@ -230,7 +233,7 @@ describe('appointment activity (FR-RPT-03, 04)', () => {
     expect(sqlCalls()[0]).toContain('a.confirmedAt IS NOT NULL');
   });
 
-  it('says there is no data instead of an empty table (FR-RPT-10)', async () => {
+  it('TC-RPT-10 says there is no data instead of an empty table (FR-RPT-10)', async () => {
     const res = await get('/admin/reports/appointments?from=2026-11-01&to=2026-11-03');
     expect(res.body.empty).toBe(true);
     expect(res.body.trend).toEqual([
@@ -242,7 +245,7 @@ describe('appointment activity (FR-RPT-03, 04)', () => {
 });
 
 describe('cancellations (FR-RPT-05)', () => {
-  it('the worked example: 20 booked, 3 cancelled by patients, 1 by the clinic', async () => {
+  it('TC-RPT-05 the worked example: 20 booked, 3 cancelled by patients, 1 by the clinic', async () => {
     dayRows = [
       row('2026-11-05', 'Confirmed', 10),
       row('2026-11-06', 'Completed', 6),
@@ -261,13 +264,13 @@ describe('cancellations (FR-RPT-05)', () => {
     });
   });
 
-  it('shows no rate when nothing was booked', async () => {
+  it('TC-RPT-05 shows no rate when nothing was booked', async () => {
     const res = await get('/admin/reports/cancellations?from=2026-11-01&to=2026-11-30');
     expect(res.body.totals.rate).toBeNull();
     expect(res.body.empty).toBe(true);
   });
 
-  it('rounds the rate to one decimal place', () => {
+  it('TC-RPT-05 rounds the rate to one decimal place', () => {
     expect(rate(1, 3)).toBe(33.3);
     expect(rate(2, 3)).toBe(66.7);
     expect(rate(0, 0)).toBeNull();
@@ -275,7 +278,7 @@ describe('cancellations (FR-RPT-05)', () => {
 });
 
 describe('clinic activity (FR-RPT-06)', () => {
-  it('includes every active clinic, even with zero, and the rows add up to the totals', async () => {
+  it('TC-RPT-06 includes every active clinic, even with zero, and the rows add up to the totals', async () => {
     keyRows['s.clinicId'] = [
       { k: 1, status: 'Completed', source: null, n: 4n },
       { k: 1, status: 'Cancelled', source: 'PATIENT', n: 1n },
@@ -296,7 +299,7 @@ describe('clinic activity (FR-RPT-06)', () => {
 });
 
 describe('service demand (FR-RPT-07)', () => {
-  it('lists services from highest demand, with completed separately and by specialisation', async () => {
+  it('TC-RPT-07 lists services from highest demand, with completed separately and by specialisation', async () => {
     keyRows['a.serviceId'] = [
       { k: 3, status: 'Confirmed', source: null, n: 2n },
       { k: 4, status: 'Completed', source: null, n: 5n },
@@ -319,7 +322,7 @@ describe('service demand (FR-RPT-07)', () => {
 });
 
 describe('user activity (FR-RPT-08)', () => {
-  it('counts registrations, logins and failed logins, and active users by role', async () => {
+  it('TC-RPT-08 counts registrations, logins and failed logins, and active users by role', async () => {
     userRows = {
       registrations: [{ day: new Date('2026-11-02T00:00:00Z'), n: 4n }],
       logins: [
@@ -345,7 +348,7 @@ describe('user activity (FR-RPT-08)', () => {
 });
 
 describe('grouping by day, week or month (FR-RPT-03)', () => {
-  it('lists every bucket in the period, in order', () => {
+  it('TC-RPT-03 lists every bucket in the period, in order', () => {
     const p = { from: '2026-10-30', to: '2026-11-03' };
     expect(bucketsIn(p, 'day')).toHaveLength(5);
     expect(bucketsIn(p, 'week')).toEqual(['2026-10-26', '2026-11-02']);

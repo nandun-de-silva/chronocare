@@ -26,6 +26,7 @@ describe('Availability blocks', () => {
     jest.clearAllMocks();
 
     tx = {
+      $queryRaw: jest.fn().mockResolvedValue([]),
       doctor: {
         findUnique: jest.fn().mockResolvedValue({
           id: 1,

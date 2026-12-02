@@ -173,7 +173,7 @@ beforeEach(() => {
 });
 
 describe('only administrators', () => {
-  it.each(['PATIENT', 'DOCTOR', 'RECEPTIONIST'])('%s gets 403', async (role) => {
+  it.each(['PATIENT', 'DOCTOR', 'RECEPTIONIST'])('TC-RBAC-09 %s gets 403', async (role) => {
     loggedInAs(role);
     const answers = await Promise.all([
       api('get', '/admin/clinics'),
@@ -189,7 +189,7 @@ describe('only administrators', () => {
 });
 
 describe('clinics: list, add and update (FR-ADM-13, 14)', () => {
-  it('lists clinics filtered by status, with the number of active doctors', async () => {
+  it('TC-ADM-14 lists clinics filtered by status, with the number of active doctors', async () => {
     prisma.clinic.findMany.mockResolvedValue([{ ...clinicRow(), _count: { doctors: 3 } }]);
 
     const res = await api('get', '/admin/clinics?status=ACTIVE&search=kandy');
@@ -206,7 +206,7 @@ describe('clinics: list, add and update (FR-ADM-13, 14)', () => {
     expect(prisma.clinic.findMany.mock.calls[0][0].where.AND).toContainEqual({ isActive: true });
   });
 
-  it('adds a clinic with its weekly opening hours and an audit row in one transaction', async () => {
+  it('TC-ADM-13 adds a clinic with its weekly opening hours and an audit row in one transaction', async () => {
     const res = await api('post', '/admin/clinics', NEW_CLINIC);
 
     expect(res.status).toBe(201);
@@ -230,7 +230,7 @@ describe('clinics: list, add and update (FR-ADM-13, 14)', () => {
     expect(auditActions()).toEqual(['CLINIC_CREATED']);
   });
 
-  it('refuses a closing time that is not after the opening time, naming the day', async () => {
+  it('TC-ADM-13 refuses a closing time that is not after the opening time, naming the day', async () => {
     const hours = WEEK.map((d) =>
       d.weekday === 2 ? { ...d, opensAt: '17:00', closesAt: '09:00' } : d,
     );
@@ -244,7 +244,7 @@ describe('clinics: list, add and update (FR-ADM-13, 14)', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it('refuses missing or wrongly formatted fields', async () => {
+  it('TC-ADM-13 refuses missing or wrongly formatted fields', async () => {
     const res = await api('post', '/admin/clinics', {
       ...NEW_CLINIC,
       name: '',
@@ -262,14 +262,14 @@ describe('clinics: list, add and update (FR-ADM-13, 14)', () => {
     ]);
   });
 
-  it('refuses a clinic name that is already used', async () => {
+  it('TC-ADM-13 refuses a clinic name that is already used', async () => {
     prisma.clinic.create.mockRejectedValue(Object.assign(new Error('dup'), { code: 'P2002' }));
     const res = await api('post', '/admin/clinics', NEW_CLINIC);
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('NAME_TAKEN');
   });
 
-  it('updates details and replaces each day of the opening hours', async () => {
+  it('TC-ADM-14 updates details and replaces each day of the opening hours', async () => {
     const res = await api('patch', '/admin/clinics/2', { city: 'Kandy City', openingHours: WEEK });
 
     expect(res.status).toBe(200);
@@ -281,7 +281,7 @@ describe('clinics: list, add and update (FR-ADM-13, 14)', () => {
     expect(auditActions()).toEqual(['CLINIC_UPDATED']);
   });
 
-  it('says how many future sessions the new opening hours no longer cover', async () => {
+  it('TC-ADM-14 says how many future sessions the new opening hours no longer cover', async () => {
     prisma.session.findMany.mockResolvedValue([
       { startsAt: at('07:00'), endsAt: at('08:00'), slotLength: 15 }, // starts before 08:00
       { startsAt: at('09:00'), endsAt: at('10:00'), slotLength: 15 },
@@ -290,7 +290,7 @@ describe('clinics: list, add and update (FR-ADM-13, 14)', () => {
     expect(res.body.sessionsOutsideHours).toBe(1);
   });
 
-  it('answers 404 for an unknown or malformed clinic ID', async () => {
+  it('TC-ADM-14 answers 404 for an unknown or malformed clinic ID', async () => {
     prisma.clinic.findUnique.mockResolvedValue(null);
     expect((await api('get', '/admin/clinics/999')).status).toBe(404);
     expect((await api('get', '/admin/clinics/abc')).status).toBe(404);
@@ -298,7 +298,7 @@ describe('clinics: list, add and update (FR-ADM-13, 14)', () => {
 });
 
 describe('clinics: deactivate and reactivate (FR-ADM-15, UC-42 3a)', () => {
-  it('refuses while future appointments remain, and saves nothing', async () => {
+  it('TC-ADM-15 refuses while future appointments remain, and saves nothing', async () => {
     prisma.appointment.count.mockResolvedValue(2);
 
     const res = await api('post', '/admin/clinics/2/deactivate');
@@ -311,7 +311,7 @@ describe('clinics: deactivate and reactivate (FR-ADM-15, UC-42 3a)', () => {
     expect(where.lastTimeSlot.session).toEqual({ clinicId: 2 });
   });
 
-  it('refuses while a patient holds a slot at the clinic, and saves nothing', async () => {
+  it('TC-ADM-15 refuses while a patient holds a slot at the clinic, and saves nothing', async () => {
     // 1st count: no Confirmed/Rescheduled appointments. 2nd count: one live Pending hold.
     prisma.appointment.count.mockResolvedValueOnce(0).mockResolvedValueOnce(1);
 
@@ -334,7 +334,7 @@ describe('clinics: deactivate and reactivate (FR-ADM-15, UC-42 3a)', () => {
     expect(Date.now() - cutoff).toBeLessThan(10 * 60 * 1000 + 5000);
   });
 
-  it('deactivates the clinic and ends only its future sessions and slots', async () => {
+  it('TC-ADM-15 deactivates the clinic and ends only its future sessions and slots', async () => {
     const res = await api('post', '/admin/clinics/2/deactivate');
 
     expect(res.status).toBe(200);
@@ -352,7 +352,7 @@ describe('clinics: deactivate and reactivate (FR-ADM-15, UC-42 3a)', () => {
     expect(auditActions()).toEqual(['CLINIC_DEACTIVATED']);
   });
 
-  it('reactivates without bringing back ended sessions', async () => {
+  it('TC-ADM-15 reactivates without bringing back ended sessions', async () => {
     prisma.clinic.findUnique.mockResolvedValue(clinicRow({ isActive: false }));
 
     const res = await api('post', '/admin/clinics/2/reactivate');
@@ -363,7 +363,7 @@ describe('clinics: deactivate and reactivate (FR-ADM-15, UC-42 3a)', () => {
     expect(auditActions()).toEqual(['CLINIC_REACTIVATED']);
   });
 
-  it('offers only doctors at OTHER clinics when reassigning for a closing clinic', async () => {
+  it('TC-ADM-15 offers only doctors at OTHER clinics when reassigning for a closing clinic', async () => {
     prisma.appointment.findUnique.mockResolvedValue({
       id: 1,
       reference: 'CC-2099-000001',
@@ -397,7 +397,7 @@ describe('clinics: deactivate and reactivate (FR-ADM-15, UC-42 3a)', () => {
 });
 
 describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
-  it('creates a session divided into slots, bookable straight away', async () => {
+  it('TC-ADM-16 TC-ADM-18 creates a session divided into slots, bookable straight away', async () => {
     const res = await api('post', '/admin/sessions', SESSION);
 
     expect(res.status).toBe(201);
@@ -415,7 +415,7 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     expect(auditActions()).toEqual(['SESSION_CREATED']);
   });
 
-  it('refuses a session that overlaps the doctor’s session at any clinic, saying which one', async () => {
+  it('TC-ADM-17 refuses a session that overlaps the doctor’s session at any clinic, saying which one', async () => {
     prisma.session.findFirst.mockResolvedValue({
       startsAt: at('09:30'),
       endsAt: at('11:00'),
@@ -435,7 +435,7 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     expect(prisma.session.create).not.toHaveBeenCalled();
   });
 
-  it('refuses a session outside the clinic’s opening hours and shows the hours', async () => {
+  it('TC-ADM-17 refuses a session outside the clinic’s opening hours and shows the hours', async () => {
     const res = await api('post', '/admin/sessions', {
       ...SESSION,
       startTime: '16:30',
@@ -448,18 +448,18 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     expect(prisma.session.create).not.toHaveBeenCalled();
   });
 
-  it("refuses a clinic that is not one of the doctor's active clinics", async () => {
+  it("TC-ADM-16 refuses a clinic that is not one of the doctor's active clinics", async () => {
     const res = await api('post', '/admin/sessions', { ...SESSION, clinicId: 3 });
     expect(res.status).toBe(400);
     expect(res.body.error.fields.clinicId).toBeDefined();
   });
 
-  it('refuses a slot length that does not divide the session', async () => {
+  it('TC-ADM-16 refuses a slot length that does not divide the session', async () => {
     const res = await api('post', '/admin/sessions', { ...SESSION, slotLength: 25 });
     expect(res.status).toBe(400);
   });
 
-  it('creates slots inside a blocked period as not bookable', async () => {
+  it('TC-ADM-16 creates slots inside a blocked period as not bookable', async () => {
     prisma.availabilityBlock.findMany.mockResolvedValue([
       { startsAt: at('09:00'), endsAt: at('09:30') },
     ]);
@@ -468,7 +468,7 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     expect(slots.map((s) => s.isActive)).toEqual([false, false, true, true]);
   });
 
-  it('lists the doctor’s sessions with booked counts and only active clinics', async () => {
+  it('TC-ADM-16 lists the doctor’s sessions with booked counts and only active clinics', async () => {
     prisma.session.findMany.mockResolvedValue([
       sessionRow({
         timeSlots: [
@@ -492,7 +492,18 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     });
   });
 
-  it('protects booked slots: removing a session with a booking is refused with the list', async () => {
+  it.each([
+    ['2099-03-10', '2099-03-09', 'The end date must be on or after the start date.'],
+    ['2099-01-01', '2099-12-31', 'Choose a date range of up to 92 days.'],
+  ])('CC-113 refuses the range %s to %s with its own message', async (from, to, message) => {
+    const res = await api('get', `/admin/doctors/5/sessions?from=${from}&to=${to}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toBe(message);
+    expect(prisma.session.findMany).not.toHaveBeenCalled();
+  });
+
+  it('TC-ADM-19 protects booked slots: removing a session with a booking is refused with the list', async () => {
     prisma.timeSlot.findMany.mockResolvedValue([bookedSlot(1, '09:15')]);
 
     const res = await api('post', '/admin/sessions/40/remove');
@@ -505,7 +516,7 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     expect(prisma.session.update).not.toHaveBeenCalled();
   });
 
-  it('removes a session with no bookings: the session and its slots end, nothing is deleted', async () => {
+  it('TC-ADM-16 TC-ADM-18 removes a session with no bookings: the session and its slots end, nothing is deleted', async () => {
     const res = await api('post', '/admin/sessions/40/remove');
 
     expect(res.status).toBe(200);
@@ -517,7 +528,7 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     expect(auditActions()).toEqual(['SESSION_REMOVED']);
   });
 
-  it('protects booked slots: shortening a session that would remove a booking is refused', async () => {
+  it('TC-ADM-19 protects booked slots: shortening a session that would remove a booking is refused', async () => {
     prisma.timeSlot.findMany.mockResolvedValue([bookedSlot(4, '09:45')]);
 
     const res = await api('patch', '/admin/sessions/40', {
@@ -528,10 +539,13 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('BOOKED_SLOTS_AFFECTED');
+    // Administrators can fix it themselves; only a doctor is sent to the clinic (FR-AVL-04).
+    expect(res.body.error.message).toMatch(/Reassign or cancel each one first/);
+    expect(res.body.error.message).not.toMatch(/contact the clinic/);
     expect(prisma.session.update).not.toHaveBeenCalled();
   });
 
-  it('keeps a booked slot that stays inside the new times, and the session keeps its ID', async () => {
+  it('TC-ADM-16 TC-ADM-19 keeps a booked slot that stays inside the new times, and the session keeps its ID', async () => {
     const existing = [
       { id: 1, startsAt: at('09:00'), endsAt: at('09:15'), isActive: true },
       { id: 2, startsAt: at('09:15'), endsAt: at('09:30'), isActive: true },
@@ -562,14 +576,14 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     expect(auditActions()).toEqual(['SESSION_UPDATED']);
   });
 
-  it('a slot that is only being booked right now (Pending) gives a "try again" answer', async () => {
+  it('TC-ADM-19 a slot that is only being booked right now (Pending) gives a "try again" answer', async () => {
     prisma.timeSlot.findMany.mockResolvedValue([bookedSlot(1, '09:00', 'Pending')]);
     const res = await api('post', '/admin/sessions/40/remove');
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('SLOT_BEING_BOOKED');
   });
 
-  it('a session that has already started cannot be changed or removed', async () => {
+  it('TC-ADM-16 a session that has already started cannot be changed or removed', async () => {
     prisma.session.findUnique.mockResolvedValue(
       sessionRow({ startsAt: new Date(Date.now() - 60000) }),
     );
@@ -578,7 +592,7 @@ describe('doctor sessions (FR-ADM-16 to 19, UC-44)', () => {
     expect(res.body.error.code).toBe('SESSION_STARTED');
   });
 
-  it('lists only the appointments a change would remove', async () => {
+  it('TC-ADM-19 lists only the appointments a change would remove', async () => {
     prisma.appointment.findMany.mockResolvedValue([]);
 
     const res = await api('get', '/admin/sessions/40/affected-appointments?appointmentIds=901,904');

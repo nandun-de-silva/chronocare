@@ -35,4 +35,34 @@ const getDashboard = handle(async (req, res) => {
   res.json(result);
 });
 
-module.exports = { getDashboard };
+// CC-106 (FR-DOC-03): one of the doctor's own appointments with permitted patient details.
+const getAppointment = handle(async (req, res) => {
+  const result = await doctorDashboardService.getAppointment({
+    doctorId: req.user?.doctorId,
+    appointmentId: req.params.appointmentId,
+    actor: req.user,
+    ip: req.ip,
+  });
+
+  res.json({ success: true, data: result });
+});
+
+const completeAppointment = handle(async (req, res) => {
+  const result = await doctorDashboardService.completeAppointment({
+    doctorId: req.user?.doctorId,
+    appointmentId: req.params.appointmentId,
+    actor: req.user,
+    ip: req.ip,
+  });
+
+  res.json({
+    success: true,
+    data: result,
+  });
+});
+
+module.exports = {
+  getDashboard,
+  getAppointment,
+  completeAppointment,
+};

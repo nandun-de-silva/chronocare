@@ -65,7 +65,10 @@ export default function DoctorsPage() {
   return (
     <section className="space-y-4">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link
+          to="/admin"
+          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           ← Back to administration
         </Link>
       </p>
@@ -163,14 +166,14 @@ export default function DoctorsPage() {
                 <p>
                   <Link
                     to={`/admin/doctors/${d.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600 max-md:inline-flex max-md:items-center"
                     aria-label={`Edit Dr ${d.fullName}`}
                   >
                     Edit
                   </Link>{' '}
                   <Link
                     to={`/admin/doctors/${d.id}/schedule`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600 max-md:inline-flex max-md:items-center"
                     aria-label={`Schedule of Dr ${d.fullName}`}
                   >
                     Schedule

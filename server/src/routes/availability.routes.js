@@ -10,6 +10,7 @@ function createAvailabilityRouter({
   authorizeAvailabilityManager,
   resolveDoctorId,
   service,
+  scheduleService,
 }) {
   const requiredMiddleware = [
     ['authorizeAvailabilityViewer', authorizeAvailabilityViewer],
@@ -34,6 +35,7 @@ function createAvailabilityRouter({
 
   const controller = createAvailabilityController({
     service,
+    scheduleService,
     resolveDoctorId,
   });
 
@@ -58,8 +60,12 @@ function createAvailabilityRouter({
     controller.listAvailabilityBlocks,
   );
 
+  router.get('/doctors/me/schedule', authorizeAvailabilityViewer, controller.getSchedule);
+
   // Managing availability.
   router.post('/doctors/me/sessions', authorizeAvailabilityManager, controller.createSession);
+
+  router.patch('/doctors/me/sessions/:id', authorizeAvailabilityManager, controller.updateSession);
 
   router.post(
     '/doctors/me/schedule-templates',

@@ -245,7 +245,7 @@ export default function ClinicFormPage() {
           {errors.openingHours && (
             <p className="mt-1 text-sm text-red-700">{errors.openingHours.join(' ')}</p>
           )}
-          <table className="mt-2 w-full text-left text-sm">
+          <table className="mt-2 w-full text-left text-xs sm:text-sm">
             <thead>
               <tr>
                 <th className="py-1">Day</th>
@@ -277,7 +277,7 @@ export default function ClinicFormPage() {
                         value={h.opensAt}
                         disabled={h.isClosed}
                         onChange={(e) => updateDay(h.weekday, { opensAt: e.target.value })}
-                        className="rounded border border-slate-300 px-2 py-1 disabled:opacity-50"
+                        className="rounded border border-slate-300 px-1 py-1 disabled:opacity-50 sm:px-2"
                       />
                     </td>
                     <td className="py-1">
@@ -287,7 +287,7 @@ export default function ClinicFormPage() {
                         value={h.closesAt}
                         disabled={h.isClosed}
                         onChange={(e) => updateDay(h.weekday, { closesAt: e.target.value })}
-                        className="rounded border border-slate-300 px-2 py-1 disabled:opacity-50"
+                        className="rounded border border-slate-300 px-1 py-1 disabled:opacity-50 sm:px-2"
                       />
                     </td>
                   </tr>

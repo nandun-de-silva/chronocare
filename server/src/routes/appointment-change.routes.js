@@ -3,6 +3,7 @@
 const { Router } = require('express');
 
 const controller = require('../controllers/appointment-change.controller');
+const { completeAppointment } = require('../controllers/doctor-dashboard.controller');
 const { requireRole } = require('../middleware/auth');
 
 const router = Router();
@@ -11,5 +12,8 @@ const canChange = requireRole('PATIENT', 'RECEPTIONIST');
 
 router.patch('/appointments/:appointmentId/reschedule', canChange, controller.reschedule);
 router.post('/appointments/:appointmentId/cancel', canChange, controller.cancel);
+
+// CC-62: the treating doctor marks an appointment Completed (FR-DOC-04, api.md 5.5).
+router.post('/appointments/:appointmentId/complete', requireRole('DOCTOR'), completeAppointment);
 
 module.exports = router;

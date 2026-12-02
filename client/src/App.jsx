@@ -39,6 +39,7 @@ import ServiceFormPage from './pages/admin/ServiceFormPage.jsx';
 import ClinicsPage from './pages/admin/ClinicsPage.jsx';
 import ClinicFormPage from './pages/admin/ClinicFormPage.jsx';
 import DoctorSchedulePage from './pages/admin/DoctorSchedulePage.jsx';
+import AvailabilityPage from './pages/doctor/AvailabilityPage.jsx';
 import DoctorProfilePage from './pages/DoctorProfilePage.jsx';
 import PatientDashboardPage from './pages/PatientDashboardPage.jsx';
 import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
@@ -47,6 +48,8 @@ import RescheduleAppointmentPage from './pages/appointments/RescheduleAppointmen
 import BookingSummaryPage from './pages/BookingSummaryPage.jsx';
 import BookingConfirmationPage from './pages/BookingConfirmationPage.jsx';
 import NotificationsPage from './pages/notifications/NotificationsPage.jsx';
+import DoctorDashboardPage from './pages/doctor/DoctorDashboardPage.jsx';
+import DoctorAppointmentPage from './pages/doctor/DoctorAppointmentPage.jsx';
 
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -94,6 +97,16 @@ export default function App() {
           element={
             <RequireRole roles={['PATIENT']}>
               <RescheduleAppointmentPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-107 the doctor's own sessions and availability */}
+        <Route
+          path="doctor/availability"
+          element={
+            <RequireRole roles={['DOCTOR']}>
+              <AvailabilityPage />
             </RequireRole>
           }
         />
@@ -155,6 +168,24 @@ export default function App() {
           element={
             <RequireRole roles={['ADMIN']}>
               <AdminPage />
+            </RequireRole>
+          }
+        />
+
+        {/* CC-106 doctor dashboard and appointment (FR-DOC-01 to 05, 07, 08) */}
+        <Route
+          path="doctor"
+          element={
+            <RequireRole roles={['DOCTOR']}>
+              <DoctorDashboardPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="doctor/appointments/:appointmentId"
+          element={
+            <RequireRole roles={['DOCTOR']}>
+              <DoctorAppointmentPage />
             </RequireRole>
           }
         />
