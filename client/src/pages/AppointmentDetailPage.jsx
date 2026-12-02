@@ -68,7 +68,10 @@ export default function AppointmentDetailPage() {
         <h1 className="mt-2 text-2xl font-bold">
           {status === 'not-found' ? 'Appointment not found' : 'Appointment details'}
         </h1>
-        <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠{' '}
           {status === 'not-found'
             ? 'We could not find this appointment in your account.'
@@ -84,7 +87,10 @@ export default function AppointmentDetailPage() {
     <section className="mx-auto max-w-2xl">
       {back}
       {message && (
-        <p role="status" className="mt-3 rounded bg-green-100 px-3 py-2 text-green-800">
+        <p
+          role="status"
+          className="mt-3 px-3 py-2 text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ {message}
         </p>
       )}
@@ -93,7 +99,7 @@ export default function AppointmentDetailPage() {
         <StatusBadge status={a.status} />
       </div>
 
-      <dl className="mt-4 rounded-lg border border-slate-300 bg-white px-4">
+      <dl className="mt-4 bg-white px-4 rounded-xl border border-slate-200 shadow-sm">
         <Row label="Reference">{a.reference}</Row>
         <Row label="Date and time">{formatSlot(a.startsAt)} (Sri Lanka time)</Row>
         <Row label="Doctor">

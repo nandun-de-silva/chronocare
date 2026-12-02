@@ -204,7 +204,7 @@ export default function BookingSummaryPage() {
         Review your appointment details before reserving the selected time slot.
       </p>
 
-      <div className="mt-6 rounded-lg border border-slate-300 bg-white p-5">
+      <div className="mt-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Doctor details</h2>
 
         <p className="mt-3 text-lg font-semibold text-slate-900">{doctor.name}</p>

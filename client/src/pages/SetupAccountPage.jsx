@@ -71,13 +71,13 @@ export default function SetupAccountPage() {
 
   if (state === 'invalid') {
     return (
-      <section className="mx-auto max-w-md space-y-4 rounded-lg bg-white p-6 shadow">
+      <section className="mx-auto max-w-md space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <h1 className="text-2xl font-bold">This link is no longer valid</h1>
         <p role="alert" className="text-slate-700">
           The link has already been used, has expired (links work for 72 hours) or is not complete.
           Ask your administrator to send you a new setup link.
         </p>
-        <Link to="/login" className="text-brand-600 underline">
+        <Link to="/login" className="text-brand-700 underline">
           Go to log in
         </Link>
       </section>
@@ -89,7 +89,7 @@ export default function SetupAccountPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
+    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
       <h1 className="text-2xl font-bold">Set up your account</h1>
       <p className="mt-2 text-sm text-slate-700">
         Welcome, {details.fullName}. An administrator created a{' '}
@@ -120,12 +120,12 @@ export default function SetupAccountPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               aria-describedby="password-hint"
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg px-3 py-2"
             />
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              className="rounded border border-brand-600 px-3 text-sm text-brand-600"
+              className="btn-secondary rounded-lg px-3 text-sm"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -136,11 +136,7 @@ export default function SetupAccountPage() {
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={sending}
-          className="w-full rounded bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={sending} className="btn-primary rounded-lg w-full py-2">
           {sending ? 'Saving…' : 'Save password'}
         </button>
       </form>

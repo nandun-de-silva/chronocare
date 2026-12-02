@@ -30,7 +30,7 @@ export default function RequireRole({ roles, children }) {
       <section className="space-y-4">
         <h1 className="text-2xl font-bold">Access denied</h1>
         <p className="text-slate-600">Your account does not have access to this page.</p>
-        <Link to="/" className="font-medium text-brand-600 underline">
+        <Link to="/" className="font-medium text-brand-700 underline">
           Back to the home page
         </Link>
       </section>

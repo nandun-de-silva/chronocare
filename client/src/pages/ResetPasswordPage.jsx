@@ -65,16 +65,13 @@ export default function ResetPasswordPage() {
 
   if (invalid) {
     return (
-      <section className="mx-auto max-w-md space-y-4 rounded-lg bg-white p-6 shadow">
+      <section className="mx-auto max-w-md space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <h1 className="text-2xl font-bold">This link is no longer valid</h1>
         <p role="alert" className="text-slate-700">
           The link has already been used, has expired (links work for 30 minutes) or is not
           complete.
         </p>
-        <Link
-          to="/forgot-password"
-          className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 max-md:inline-flex max-md:items-center"
-        >
+        <Link to="/forgot-password" className="btn-primary rounded-lg px-4 py-2">
           Send me a new link
         </Link>
       </section>
@@ -82,7 +79,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
+    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
       <h1 className="text-2xl font-bold">Choose a new password</h1>
 
       {error && (
@@ -109,12 +106,12 @@ export default function ResetPasswordPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               aria-describedby="password-hint"
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg px-3 py-2"
             />
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              className="rounded border border-brand-600 px-3 text-sm text-brand-600"
+              className="btn-secondary rounded-lg px-3 text-sm"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -129,17 +126,13 @@ export default function ResetPasswordPage() {
           ℹ Saving will log you out on all devices.
         </p>
 
-        <button
-          type="submit"
-          disabled={sending}
-          className="w-full rounded bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={sending} className="btn-primary rounded-lg w-full py-2">
           {sending ? 'Saving…' : 'Save new password'}
         </button>
       </form>
 
       <p className="mt-4 text-center text-sm">
-        <Link to="/login" className="text-brand-600 underline">
+        <Link to="/login" className="text-brand-700 underline">
           Back to log in
         </Link>
       </p>

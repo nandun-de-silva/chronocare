@@ -44,17 +44,14 @@ export default function ServicesPage() {
       <p>
         <Link
           to="/admin"
-          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
         >
           ← Back to administration
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Healthcare services</h1>
-        <Link
-          to="/admin/services/new"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
+        <h1 className="text-2xl font-bold">Healthcare services</h1>
+        <Link to="/admin/services/new" className="btn-primary rounded-lg px-4 py-2">
           Add service
         </Link>
       </div>
@@ -69,7 +66,7 @@ export default function ServicesPage() {
           placeholder="🔍 Search by name"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         />
         <label className="sr-only" htmlFor="service-status-filter">
           Status
@@ -78,7 +75,7 @@ export default function ServicesPage() {
           id="service-status-filter"
           value={status}
           onChange={(event) => setStatus(event.target.value)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         >
           <option value="">Status: All</option>
           <option value="ACTIVE">Active</option>
@@ -93,14 +90,19 @@ export default function ServicesPage() {
       )}
       {!services && !error && <p className="text-slate-500">Loading…</p>}
       {services && services.length === 0 && (
-        <p className="rounded bg-white p-4 text-slate-600 shadow">No services match.</p>
+        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
+          No services match.
+        </p>
       )}
 
       {services && services.length > 0 && (
         <>
           <ul className="space-y-3 md:hidden">
             {services.map((s) => (
-              <li key={s.id} className="space-y-1 rounded-lg bg-white p-4 text-sm shadow">
+              <li
+                key={s.id}
+                className="space-y-1 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+              >
                 <p className="font-semibold">{s.name}</p>
                 <p>Specialisation: {s.specialisation.name}</p>
                 <p>Usual length: {s.usualDuration} minutes</p>
@@ -109,7 +111,7 @@ export default function ServicesPage() {
                 <p>
                   <Link
                     to={`/admin/services/${s.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600 max-md:inline-flex max-md:items-center"
+                    className="btn-secondary rounded-lg mt-2 inline-block px-4 py-1 max-md:inline-flex max-md:items-center"
                     aria-label={`Edit ${s.name}`}
                   >
                     Edit
@@ -119,8 +121,8 @@ export default function ServicesPage() {
             ))}
           </ul>
 
-          <table className="hidden w-full rounded-lg bg-white text-left text-sm shadow md:table">
-            <thead className="bg-slate-100">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-xl border border-slate-200 shadow-sm">
+            <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Service</th>
                 <th className="p-3">Specialisation</th>
@@ -145,7 +147,7 @@ export default function ServicesPage() {
                   <td className="p-3">
                     <Link
                       to={`/admin/services/${s.id}`}
-                      className="rounded border border-brand-600 px-4 py-1 text-brand-600"
+                      className="btn-secondary rounded-lg px-4 py-1"
                       aria-label={`Edit ${s.name}`}
                     >
                       Edit

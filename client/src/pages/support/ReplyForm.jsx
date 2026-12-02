@@ -51,18 +51,14 @@ export default function ReplyForm({ requestId, onSent }) {
         onChange={(e) => setText(e.target.value)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? 'reply-error' : undefined}
-        className="w-full rounded border border-slate-300 px-3 py-2"
+        className="cc-input rounded-lg px-3 py-2"
       />
       {error && (
         <p id="reply-error" role="alert" className="text-sm text-red-700">
           ⚠ {error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={sending}
-        className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-      >
+      <button type="submit" disabled={sending} className="btn-primary rounded-lg px-4 py-2">
         {sending ? 'Sending…' : 'Send reply'}
       </button>
     </form>

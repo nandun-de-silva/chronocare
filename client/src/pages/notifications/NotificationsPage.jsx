@@ -69,7 +69,10 @@ export default function NotificationsPage() {
     return (
       <section className="mx-auto max-w-3xl">
         <h1 className="text-2xl font-bold">Notifications</h1>
-        <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ Your notifications could not be loaded. Check your connection and try again.
         </p>
       </section>
@@ -96,7 +99,10 @@ export default function NotificationsPage() {
       </div>
 
       {actionError && (
-        <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {actionError}
         </p>
       )}

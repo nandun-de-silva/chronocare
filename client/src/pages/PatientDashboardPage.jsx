@@ -8,6 +8,7 @@ import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import AppointmentCard from '../components/AppointmentCard.jsx';
 import { formatSlot } from '../utils/format';
+import { StatCards, WelcomeLine } from '../components/ui/Dashboard.jsx';
 
 export default function PatientDashboardPage() {
   const { user } = useAuth() || {};
@@ -42,8 +43,11 @@ export default function PatientDashboardPage() {
   if (status === 'error') {
     return (
       <section>
-        <h1 className="text-3xl font-bold">Welcome{firstName ? `, ${firstName}` : ''}</h1>
-        <p role="alert" className="mt-4 rounded bg-red-100 px-3 py-2 text-red-800">
+        <h1 className="text-2xl font-bold">Welcome{firstName ? `, ${firstName}` : ''}</h1>
+        <p
+          role="alert"
+          className="mt-4 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ Your appointments could not be loaded. Check your connection and refresh the page.
         </p>
       </section>
@@ -54,7 +58,20 @@ export default function PatientDashboardPage() {
 
   return (
     <section>
-      <h1 className="text-3xl font-bold">Welcome{firstName ? `, ${firstName}` : ''}</h1>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold">Welcome{firstName ? `, ${firstName}` : ''}</h1>
+        <WelcomeLine user={user} />
+      </div>
+
+      <div className="mt-4">
+        <StatCards
+          label="Your numbers"
+          items={[
+            { label: 'Upcoming bookings', value: upcomingTotal ?? upcoming.length },
+            { label: 'Unread notifications', value: notifications?.unread ?? 0 },
+          ]}
+        />
+      </div>
 
       <div className="mt-6 grid gap-8 md:grid-cols-3">
         <div className="space-y-8 md:col-span-2">
@@ -172,7 +189,7 @@ export default function PatientDashboardPage() {
           <div className="space-y-3">
             <Link
               to="/doctors"
-              className="block rounded bg-brand-600 px-4 py-3 text-center font-semibold text-white hover:bg-brand-700"
+              className="btn-primary rounded-lg block px-4 py-3 text-center font-semibold"
             >
               Find a doctor
             </Link>

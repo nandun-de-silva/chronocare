@@ -94,7 +94,10 @@ export default function ReceptionBookPage() {
       <h1 className="text-2xl font-bold">Book for {patientName}</h1>
 
       {loadError && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ The doctors could not be loaded. Check your connection and try again.
         </p>
       )}
@@ -178,7 +181,10 @@ export default function ReceptionBookPage() {
       )}
 
       {error && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {error}
         </p>
       )}
@@ -186,7 +192,7 @@ export default function ReceptionBookPage() {
         type="button"
         onClick={book}
         disabled={!ready || !slot || saving}
-        className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+        className="btn-primary rounded-lg px-4 py-2"
       >
         {saving ? 'Booking…' : slot ? `Book ${formatSlot(slot.startsAt)}` : 'Book appointment'}
       </button>

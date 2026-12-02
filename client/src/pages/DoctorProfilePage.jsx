@@ -72,7 +72,7 @@ export function groupSlotsByDate(slots) {
 
 function NotAvailable({ message }) {
   return (
-    <section className="mx-auto max-w-xl rounded-lg border border-slate-300 bg-white p-6">
+    <section className="mx-auto max-w-xl bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
       <h1 className="text-2xl font-bold text-slate-900">{message}</h1>
       <p className="mt-2 text-slate-700">
         The profile you opened is not shown any more. You can find another doctor instead.
@@ -205,7 +205,7 @@ export default function DoctorProfilePage() {
           ← Back to Find a doctor
         </Link>
 
-        <div className="mt-3 rounded-lg border border-slate-300 bg-white p-5">
+        <div className="mt-3 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <h1 className="text-2xl font-bold text-slate-900">{doctor.name}</h1>
           <p className="mt-1 text-lg text-slate-700">{doctor.specialisation?.name}</p>
           {doctor.biography && <p className="mt-3 text-slate-600">{doctor.biography}</p>}

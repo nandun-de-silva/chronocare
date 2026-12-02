@@ -126,7 +126,7 @@ export default function AffectedAppointments({
                               ...(excludeClinicId ? { excludeClinicId } : {}),
                             })
                           }
-                          className="rounded border border-brand-600 px-3 py-1 text-brand-600 disabled:opacity-60"
+                          className="btn-secondary rounded-lg px-3 py-1"
                         >
                           Move to Dr {o.fullName} ({o.clinic.name})
                         </button>
@@ -152,7 +152,7 @@ export default function AffectedAppointments({
                 <button
                   type="button"
                   onClick={() => setOpen(null)}
-                  className="rounded border border-slate-400 px-3 py-1"
+                  className="btn-secondary rounded-lg px-3 py-1"
                 >
                   Keep it
                 </button>
@@ -164,7 +164,7 @@ export default function AffectedAppointments({
                     type="button"
                     disabled={busy}
                     onClick={() => startReassign(a)}
-                    className="rounded border border-brand-600 px-3 py-1 text-brand-600 disabled:opacity-60"
+                    className="btn-secondary rounded-lg px-3 py-1"
                   >
                     Reassign
                   </button>
