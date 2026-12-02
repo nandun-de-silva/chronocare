@@ -170,7 +170,7 @@ function FilterForm({ applied, options, onApply, onClear }) {
         <button
           type="button"
           onClick={onClear}
-          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
         >
           Clear all filters
         </button>

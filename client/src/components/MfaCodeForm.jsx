@@ -40,7 +40,7 @@ export default function MfaCodeForm({ onSuccess, onRestart }) {
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
+    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
       <h1 className="text-2xl font-bold">Enter your sign-in code</h1>
       <p className="mt-1 text-sm text-slate-600">
         {useRecovery
@@ -48,7 +48,10 @@ export default function MfaCodeForm({ onSuccess, onRestart }) {
           : 'Open your authenticator app and enter the 6-digit code for ChronoCare.'}
       </p>
       {error && (
-        <p role="alert" className="mt-3 rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="mt-3 px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {error}
         </p>
       )}
@@ -66,13 +69,13 @@ export default function MfaCodeForm({ onSuccess, onRestart }) {
             maxLength={useRecovery ? 19 : 6}
             autoFocus
             required
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </div>
         <button
           type="submit"
           disabled={sending}
-          className="w-full rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+          className="btn-primary rounded-lg w-full px-4 py-2"
         >
           {sending ? 'Checking…' : 'Continue'}
         </button>
@@ -84,7 +87,7 @@ export default function MfaCodeForm({ onSuccess, onRestart }) {
           setValue('');
           setError('');
         }}
-        className="mt-3 text-sm text-brand-600 underline"
+        className="mt-3 text-sm text-brand-700 underline"
       >
         {useRecovery ? 'Use my authenticator app' : 'Use a recovery code'}
       </button>

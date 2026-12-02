@@ -19,12 +19,12 @@ export default function LookupListsPage() {
       <p>
         <Link
           to="/admin"
-          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
         >
           ← Back to administration
         </Link>
       </p>
-      <h1 className="text-3xl font-bold">Specialisations and consultation types</h1>
+      <h1 className="text-2xl font-bold">Specialisations and consultation types</h1>
       <div className="grid gap-6 lg:grid-cols-2">
         {LISTS.map((list) => (
           <LookupList key={list.kind} {...list} />
@@ -96,7 +96,7 @@ function LookupList({ kind, title, one }) {
   const inputId = `${kind}-new`;
 
   return (
-    <div className="space-y-3 rounded-lg bg-white p-4 shadow">
+    <div className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
       <h2 className="text-xl font-semibold">{title}</h2>
       {message && (
         <p role="status" className="text-sm text-green-800">
@@ -118,14 +118,10 @@ function LookupList({ kind, title, one }) {
             id={inputId}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </div>
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className="btn-primary rounded-lg px-4 py-2">
           Add
         </button>
       </form>
@@ -143,19 +139,15 @@ function LookupList({ kind, title, one }) {
                   id={`${kind}-${item.id}`}
                   value={editing.name}
                   onChange={(event) => setEditing({ ...editing, name: event.target.value })}
-                  className="grow rounded border border-slate-300 px-2 py-1"
+                  className="cc-input rounded-lg grow px-2 py-1 w-auto"
                 />
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded bg-brand-600 px-3 py-1 text-white"
-                >
+                <button type="submit" disabled={busy} className="btn-primary rounded-lg px-3 py-1">
                   Save
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="rounded border border-slate-400 px-3 py-1"
+                  className="btn-secondary rounded-lg px-3 py-1"
                 >
                   Cancel
                 </button>
@@ -167,7 +159,7 @@ function LookupList({ kind, title, one }) {
                 <button
                   type="button"
                   onClick={() => setEditing({ id: item.id, name: item.name })}
-                  className="rounded border border-brand-600 px-3 py-1 text-brand-600"
+                  className="btn-secondary rounded-lg px-3 py-1"
                   aria-label={`Rename ${item.name}`}
                 >
                   Rename

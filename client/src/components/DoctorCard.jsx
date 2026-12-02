@@ -30,7 +30,7 @@ export default function DoctorCard({ doctor, onViewProfile }) {
     .filter(Boolean);
 
   return (
-    <article className="flex h-full flex-col rounded-lg border border-slate-300 bg-white p-4">
+    <article className="flex h-full flex-col bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
       <div className="flex items-start gap-3">
         <div
           aria-hidden="true"

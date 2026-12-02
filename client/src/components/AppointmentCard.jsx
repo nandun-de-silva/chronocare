@@ -8,7 +8,7 @@ import { formatSlot } from '../utils/format';
 export default function AppointmentCard({ appointment, showDetails = true }) {
   const { id, startsAt, status, doctor, clinic, consultationType, reference } = appointment;
   return (
-    <li className="rounded-lg border border-slate-300 bg-white p-4">
+    <li className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="font-semibold text-slate-900">{formatSlot(startsAt)}</p>
         <StatusBadge status={status} />

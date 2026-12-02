@@ -7,6 +7,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { apiFetch } from '../../api/client';
+import { useAuth } from '../../auth/auth-context';
+import { StatCards, WelcomeLine } from '../../components/ui/Dashboard.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { getColomboDateString } from '../DoctorProfilePage.jsx';
 
@@ -22,6 +24,7 @@ function timeOnly(value) {
 }
 
 export default function ReceptionDayPage() {
+  const user = useAuth()?.user;
   const [filters, setFilters] = useState({
     date: getColomboDateString(),
     doctorId: '',
@@ -72,7 +75,7 @@ export default function ReceptionDayPage() {
   }
   if (state === 'error') {
     return (
-      <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+      <p role="alert" className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50">
         ⚠ The day list could not be loaded. Check your connection and try again.
       </p>
     );
@@ -83,18 +86,31 @@ export default function ReceptionDayPage() {
 
   return (
     <section className="space-y-4">
-      <div>
+      <div className="space-y-1">
         <h1 className="text-2xl font-bold">
           {data.date === getColomboDateString() ? 'Today' : `${d}/${m}/${y}`} at{' '}
           {clinicNames || 'your clinic'}
         </h1>
-        <p className="text-sm text-slate-600">
-          {data.counts.total} appointments · {data.counts.arrived} arrived ·{' '}
-          <Link to="/staff/support?status=OPEN" className="text-brand-700 underline">
-            {data.openSupportRequests} open support requests
-          </Link>
-        </p>
+        <WelcomeLine user={user} />
       </div>
+
+      <StatCards
+        label="Day counts"
+        items={[
+          { label: 'Appointments', value: data.counts.total },
+          { label: 'Arrived so far', value: data.counts.arrived },
+          { label: 'Cancelled', value: data.counts.cancelled ?? 0 },
+          {
+            label: 'Support',
+            small: true,
+            value: (
+              <Link to="/staff/support?status=OPEN" className="text-brand-700 underline">
+                {data.openSupportRequests} open support requests
+              </Link>
+            ),
+          },
+        ]}
+      />
 
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <label className="text-sm">
@@ -103,7 +119,7 @@ export default function ReceptionDayPage() {
             type="date"
             value={filters.date}
             onChange={set('date')}
-            className="mt-1 rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2 w-auto"
           />
         </label>
         <label className="text-sm">
@@ -111,7 +127,7 @@ export default function ReceptionDayPage() {
           <select
             value={filters.doctorId}
             onChange={set('doctorId')}
-            className="mt-1 rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2 w-auto"
           >
             <option value="">All doctors</option>
             {data.doctors.map((doc) => (
@@ -126,7 +142,7 @@ export default function ReceptionDayPage() {
           <select
             value={filters.status}
             onChange={set('status')}
-            className="mt-1 rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2 w-auto"
           >
             <option value="">All statuses</option>
             {['Confirmed', 'Rescheduled', 'Cancelled', 'Completed'].map((s) => (
@@ -139,10 +155,7 @@ export default function ReceptionDayPage() {
       </div>
 
       <div className="flex flex-wrap gap-3 print:hidden">
-        <Link
-          to="/reception/patients"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
+        <Link to="/reception/patients" className="btn-primary rounded-lg px-4 py-2">
           Book for a patient
         </Link>
         <Link
@@ -161,12 +174,18 @@ export default function ReceptionDayPage() {
       </div>
 
       {message && (
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-green-800 print:hidden">
+        <p
+          role="status"
+          className="px-3 py-2 text-green-800 print:hidden rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ {message}
         </p>
       )}
       {actionError && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800 print:hidden">
+        <p
+          role="alert"
+          className="px-3 py-2 text-red-800 print:hidden rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {actionError}
         </p>
       )}
@@ -174,10 +193,10 @@ export default function ReceptionDayPage() {
       {data.appointments.length === 0 ? (
         <p className="text-slate-600">No appointments on this day.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-300 bg-white">
+        <div className="overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Appointments on {data.date}</caption>
-            <thead className="bg-slate-100 text-slate-700">
+            <thead className="bg-slate-50 text-slate-700">
               <tr>
                 <th className="px-3 py-2">Time</th>
                 <th className="px-3 py-2">Patient</th>

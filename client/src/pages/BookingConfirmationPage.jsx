@@ -55,7 +55,7 @@ export default function BookingConfirmationPage() {
           </div>
         </div>
 
-        <div className="mt-6 rounded-lg border border-green-200 bg-white p-4">
+        <div className="mt-6 border-green-200 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p className="text-sm font-medium text-slate-600">Booking reference</p>
           <p className="mt-1 break-all text-xl font-bold text-slate-900">{appointment.reference}</p>
           <p className="mt-2 text-xs text-slate-500">
@@ -64,7 +64,7 @@ export default function BookingConfirmationPage() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-lg border border-slate-300 bg-white p-5">
+      <div className="mt-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Appointment details</h2>
 
         <dl className="mt-4 space-y-4 text-sm">

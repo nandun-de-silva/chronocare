@@ -145,7 +145,7 @@ export default function ServiceFormPage() {
       <section className="mx-auto max-w-2xl space-y-3">
         <Link
           to="/admin/services"
-          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
         >
           ← Back to services
         </Link>
@@ -179,11 +179,11 @@ export default function ServiceFormPage() {
     <section className="mx-auto max-w-2xl space-y-4">
       <Link
         to="/admin/services"
-        className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
       >
         ← Back to services
       </Link>
-      <h1 className="text-3xl font-bold">{isNew ? 'Add service' : service.name}</h1>
+      <h1 className="text-2xl font-bold">{isNew ? 'Add service' : service.name}</h1>
       {service && <StatusBadge status={service.status} />}
 
       {(message || (createdNow && !problem)) && (
@@ -203,14 +203,18 @@ export default function ServiceFormPage() {
         </p>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-lg bg-white p-6 shadow">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
+      >
         <Field label="Service name (required)" name="name" error={errors.name}>
           <input
             id="name"
             name="name"
             value={form.name}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field label="Description (required)" name="description" error={errors.description}>
@@ -220,7 +224,7 @@ export default function ServiceFormPage() {
             rows={3}
             value={form.description}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
         <Field
@@ -233,7 +237,7 @@ export default function ServiceFormPage() {
             name="specialisationId"
             value={form.specialisationId}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           >
             <option value="">Choose…</option>
             {specialisations.map((s) => (
@@ -257,7 +261,7 @@ export default function ServiceFormPage() {
             step="5"
             value={form.usualDuration}
             onChange={update}
-            className="mt-1 w-40 rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 w-40 px-3 py-2 w-auto"
           />
         </Field>
 
@@ -289,17 +293,13 @@ export default function ServiceFormPage() {
           </fieldset>
         )}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className="btn-primary rounded-lg px-4 py-2">
           {isNew ? 'Add service' : 'Save changes'}
         </button>
       </form>
 
       {service && service.status === 'ACTIVE' && (
-        <div className="space-y-3 rounded-lg border border-red-300 bg-white p-6">
+        <div className="space-y-3 border-red-300 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <h2 className="text-lg font-semibold">Deactivate service</h2>
           <p className="text-sm text-slate-700">
             The service disappears from search and the patient dashboard and cannot be booked. Past
@@ -336,7 +336,7 @@ export default function ServiceFormPage() {
                 <button
                   type="button"
                   onClick={() => setConfirming(false)}
-                  className="rounded border border-slate-400 px-4 py-2"
+                  className="btn-secondary rounded-lg px-4 py-2"
                 >
                   Keep service
                 </button>
@@ -359,7 +359,7 @@ export default function ServiceFormPage() {
           type="button"
           disabled={busy}
           onClick={() => action(`/admin/services/${service.id}/reactivate`, 'Service reactivated.')}
-          className="rounded border border-brand-600 px-4 py-2 text-brand-600 disabled:opacity-60"
+          className="btn-secondary rounded-lg px-4 py-2"
         >
           Reactivate service
         </button>

@@ -50,13 +50,16 @@ export default function ReceptionSchedulesPage() {
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="mt-1 rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg mt-1 px-3 py-2 w-auto"
         />
       </label>
 
       {state === 'loading' && <p className="text-slate-600">Loading schedules…</p>}
       {state === 'error' && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ The schedules could not be loaded.
         </p>
       )}
@@ -65,7 +68,7 @@ export default function ReceptionSchedulesPage() {
       )}
       {state === 'ready' &&
         data.sessions.map((s) => (
-          <article key={s.id} className="rounded-lg border border-slate-300 bg-white p-4">
+          <article key={s.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <h2 className="font-semibold">
               {s.doctor.name} · {s.clinic.name}
             </h2>

@@ -91,12 +91,12 @@ export default function ReportsPage() {
       <p>
         <Link
           to="/admin"
-          className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+          className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
         >
           ← Back to administration
         </Link>
       </p>
-      <h1 className="text-3xl font-bold">Reports</h1>
+      <h1 className="text-2xl font-bold">Reports</h1>
       <p className="text-sm text-slate-600">
         Totals and trends only. No patient names or contact details are shown. Dates are appointment
         dates, Sri Lanka time.
@@ -105,7 +105,7 @@ export default function ReportsPage() {
       <form
         onSubmit={generate}
         noValidate
-        className="grid gap-3 rounded-lg bg-white p-4 shadow sm:grid-cols-2 lg:grid-cols-6"
+        className="grid gap-3 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6 rounded-xl border border-slate-200 shadow-sm"
       >
         <Field label="Report" name="type" className="lg:col-span-2">
           <select id="type" name="type" value={filters.type} onChange={set} className={INPUT}>
@@ -167,19 +167,11 @@ export default function ReportsPage() {
           </select>
         </Field>
         <div className="flex flex-wrap gap-2 lg:col-span-6">
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-          >
+          <button type="submit" disabled={loading} className="btn-primary rounded-lg px-4 py-2">
             {loading ? 'Making report…' : 'Show report'}
           </button>
           {report && !report.empty && (
-            <button
-              type="button"
-              onClick={download}
-              className="rounded border border-brand-600 px-4 py-2 text-brand-600"
-            >
+            <button type="button" onClick={download} className="btn-secondary rounded-lg px-4 py-2">
               Download CSV
             </button>
           )}
@@ -207,14 +199,17 @@ export default function ReportsPage() {
           </div>
 
           {report.empty ? (
-            <p className="rounded bg-white p-4 text-slate-600 shadow">
+            <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
               No data for this period. Try a longer period or another clinic.
             </p>
           ) : (
             <>
               <dl className="grid gap-3 sm:grid-cols-3">
                 {tilesOf(report).map(([label, value]) => (
-                  <div key={label} className="rounded-lg bg-white p-4 shadow">
+                  <div
+                    key={label}
+                    className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+                  >
                     <dt className="text-sm text-slate-600">{label}</dt>
                     <dd className="text-3xl font-bold text-slate-900">{value}</dd>
                   </div>
@@ -228,14 +223,14 @@ export default function ReportsPage() {
                 // scrollable-region-focusable).
                 <div
                   key={t.title}
-                  className="overflow-x-auto rounded-lg bg-white shadow"
+                  className="overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm"
                   tabIndex={0}
                   role="region"
                   aria-label={t.title}
                 >
                   <table className="w-full text-left text-sm">
                     <caption className="p-3 text-left font-semibold">{t.title}</caption>
-                    <thead className="bg-slate-100">
+                    <thead className="bg-slate-50">
                       <tr>
                         {t.columns.map((c, i) => (
                           <th key={c} scope="col" className={`p-3 ${i ? 'text-right' : ''}`}>

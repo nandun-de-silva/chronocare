@@ -58,17 +58,14 @@ export default function VerifyEmailPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md space-y-4 rounded-lg bg-white p-6 shadow">
+    <section className="mx-auto max-w-md space-y-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
       {state === 'done' ? (
         <>
           <h1 className="text-2xl font-bold">Email address verified</h1>
           <p role="status" className="text-slate-700">
             {message}
           </p>
-          <Link
-            to={user ? '/' : '/login'}
-            className="inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 max-md:inline-flex max-md:items-center"
-          >
+          <Link to={user ? '/' : '/login'} className="btn-primary rounded-lg px-4 py-2">
             {user ? 'Go to the home page' : 'Log in'}
           </Link>
         </>
@@ -84,7 +81,7 @@ export default function VerifyEmailPage() {
               : 'Log in and select "Send a new link" to get a new one.'}
           </p>
           {!user && (
-            <Link to="/login" className="text-brand-600 underline">
+            <Link to="/login" className="text-brand-700 underline">
               Log in
             </Link>
           )}
@@ -108,7 +105,7 @@ export default function VerifyEmailPage() {
             type="button"
             onClick={confirm}
             disabled={state === 'sending'}
-            className="w-full rounded bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+            className="btn-primary rounded-lg w-full py-2"
           >
             {state === 'sending' ? 'Confirming…' : 'Confirm my email'}
           </button>

@@ -51,32 +51,43 @@ export default function ClosureRequestsPage() {
     <section className="space-y-4">
       <Link
         to="/admin"
-        className="text-sm text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        className="text-sm text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
       >
         ← Back to administration
       </Link>
-      <h1 className="text-3xl font-bold">Account closure requests</h1>
+      <h1 className="text-2xl font-bold">Account closure requests</h1>
       <p className="text-sm text-slate-600">
         Closing an account erases the patient&apos;s personal data. It cannot be undone.
       </p>
       {message && (
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-sm text-green-800">
+        <p
+          role="status"
+          className="px-3 py-2 text-sm text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ {message}
         </p>
       )}
       {error && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {error}
         </p>
       )}
       {!requests && !error && <p className="text-slate-500">Loading…</p>}
       {requests && requests.length === 0 && (
-        <p className="rounded bg-white p-4 text-slate-600 shadow">No open requests.</p>
+        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
+          No open requests.
+        </p>
       )}
 
       <ul className="space-y-3">
         {(requests || []).map((r) => (
-          <li key={r.id} className="space-y-2 rounded-lg bg-white p-4 text-sm shadow">
+          <li
+            key={r.id}
+            className="space-y-2 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+          >
             <p className="font-semibold">{r.fullName}</p>
             <p>Email: {r.email}</p>
             <p>Requested: {formatSlot(r.requestedAt)}</p>
@@ -87,7 +98,7 @@ export default function ClosureRequestsPage() {
                 <button
                   type="button"
                   onClick={() => setConfirming(null)}
-                  className="rounded border border-brand-600 px-3 py-1 text-brand-600"
+                  className="btn-secondary rounded-lg px-3 py-1"
                 >
                   Keep
                 </button>

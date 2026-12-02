@@ -40,16 +40,13 @@ export default function ClinicsPage() {
   return (
     <section className="space-y-4">
       <p>
-        <Link to="/admin" className="text-sm text-brand-600 underline">
+        <Link to="/admin" className="text-sm text-brand-700 underline">
           ← Back to administration
         </Link>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Clinics</h1>
-        <Link
-          to="/admin/clinics/new"
-          className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700"
-        >
+        <h1 className="text-2xl font-bold">Clinics</h1>
+        <Link to="/admin/clinics/new" className="btn-primary rounded-lg px-4 py-2">
           Add clinic
         </Link>
       </div>
@@ -64,7 +61,7 @@ export default function ClinicsPage() {
           placeholder="🔍 Search by name or city"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         />
         <label className="sr-only" htmlFor="clinic-status-filter">
           Status
@@ -73,7 +70,7 @@ export default function ClinicsPage() {
           id="clinic-status-filter"
           value={status}
           onChange={(event) => setStatus(event.target.value)}
-          className="rounded border border-slate-300 px-3 py-2"
+          className="cc-input rounded-lg px-3 py-2 w-auto"
         >
           <option value="">Status: All</option>
           <option value="ACTIVE">Active</option>
@@ -88,14 +85,19 @@ export default function ClinicsPage() {
       )}
       {!clinics && !error && <p className="text-slate-500">Loading…</p>}
       {clinics && clinics.length === 0 && (
-        <p className="rounded bg-white p-4 text-slate-600 shadow">No clinics match.</p>
+        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
+          No clinics match.
+        </p>
       )}
 
       {clinics && clinics.length > 0 && (
         <>
           <ul className="space-y-3 md:hidden">
             {clinics.map((c) => (
-              <li key={c.id} className="space-y-1 rounded-lg bg-white p-4 text-sm shadow">
+              <li
+                key={c.id}
+                className="space-y-1 bg-white p-4 text-sm rounded-xl border border-slate-200 shadow-sm"
+              >
                 <p className="font-semibold">{c.name}</p>
                 <p>City: {c.city}</p>
                 <p>Phone: {c.phoneNumber}</p>
@@ -104,7 +106,7 @@ export default function ClinicsPage() {
                 <p>
                   <Link
                     to={`/admin/clinics/${c.id}`}
-                    className="mt-2 inline-block rounded border border-brand-600 px-4 py-1 text-brand-600"
+                    className="btn-secondary rounded-lg mt-2 inline-block px-4 py-1"
                     aria-label={`Edit ${c.name}`}
                   >
                     Edit
@@ -114,8 +116,8 @@ export default function ClinicsPage() {
             ))}
           </ul>
 
-          <table className="hidden w-full rounded-lg bg-white text-left text-sm shadow md:table">
-            <thead className="bg-slate-100">
+          <table className="hidden w-full bg-white text-left text-sm md:table rounded-xl border border-slate-200 shadow-sm">
+            <thead className="bg-slate-50">
               <tr>
                 <th className="p-3">Clinic</th>
                 <th className="p-3">City</th>
@@ -142,7 +144,7 @@ export default function ClinicsPage() {
                   <td className="p-3">
                     <Link
                       to={`/admin/clinics/${c.id}`}
-                      className="rounded border border-brand-600 px-4 py-1 text-brand-600"
+                      className="btn-secondary rounded-lg px-4 py-1"
                       aria-label={`Edit ${c.name}`}
                     >
                       Edit

@@ -47,14 +47,17 @@ export default function CloseAccountSection() {
   }
 
   return (
-    <section className="space-y-3 rounded-lg border border-red-700 bg-white p-4">
+    <section className="space-y-3 border-red-700 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
       <h2 className="text-lg font-semibold">Close account</h2>
       <p className="text-sm text-slate-700">
         You can ask us to close your account. Your personal data will then be erased. Appointment
         records the clinic must keep are kept only for the agreed time and then erased.
       </p>
       {message && (
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-sm text-green-800">
+        <p
+          role="status"
+          className="px-3 py-2 text-sm text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ {message}
         </p>
       )}
@@ -109,7 +112,7 @@ export default function CloseAccountSection() {
                 setUnderstood(false);
                 setError('');
               }}
-              className="rounded border border-brand-600 px-4 py-2 font-medium text-brand-600"
+              className="btn-secondary rounded-lg px-4 py-2"
             >
               Keep my account
             </button>

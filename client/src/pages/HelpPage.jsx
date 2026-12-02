@@ -35,7 +35,7 @@ export default function HelpPage() {
   }
   if (state === 'error') {
     return (
-      <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+      <p role="alert" className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50">
         ⚠ The help page could not be loaded. Check your connection and try again.
       </p>
     );
@@ -69,7 +69,10 @@ export default function HelpPage() {
         ) : (
           <div className="mt-2 space-y-2">
             {data.faqs.map((f) => (
-              <details key={f.id} className="rounded-lg border border-slate-300 bg-white p-3">
+              <details
+                key={f.id}
+                className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"
+              >
                 <summary className="cursor-pointer font-medium">{f.question}</summary>
                 <p className="mt-2 whitespace-pre-wrap text-slate-700">{f.answer}</p>
               </details>
@@ -84,7 +87,10 @@ export default function HelpPage() {
         </h2>
         <div className="mt-2 grid gap-4 sm:grid-cols-2">
           {data.clinics.map((c) => (
-            <article key={c.id} className="rounded-lg border border-slate-300 bg-white p-4">
+            <article
+              key={c.id}
+              className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+            >
               <h3 className="font-semibold">{c.name}</h3>
               <p className="text-sm text-slate-700">
                 {c.address}, {c.city}

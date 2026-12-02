@@ -48,12 +48,15 @@ export default function ChangePasswordPage() {
 
   if (done) {
     return (
-      <section className="mx-auto max-w-md space-y-3 rounded-lg bg-white p-6 shadow">
+      <section className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <h1 className="text-2xl font-bold">Password changed</h1>
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-sm text-green-800">
+        <p
+          role="status"
+          className="px-3 py-2 text-sm text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ Your password has been changed. Any other devices have been logged out.
         </p>
-        <Link to="/" className="font-medium text-brand-600 underline">
+        <Link to="/" className="font-medium text-brand-700 underline">
           Back to the home page
         </Link>
       </section>
@@ -62,11 +65,14 @@ export default function ChangePasswordPage() {
 
   const type = show ? 'text' : 'password';
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
+    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
       <h1 className="text-2xl font-bold">Change password</h1>
       <p className="mt-1 text-sm text-slate-600">Changing it logs you out on your other devices.</p>
       {message && (
-        <p role="alert" className="mt-3 rounded bg-red-100 px-3 py-2 text-sm text-red-800">
+        <p
+          role="alert"
+          className="mt-3 px-3 py-2 text-sm text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {message}
         </p>
       )}
@@ -84,7 +90,7 @@ export default function ChangePasswordPage() {
             onChange={update}
             aria-invalid={Boolean(errors.currentPassword)}
             aria-describedby="current-error"
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
           {errors.currentPassword && (
             <p id="current-error" role="alert" className="mt-1 text-sm text-red-700">
@@ -106,7 +112,7 @@ export default function ChangePasswordPage() {
             onChange={update}
             aria-invalid={Boolean(errors.newPassword)}
             aria-describedby="new-hint new-error"
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
           <p id="new-hint" className="mt-1 text-sm text-slate-600">
             15 to 64 characters. A short sentence is easy to remember.
@@ -124,7 +130,7 @@ export default function ChangePasswordPage() {
         <button
           type="submit"
           disabled={sending}
-          className="w-full rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+          className="btn-primary rounded-lg w-full px-4 py-2"
         >
           {sending ? 'Saving…' : 'Change password'}
         </button>

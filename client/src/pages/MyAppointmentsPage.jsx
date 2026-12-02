@@ -42,7 +42,7 @@ export default function MyAppointmentsPage() {
       <Link to="/dashboard" className="text-sm font-medium text-brand-700 underline">
         ← Back to my dashboard
       </Link>
-      <h1 className="mt-2 text-3xl font-bold">My appointments</h1>
+      <h1 className="mt-2 text-2xl font-bold">My appointments</h1>
 
       <div className="mt-4 flex gap-2" role="group" aria-label="Which appointments">
         {TABS.map((tab) => (
@@ -68,7 +68,10 @@ export default function MyAppointmentsPage() {
         </p>
       )}
       {status === 'error' && (
-        <p role="alert" className="mt-6 rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="mt-6 px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ Your appointments could not be loaded. Check your connection and try again.
         </p>
       )}

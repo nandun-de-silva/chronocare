@@ -111,14 +111,10 @@ export default function LoginPage() {
 
   if (user) {
     return (
-      <section className="mx-auto max-w-md space-y-3 rounded-lg bg-white p-6 shadow">
+      <section className="mx-auto max-w-md space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <h1 className="text-2xl font-bold">You are logged in</h1>
         <p className="text-slate-600">Logged in as {user.fullName}.</p>
-        <button
-          type="button"
-          onClick={logout}
-          className="rounded border border-brand-600 px-4 py-2 text-brand-600"
-        >
+        <button type="button" onClick={logout} className="btn-secondary rounded-lg px-4 py-2">
           Log out
         </button>
       </section>
@@ -126,12 +122,12 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-lg bg-white p-6 shadow">
+    <section className="mx-auto max-w-md bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
       <h1 className="text-2xl font-bold">Log in</h1>
 
       <p className="mt-1 text-sm text-slate-600">
         New to ChronoCare?{' '}
-        <Link to="/register" className="text-brand-600 underline">
+        <Link to="/register" className="text-brand-700 underline">
           Create an account
         </Link>
       </p>
@@ -185,7 +181,7 @@ export default function LoginPage() {
             required
             value={form.email}
             onChange={update}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </div>
 
@@ -203,13 +199,13 @@ export default function LoginPage() {
               required
               value={form.password}
               onChange={update}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg px-3 py-2"
             />
 
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              className="rounded border border-brand-600 px-3 text-sm text-brand-600"
+              className="btn-secondary rounded-lg px-3 text-sm"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -218,18 +214,14 @@ export default function LoginPage() {
           <p className="mt-1 text-right text-sm">
             <Link
               to="/forgot-password"
-              className="text-brand-600 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+              className="text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
             >
               Forgot password?
             </Link>
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={sending}
-          className="w-full rounded bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={sending} className="btn-primary rounded-lg w-full py-2">
           {sending ? 'Logging in…' : 'Log in'}
         </button>
       </form>

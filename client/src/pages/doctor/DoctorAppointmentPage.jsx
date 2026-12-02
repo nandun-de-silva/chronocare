@@ -105,7 +105,10 @@ export default function DoctorAppointmentPage() {
     return (
       <section className="max-w-3xl space-y-4">
         {back}
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠{' '}
           {state === 'not-found'
             ? 'We could not find this appointment in your list.'
@@ -124,7 +127,7 @@ export default function DoctorAppointmentPage() {
         value={draft[name]}
         onChange={(e) => setDraft({ ...draft, [name]: e.target.value })}
         aria-invalid={Boolean(fieldErrors[name])}
-        className="rounded border border-slate-300 px-2 py-1 font-normal"
+        className="cc-input rounded-lg px-2 py-1 font-normal w-auto"
       />
       {fieldErrors[name] && <span className="text-red-700">{fieldErrors[name][0]}</span>}
     </label>
@@ -134,12 +137,18 @@ export default function DoctorAppointmentPage() {
     <section className="max-w-3xl space-y-4">
       {back}
       {message && (
-        <p role="status" className="rounded bg-green-100 px-3 py-2 text-green-800">
+        <p
+          role="status"
+          className="px-3 py-2 text-green-800 rounded-lg border border-green-200 bg-green-50"
+        >
           ✓ {message}
         </p>
       )}
       {actionError && (
-        <p role="alert" className="rounded bg-red-100 px-3 py-2 text-red-800">
+        <p
+          role="alert"
+          className="px-3 py-2 text-red-800 rounded-lg border border-red-200 bg-red-50"
+        >
           ⚠ {actionError}
         </p>
       )}
@@ -147,7 +156,7 @@ export default function DoctorAppointmentPage() {
         <h1 className="text-2xl font-bold">{a.patient.name}</h1>
         <StatusBadge status={a.status} />
       </div>
-      <dl className="rounded-lg border border-slate-300 bg-white px-4">
+      <dl className="bg-white px-4 rounded-xl border border-slate-200 shadow-sm">
         <Row label="Date and time">{formatSlot(a.timeSlot.startsAt)}</Row>
         <Row label="Reference">{a.reference}</Row>
         <Row label="Contact number">{a.patient.mobileNumber}</Row>
@@ -162,7 +171,7 @@ export default function DoctorAppointmentPage() {
           type="button"
           disabled={busy}
           onClick={complete}
-          className="rounded bg-brand-600 px-3 py-2 font-medium text-white disabled:opacity-60"
+          className="btn-primary rounded-lg px-3 py-2"
         >
           Mark as Completed
         </button>
@@ -171,7 +180,7 @@ export default function DoctorAppointmentPage() {
       {a.status === 'Completed' && (
         <section
           aria-label="Consultation note"
-          className="space-y-3 rounded-lg border border-slate-300 bg-white p-4"
+          className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
         >
           <h2 className="text-lg font-semibold">Consultation note (private)</h2>
           {note ? (
@@ -198,11 +207,7 @@ export default function DoctorAppointmentPage() {
                 <p className="text-sm text-slate-600">
                   A note cannot be changed after it is saved.
                 </p>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="rounded bg-brand-600 px-3 py-2 font-medium text-white disabled:opacity-60"
-                >
+                <button type="submit" disabled={busy} className="btn-primary rounded-lg px-3 py-2">
                   Save note
                 </button>
               </form>
@@ -213,7 +218,7 @@ export default function DoctorAppointmentPage() {
 
       <section
         aria-label="Earlier visits with you"
-        className="rounded-lg border border-slate-300 bg-white px-4 py-2"
+        className="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm"
       >
         <h2 className="py-2 text-lg font-semibold">Earlier visits with you</h2>
         {a.previousAppointments.length === 0 ? (

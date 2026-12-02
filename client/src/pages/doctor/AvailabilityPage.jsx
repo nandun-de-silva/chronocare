@@ -200,7 +200,7 @@ export default function AvailabilityPage() {
   if (!data) {
     return (
       <section className="mx-auto max-w-3xl space-y-3">
-        <h1 className="text-3xl font-bold">My availability</h1>
+        <h1 className="text-2xl font-bold">My availability</h1>
         <p role={problem ? 'alert' : undefined} className="text-slate-600">
           {problem || 'Loading…'}
         </p>
@@ -220,14 +220,14 @@ export default function AvailabilityPage() {
       onChange={update}
       aria-invalid={Boolean(errors[name])}
       aria-describedby={errors[name] ? `${name}-error` : undefined}
-      className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+      className="cc-input rounded-lg mt-1 px-3 py-2"
       {...extra}
     />
   );
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-3xl font-bold">My availability</h1>
+      <h1 className="text-2xl font-bold">My availability</h1>
 
       {message && (
         <p
@@ -260,7 +260,7 @@ export default function AvailabilityPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow">
+      <div className="flex flex-wrap items-end gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
         {['from', 'to'].map((name) => (
           <div key={name}>
             <label htmlFor={name} className="block text-sm font-medium">
@@ -274,7 +274,7 @@ export default function AvailabilityPage() {
                 setProblem('');
                 setRange((r) => ({ ...r, [name]: e.target.value }));
               }}
-              className="rounded border border-slate-300 px-2 py-1"
+              className="cc-input rounded-lg px-2 py-1 w-auto"
             />
           </div>
         ))}
@@ -285,7 +285,7 @@ export default function AvailabilityPage() {
                 key={m}
                 type="button"
                 onClick={() => open(m)}
-                className="rounded bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                className="btn-primary rounded-lg px-3 py-2 text-sm"
               >
                 {TITLES[m]}
               </button>
@@ -305,7 +305,7 @@ export default function AvailabilityPage() {
           onSubmit={save}
           noValidate
           aria-labelledby="form-title"
-          className="space-y-3 rounded-lg bg-white p-6 shadow"
+          className="space-y-3 bg-white p-6 rounded-xl border border-slate-200 shadow-sm"
         >
           <h2 id="form-title" className="text-lg font-semibold">
             {TITLES[mode]}
@@ -316,7 +316,7 @@ export default function AvailabilityPage() {
               name="clinicId"
               value={form.clinicId}
               onChange={update}
-              className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+              className="cc-input rounded-lg mt-1 px-3 py-2"
             >
               {mode === 'block' && <option value="">All my clinics</option>}
               {data.clinics.map((c) => (
@@ -334,7 +334,7 @@ export default function AvailabilityPage() {
                   name="weekday"
                   value={form.weekday}
                   onChange={update}
-                  className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+                  className="cc-input rounded-lg mt-1 px-3 py-2"
                 >
                   {WEEK_ORDER.map((d) => (
                     <option key={d} value={d}>
@@ -380,18 +380,10 @@ export default function AvailabilityPage() {
             </Field>
           )}
           <div className="flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
-            >
+            <button type="submit" disabled={busy} className="btn-primary rounded-lg px-4 py-2">
               {busy ? 'Saving…' : 'Save'}
             </button>
-            <button
-              type="button"
-              onClick={close}
-              className="rounded border border-slate-400 px-4 py-2"
-            >
+            <button type="button" onClick={close} className="btn-secondary rounded-lg px-4 py-2">
               Cancel
             </button>
           </div>
@@ -399,12 +391,15 @@ export default function AvailabilityPage() {
       )}
 
       {days.length === 0 ? (
-        <p className="rounded bg-white p-4 text-slate-600 shadow">
+        <p className="bg-white p-4 text-slate-600 rounded-xl border border-slate-200 shadow-sm">
           No sessions or blocked times between {dayLabel(data.from)} and {dayLabel(data.to)}.
         </p>
       ) : (
         days.map((date) => (
-          <div key={date} className="space-y-3 rounded-lg bg-white p-4 shadow">
+          <div
+            key={date}
+            className="space-y-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+          >
             <h2 className="font-semibold">{dayLabel(date)}</h2>
             {data.blocks
               .filter((b) => b.date === date)
@@ -436,7 +431,7 @@ export default function AvailabilityPage() {
                           })
                         }
                         aria-label={`Change the session on ${dayLabel(s.date)} at ${s.startTime}`}
-                        className="rounded border border-brand-600 px-3 py-1 text-brand-600"
+                        className="btn-secondary rounded-lg px-3 py-1"
                       >
                         Change
                       </button>
