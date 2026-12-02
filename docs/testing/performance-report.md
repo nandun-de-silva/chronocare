@@ -5,7 +5,7 @@
 - **Branch:** `feature/CC-98-load-tests`
 - **Testing dates:** 30 November 2026 (first runs, Chavinda's laptop) and 2 December 2026 (repeat runs after the review, Nandun's laptop, section 12)
 - **Testing tool:** Grafana k6 v2.4.0
-- **Status:** Repeat runs done after the review of 30 Nov. NFR-PERF-01 and NFR-PERF-04 met; NFR-PERF-02 partly demonstrated; NFR-PERF-03 not met (3.4 s against 3 s)
+- **Status:** Repeat runs done after the review of 30 Nov. NFR-PERF-01 and NFR-PERF-04 met; NFR-PERF-02 partly demonstrated; NFR-PERF-03 met with the compression in CC-119 (1.6 s; 3.4 s without it)
 
 ---
 
@@ -364,7 +364,7 @@ The coverage report should be regenerated after these improvements.
 |---|---|---|---|
 | NFR-PERF-01 | 95% of searches within 2 seconds | 2 Dec: p95 0.38 s for 26 different searches (name, specialisation, clinic, dates), 100 users for 1 minute. 30 Nov: p95 1.78 s, one unfiltered list only | Met in local test |
 | NFR-PERF-02 | 95% of booking, rescheduling and cancellation operations within 3 seconds | Response times met in both runs (2 Dec: booking flow p95 0.75 s, rescheduling 0.48 s, cancellation 0.30 s). 100 users were configured and all 100 completed, but each run ended within 0.5 s, so k6 did not record 100 users active at the same moment | Partly demonstrated |
-| NFR-PERF-03 | Any page usable within 3 seconds on 4G | 2 Dec, production build, mid-range phone profile: LCP 3.36 to 3.39 s. 30 Nov (development server): LCP 7.29 s | Not met (close); the JavaScript is sent uncompressed (section 12.3) |
+| NFR-PERF-03 | Any page usable within 3 seconds on 4G | 2 Dec, production build, mid-range phone profile: LCP 3.36 to 3.39 s. 30 Nov (development server): LCP 7.29 s | Without compression: not met (3.4 s). With CC-119 (PR #114): LCP 1.63 to 1.67 s, met once #114 is merged (section 12.3) |
 | NFR-PERF-04 | 12-month reports within 5 seconds | 2 Dec: p95 0.09 s for the 12-month appointment report, 5 administrators for 1 minute | Met in local test |
 | NFR-MNT-02 | Automated tests cover at least 70% of back-end code | Line coverage: 81.24% (statements 79.81%; branches 67.59%, for information) | Met |
 
@@ -386,7 +386,7 @@ However, the initial page-loading measurement under Fast 4G did not meet the 3-s
 
 Further sustained concurrency testing and additional branch-coverage tests are also recommended.
 
-The repeat runs on 2 December, after the review, used 26 different searches and added the 12-month report test (NFR-PERF-04), which met its target. The production build loaded in about 3.4 seconds on the mobile 4G profile: much faster than the first attempt on the development server, but still just above the 3-second target.
+The repeat runs on 2 December, after the review, used 26 different searches and added the 12-month report test (NFR-PERF-04), which met its target. The production build loaded in about 3.4 seconds on the mobile 4G profile: much faster than the first attempt on the development server, but still just above the 3-second target. With the files compressed (CC-119) the same pages loaded in about 1.6 seconds.
 
 Overall, the results demonstrate satisfactory API response times in the tested local environment while identifying specific areas that require further improvement.
 
@@ -434,7 +434,17 @@ The production build (`npm run build`) was served by the API (`SERVE_CLIENT=true
 | Find a doctor (`/doctors`) | 3.38 s | 3.21 s | 9 | 544 KB |
 | Log in (`/login`) | 3.36 s | 3.20 s | 4 | 533 KB |
 
-**Result: not met, but close.** The production build loads in about 3.4 seconds, against 7.29 seconds for the development server on 30 November. Most of the time is the main JavaScript file (515 KB), which the API sends uncompressed. Turning on gzip compression for the built files (136 KB with gzip, as the build reports) is the next step and is expected to bring the pages under 3 seconds; it has not been measured yet.
+**Result: not met, but close.** The production build loads in about 3.4 seconds, against 7.29 seconds for the development server on 30 November. Most of the time is the main JavaScript file (515 KB), which the API sends uncompressed. Turning on gzip compression for the built files (136 KB with gzip, as the build reports) is the next step and is expected to bring the pages under 3 seconds; this was then done in CC-119 (PR #114).
+
+**With compression (CC-119, PR #114), measured the same way on 2 Dec:**
+
+| Page | LCP | DOMContentLoaded | Requests | Transferred |
+|---|---:|---:|---:|---:|
+| Home (`/`) | 1.63 s | 1.39 s | 5 | 149 KB |
+| Find a doctor (`/doctors`) | 1.67 s | 1.40 s | 9 | 159 KB |
+| Log in (`/login`) | 1.63 s | 1.37 s | 4 | 148 KB |
+
+With compression the pages load in under 3 seconds, so NFR-PERF-03 is met once PR #114 is merged.
 
 ### 12.4 Raw output
 
