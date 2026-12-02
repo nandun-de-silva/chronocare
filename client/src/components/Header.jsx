@@ -170,13 +170,19 @@ export default function Header() {
                 </NavLink>
               )}
               <div ref={accountRef} className="relative md:ml-2">
+                {/* On phones the account items are always listed in the ☰ menu, so the name is a
+                    plain heading there; the button that opens and closes them is for wide
+                    screens only (its aria-expanded is then always true to what is shown). */}
+                <p className="flex min-h-11 items-center px-3 text-sm font-semibold text-white/90 md:hidden">
+                  Hi, {user.fullName}
+                </p>
                 <button
                   type="button"
                   id="account-button"
                   aria-expanded={accountOpen}
                   aria-controls="account-menu"
                   onClick={() => setAccountOpen((open) => !open)}
-                  className="flex w-full items-center gap-2 rounded-full px-3 py-2 text-left text-sm font-medium text-white max-md:min-h-11 md:border md:border-white/30 md:hover:bg-white/10"
+                  className="hidden items-center gap-2 rounded-full px-3 py-2 text-left text-sm font-medium text-white md:flex md:border md:border-white/30 md:hover:bg-white/10"
                 >
                   <span>Hi, {user.fullName}</span>
                   <span aria-hidden="true" className="hidden md:inline">
@@ -190,7 +196,7 @@ export default function Header() {
                   }`}
                 >
                   {ROLE_NAME[user.role] && (
-                    <p className="hidden px-3 pt-1 pb-2 text-xs text-slate-500 md:block">
+                    <p className="hidden px-3 pt-1 pb-2 text-sm text-slate-600 md:block">
                       Signed in as {ROLE_NAME[user.role]}
                     </p>
                   )}

@@ -78,6 +78,13 @@
     /* CC-120: also on the home page hero (white on brand deep #083F51 is 11.41:1). */
     outline-color: #fff;
   }
+  /* CC-123: the account menu is a white panel inside the header on wide screens, so its focus
+     ring uses the brand colour instead of white (#0F6E8C on white is 5.79:1, WCAG 1.4.11). */
+  @media (min-width: 48rem) {
+    header #account-menu :focus-visible {
+      outline-color: var(--color-brand-600);
+    }
+  }
 
   @media (max-width: 47.9375rem) {
     button,
