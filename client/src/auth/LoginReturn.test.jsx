@@ -1,7 +1,7 @@
 // Where a user lands after logging in, when an earlier page was saved (FR-LOG-04, CC-34).
 // AuthProvider, Header, RequireRole and LoginPage are the real ones; the API is a fake.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 import AuthProvider from './AuthProvider.jsx';
@@ -14,6 +14,10 @@ vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal()),
   apiFetch: vi.fn(),
 }));
+
+// CC-121: these tests render the whole login flow (provider, header, login page, routes), so a
+// busy computer or CI runner can need more than Testing Library's default 1 second per step.
+configure({ asyncUtilTimeout: 5000 });
 
 const ADMIN_A = { id: 1, fullName: 'Admin A', email: 'a@example.test', role: 'ADMIN' };
 const ADMIN_C = { id: 3, fullName: 'Admin C', email: 'c@example.test', role: 'ADMIN' };
