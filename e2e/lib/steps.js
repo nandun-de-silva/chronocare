@@ -34,6 +34,11 @@ async function logOut(driver, page) {
   const button = await driver.findElement(
     By.xpath('//header//button[normalize-space(.)="Log out"]'),
   );
+  // CC-123: on wide screens Log out sits in the account menu ("Hi, <name>"), so open it first.
+  if (!(await button.isDisplayed())) {
+    await driver.findElement(By.id('account-button')).click();
+    await driver.wait(async () => button.isDisplayed(), 5000, 'the account menu did not open');
+  }
   await button.click();
   await page.waitForPath('/login');
 }
