@@ -9,6 +9,7 @@ import { formatFee } from '../utils/format';
 import { LoadingState } from '../components/ui/PageStates.jsx';
 import { EmptyState } from '../components/ui/PageStates.jsx';
 import { CalendarIcon } from '../components/ui/Icons.jsx';
+import DoctorAvatar from '../components/ui/DoctorAvatar.jsx';
 
 const COLOMBO_TIME_ZONE = 'Asia/Colombo';
 // How far ahead the page looks for free slots. The API allows at most 31 days.
@@ -207,10 +208,15 @@ export default function DoctorProfilePage() {
         </Link>
 
         <div className="mt-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-card">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
-            {doctor.name}
-          </h1>
-          <p className="mt-1 text-lg text-slate-700">{doctor.specialisation?.name}</p>
+          <div className="flex items-center gap-4">
+            <DoctorAvatar name={doctor.name} size="lg" />
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
+                {doctor.name}
+              </h1>
+              <p className="mt-1 text-lg text-slate-700">{doctor.specialisation?.name}</p>
+            </div>
+          </div>
           {doctor.biography && <p className="mt-3 text-slate-600">{doctor.biography}</p>}
         </div>
 
