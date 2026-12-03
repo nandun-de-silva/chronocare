@@ -107,7 +107,7 @@ export default function AdminPage() {
             <li key={to}>
               <Link
                 to={to}
-                className="flex h-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card hover:border-brand-600 hover:bg-brand-50"
+                className="cc-press flex h-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card hover:border-brand-600 hover:bg-brand-50"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                   <Icon size={22} />

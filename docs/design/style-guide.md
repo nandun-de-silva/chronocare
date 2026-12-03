@@ -259,3 +259,28 @@ The team's own style, inspired by current healthcare website designs (for exampl
 | Accent | Mint 300 `#9FE3C7` is the one bright colour: the "Book an appointment" button (visitors and patients) and the free-time pills. Brand deep on mint 300 is 9.9:1. |
 | Home hero | Deep teal with the faint ruled lines of a day timetable; the free-times board is a glass card (white 10% with blur). White text on it is 11.4:1. |
 | Footer | Deep teal like the top bar; text white 80% (8.7:1), links mint. |
+
+## 10. Motion (CC-125, 2 Dec 2026)
+
+Motion is calm and only gives feedback; it never decides when something can be used. All rules are in `client/src/index.css` (one comment per rule).
+
+| Where | What moves | Duration and easing |
+| --- | --- | --- |
+| Home hero, on page load (once) | Headline and the line under it fade in and rise 8 px; the "Next free times" board fades in 120 ms later; its rows fade in 40 ms apart. The search box is not animated. | 250 ms (hero), 200 ms (board, rows), ease-out |
+| Buttons (`btn-*`) and link-cards (`cc-press`) | Soft colour change on hover (no movement); press in to scale 0.98 while held | 150 ms, ease-out |
+| Account menu (wide screens) and ☰ menu (phones) | Open: fade and 4 px slide. Close: at once | 150 ms, ease-out |
+| Success and error boxes (`role="status"`, `role="alert"`) | Fade in, no movement | 200 ms, ease-out |
+| Selected date, time-slot and filter buttons (`aria-pressed`) | Colour change | 200 ms, ease-out |
+| Loading (`LoadingState`) | Three grey skeleton bars pulse gently 4 times, then stay still; the words stay for screen readers | 1.6 s per pulse, 4 times |
+
+Rules:
+
+- Short and calm: 150 to 250 ms, ease-out. Nothing loops forever, nothing flashes, and text never moves while someone may be reading it.
+- Never delay a click: buttons, links and form fields the user must use get no entrance animation. Fades start at opacity 0.01 (not 0), so an element counts as shown from the first moment.
+- Reduced motion (WCAG 2.3.3): under `@media (prefers-reduced-motion: reduce)` every animation and transition finishes at once, delays are dropped and the press does not scale. `client/src/motion.test.jsx` checks the rule exists.
+- No animation library: CSS keyframes, transitions and Tailwind only.
+
+## 11. Pictures (CC-126, 3 Dec 2026)
+- **No photos of people.** The demo doctors are not real, so a stock face next to a made-up name would mislead. Each doctor has their initials in a circle (`DoctorAvatar`), in one of six calm colours picked from the name, so a doctor always has the same colour. Every colour pair passes WCAG AA (4.5:1). A doctor uploading their own photo is future work (it needs upload, storage and checks).
+- **Drawings, not stock images.** All drawings are our own SVG code in the same style as the dashboard one (teal line, white fill, mint and light-teal details), in `components/ui/Illustration.jsx`: the clinic on the home page, the phone beside Log in and Register (wide screens only), and the clipboard in every "nothing here yet" box.
+- Every drawing and avatar is decorative (`aria-hidden`); the page says the same thing in words.
