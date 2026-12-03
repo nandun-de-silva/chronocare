@@ -75,7 +75,7 @@ function RoleLink({ to, icon: Icon, label, hint, strong = false }) {
   return (
     <Link
       to={to}
-      className={`group flex items-center gap-4 rounded-2xl border p-5 transition-colors ${
+      className={`cc-press group flex items-center gap-4 rounded-2xl border p-5 ${
         strong
           ? 'border-brand-900 bg-brand-900 text-white hover:bg-brand-700'
           : 'border-slate-200 bg-white hover:border-brand-600'
@@ -105,7 +105,8 @@ function FreeTimesBoard({ doctors }) {
   return (
     <section
       aria-labelledby="free-times-heading"
-      className="rounded-3xl border border-white/20 bg-white/10 p-5 text-white shadow-2xl backdrop-blur-md"
+      style={{ animationDelay: '120ms' }}
+      className="cc-fade-in rounded-3xl border border-white/20 bg-white/10 p-5 text-white shadow-2xl backdrop-blur-md"
     >
       <div className="flex items-center gap-2 text-mint-300">
         <ClockIcon size={20} />
@@ -114,11 +115,11 @@ function FreeTimesBoard({ doctors }) {
         </h2>
       </div>
       <ul className="mt-3 divide-y divide-white/10">
-        {doctors.map((d) => (
-          <li key={d.id}>
+        {doctors.map((d, i) => (
+          <li key={d.id} className="cc-fade-in" style={{ animationDelay: `${160 + i * 40}ms` }}>
             <Link
               to={`/doctors/${d.id}`}
-              className="flex items-center justify-between gap-3 rounded-xl px-2 py-3 hover:bg-white/10"
+              className="group flex items-center justify-between gap-3 rounded-xl px-2 py-3 transition-colors duration-200 ease-out hover:bg-white/10"
             >
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-white">Dr {d.name}</span>
@@ -127,7 +128,7 @@ function FreeTimesBoard({ doctors }) {
                   {d.clinics?.[0] ? `, ${d.clinics[0].name.replace(/^ChronoCare /, '')}` : ''}
                 </span>
               </span>
-              <span className="shrink-0 rounded-full bg-mint-300 px-3 py-1 text-sm font-semibold text-brand-900">
+              <span className="shrink-0 rounded-full bg-mint-300 px-3 py-1 text-sm font-semibold text-brand-900 transition-colors duration-200 ease-out group-hover:bg-mint-400">
                 {shortTime(d.nextAvailableSlot.startsAt)}
               </span>
             </Link>
@@ -185,10 +186,10 @@ export default function HomePage() {
           className={`grid items-center gap-10 ${doctors.length > 0 ? 'lg:grid-cols-[1.15fr_1fr]' : ''}`}
         >
           <div className="max-w-xl">
-            <h1 className="text-5xl font-medium leading-[1.05] text-white sm:text-6xl">
+            <h1 className="cc-rise-in text-5xl font-medium leading-[1.05] text-white sm:text-6xl">
               Welcome to ChronoCare
             </h1>
-            <p className="mt-5 max-w-lg text-lg text-white/85">
+            <p className="cc-rise-in mt-5 max-w-lg text-lg text-white/85">
               Find doctors and healthcare services across our clinics, and book your appointment
               online.
             </p>

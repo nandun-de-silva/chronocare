@@ -143,3 +143,112 @@
     100% 44px,
     160px 100%;
 }
+
+/* CC-125 (style guide 10): calm motion. Short (150 to 250 ms), ease-out, never looping without an
+   end, never on hover position. Every fade starts at opacity 0.01, not 0, so the element counts as
+   shown at once: a screen reader, a test or a quick click is never kept waiting. */
+@keyframes cc-fade-in {
+  from {
+    opacity: 0.01;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cc-rise-in {
+  from {
+    opacity: 0.01;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cc-menu-in {
+  from {
+    opacity: 0.01;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cc-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@layer components {
+  /* Home hero: the headline and the line under it fade in and rise 8 px, once, on page load. */
+  .cc-rise-in {
+    animation: cc-rise-in 250ms ease-out both;
+  }
+  /* A plain fade (no movement). The free-times board and its rows set animation-delay inline so
+     they appear one after another. */
+  .cc-fade-in {
+    animation: cc-fade-in 200ms ease-out both;
+  }
+  /* Feedback on action: buttons and link-cards change colour softly on hover (no movement) and
+     press in slightly (scale 0.98) while held down. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .cc-press {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+  :is(.btn-primary, .btn-secondary, .btn-danger, .cc-press):active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  /* Date, time-slot and filter buttons (aria-pressed): the selected colour comes in gently. */
+  button[aria-pressed] {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+  }
+  /* Success and error boxes fade in (no movement, so the words never jump). */
+  [role='status'],
+  [role='alert'] {
+    animation: cc-fade-in 200ms ease-out;
+  }
+  /* Loading skeleton: grey bars that pulse gently a few times, then stay still (no endless loop). */
+  .cc-skeleton {
+    animation: cc-skeleton-pulse 1.6s ease-in-out 4;
+  }
+}
+
+/* The menus open with a 150 ms fade and a 4 px slide; they close at once (display: none). The
+   account menu on wide screens, the ☰ menu on phones. */
+@media (min-width: 48rem) {
+  header #account-menu {
+    animation: cc-menu-in 150ms ease-out;
+  }
+}
+@media (max-width: 47.9375rem) {
+  header #main-menu {
+    animation: cc-menu-in 150ms ease-out;
+  }
+}
+
+/* Reduced motion (WCAG 2.3.3): when the person asks their system for less motion, nothing moves
+   or fades. Every animation and transition finishes at once, delays are dropped, and the press
+   does not scale. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  :is(.btn-primary, .btn-secondary, .btn-danger, .cc-press):active {
+    transform: none !important;
+  }
+}
