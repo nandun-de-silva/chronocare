@@ -92,3 +92,36 @@ describe('Header phone menu (CC-61)', () => {
     for (const item of items) expect(item.classList.contains('max-md:min-h-11')).toBe(true);
   });
 });
+
+// CC-123: the account button ("Hi, <name>") opens Profile, Change password and Log out.
+describe('Header account menu (CC-123)', () => {
+  afterEach(() => cleanup());
+  const panel = () => document.getElementById('account-menu');
+
+  it('starts closed on wide screens and opens and closes with the account button', () => {
+    renderHeader({ id: 1, role: 'PATIENT', fullName: 'Nimali Perera' });
+    const button = screen.getByRole('button', { name: /Hi, Nimali Perera/ });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-controls')).toBe('account-menu');
+    expect(panel().classList.contains('md:hidden')).toBe(true);
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel().classList.contains('md:hidden')).toBe(false);
+    for (const name of ['Profile', 'Change password']) {
+      expect(panel().contains(screen.getByRole('link', { name }))).toBe(true);
+    }
+    expect(panel().contains(screen.getByRole('button', { name: 'Log out' }))).toBe(true);
+    fireEvent.click(button);
+    expect(panel().classList.contains('md:hidden')).toBe(true);
+  });
+
+  it('Escape closes the account menu and puts the focus back on its button', () => {
+    renderHeader({ id: 3, role: 'ADMIN', fullName: 'Test Administrator' });
+    const button = screen.getByRole('button', { name: /Hi, Test Administrator/ });
+    fireEvent.click(button);
+    fireEvent.keyDown(screen.getByRole('link', { name: 'Change password' }), { key: 'Escape' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+    expect(screen.queryByRole('link', { name: 'Profile' })).toBeNull(); // staff have no profile page
+  });
+});
