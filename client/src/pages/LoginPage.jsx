@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import MfaCodeForm from '../components/MfaCodeForm.jsx';
+import AuthFrame from '../components/ui/AuthFrame.jsx';
 
 // Where each role lands after logging in (FR-LOG-04): the patient dashboard (CC-51),
 // the doctor dashboard (CC-106), the reception day view (CC-54) and the admin page.
@@ -122,109 +123,111 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Log in</h1>
+    <AuthFrame line="Book, move or cancel your appointments whenever suits you.">
+      <section className="mx-auto max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Log in</h1>
 
-      <p className="mt-1 text-sm text-slate-600">
-        New to ChronoCare?{' '}
-        <Link to="/register" className="text-brand-700 underline">
-          Create an account
-        </Link>
-      </p>
-
-      {accountReady && !error && (
-        <p
-          role="status"
-          className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800"
-        >
-          ✓ Your account is ready. Log in with your new password.
+        <p className="mt-1 text-sm text-slate-600">
+          New to ChronoCare?{' '}
+          <Link to="/register" className="text-brand-700 underline">
+            Create an account
+          </Link>
         </p>
-      )}
 
-      {passwordChanged && !error && (
-        <p
-          role="status"
-          className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800"
-        >
-          ✓ Password changed. Log in with your new password.
-        </p>
-      )}
+        {accountReady && !error && (
+          <p
+            role="status"
+            className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800"
+          >
+            ✓ Your account is ready. Log in with your new password.
+          </p>
+        )}
 
-      {sessionEnded && !error && (
-        <p
-          role="status"
-          className="mt-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
-        >
-          Your session has ended. Please log in again.
-        </p>
-      )}
+        {passwordChanged && !error && (
+          <p
+            role="status"
+            className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-800"
+          >
+            ✓ Password changed. Log in with your new password.
+          </p>
+        )}
 
-      {error && (
-        <p
-          role="alert"
-          className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
+        {sessionEnded && !error && (
+          <p
+            role="status"
+            className="mt-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+          >
+            Your session has ended. Please log in again.
+          </p>
+        )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium">
-            Email address
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-            value={form.email}
-            onChange={update}
-            className="cc-input rounded-lg mt-1 px-3 py-2"
-          />
-        </div>
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+          >
+            {error}
+          </p>
+        )}
 
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium">
-            Password
-          </label>
-
-          <div className="mt-1 flex gap-2">
+        <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium">
+              Email address
+            </label>
             <input
-              id="password"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="username"
               required
-              value={form.password}
+              value={form.email}
               onChange={update}
-              className="cc-input rounded-lg px-3 py-2"
+              className="cc-input rounded-lg mt-1 px-3 py-2"
             />
-
-            <button
-              type="button"
-              onClick={() => setShowPassword((s) => !s)}
-              className="btn-secondary rounded-lg px-3 text-sm"
-            >
-              {showPassword ? 'Hide' : 'Show'}
-            </button>
           </div>
 
-          <p className="mt-1 text-right text-sm">
-            <Link
-              to="/forgot-password"
-              className="text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
-            >
-              Forgot password?
-            </Link>
-          </p>
-        </div>
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium">
+              Password
+            </label>
 
-        <button type="submit" disabled={sending} className="btn-primary rounded-lg w-full py-2">
-          {sending ? 'Logging in…' : 'Log in'}
-        </button>
-      </form>
-    </section>
+            <div className="mt-1 flex gap-2">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                value={form.password}
+                onChange={update}
+                className="cc-input rounded-lg px-3 py-2"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                className="btn-secondary rounded-lg px-3 text-sm"
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+
+            <p className="mt-1 text-right text-sm">
+              <Link
+                to="/forgot-password"
+                className="text-brand-700 underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+              >
+                Forgot password?
+              </Link>
+            </p>
+          </div>
+
+          <button type="submit" disabled={sending} className="btn-primary rounded-lg w-full py-2">
+            {sending ? 'Logging in…' : 'Log in'}
+          </button>
+        </form>
+      </section>
+    </AuthFrame>
   );
 }

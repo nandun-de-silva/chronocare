@@ -1,4 +1,5 @@
 import { formatFee } from '../utils/format';
+import DoctorAvatar from './ui/DoctorAvatar.jsx';
 import { CalendarIcon, ClockIcon, MapPinIcon, StethoscopeIcon, WalletIcon } from './ui/Icons.jsx';
 
 // CC-120: each detail line has a small icon; the words are unchanged.
@@ -9,19 +10,6 @@ function Detail({ icon: Icon, className = 'text-sm text-slate-600', children }) 
       <span className="min-w-0">{children}</span>
     </p>
   );
-}
-
-// Creates initials for the doctor's profile badge.
-function initials(name = '') {
-  const parts = name
-    .replace(/^Dr\.?\s+/i, '')
-    .split(' ')
-    .filter(Boolean);
-
-  const first = parts[0]?.[0] ?? '';
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
-
-  return (first + last).toUpperCase();
 }
 
 export default function DoctorCard({ doctor, onViewProfile }) {
@@ -43,12 +31,7 @@ export default function DoctorCard({ doctor, onViewProfile }) {
   return (
     <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
       <div className="flex items-start gap-3">
-        <div
-          aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-brand-600 bg-brand-50 text-lg font-semibold text-brand-700"
-        >
-          {initials(name)}
-        </div>
+        <DoctorAvatar name={name} />
 
         <div className="min-w-0">
           <h3 className="text-lg font-semibold text-slate-900">{name}</h3>

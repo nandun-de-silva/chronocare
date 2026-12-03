@@ -1,6 +1,7 @@
 // Shared page pieces (CC-120, style guide 5.6): the page title area, a card, and the empty,
 // loading and error states. They only change how a page looks, never what it does.
-import { AlertIcon, InboxIcon } from './Icons.jsx';
+import { AlertIcon } from './Icons.jsx';
+import { EmptyIllustration } from './Illustration.jsx';
 
 // The title area at the top of a page: the one h1 of the page, an optional line under it,
 // and optional actions (buttons or links) on the right, under the title on phones.
@@ -27,15 +28,20 @@ export function Card({ as: Tag = 'div', className = '', children, ...rest }) {
   );
 }
 
-// Nothing to show yet: an icon and one helpful line, with an optional next step.
-export function EmptyState({ message, action, icon: IconComponent = InboxIcon, className = '' }) {
+// Nothing to show yet: a small drawing (CC-126) and one helpful line, with an optional next step.
+// A page can pass its own icon instead of the drawing (the doctor's day uses a calendar).
+export function EmptyState({ message, action, icon: IconComponent, className = '' }) {
   return (
     <div
       className={`flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center ${className}`}
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-        <IconComponent size={24} />
-      </span>
+      {IconComponent ? (
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+          <IconComponent size={24} />
+        </span>
+      ) : (
+        <EmptyIllustration className="h-auto w-24" />
+      )}
       <p className="text-slate-700">{message}</p>
       {action}
     </div>

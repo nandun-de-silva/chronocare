@@ -21,6 +21,8 @@ import {
   StethoscopeIcon,
   UserIcon,
 } from '../components/ui/Icons.jsx';
+import DoctorAvatar from '../components/ui/DoctorAvatar.jsx';
+import { ClinicIllustration } from '../components/ui/Illustration.jsx';
 
 // A short time for the board, e.g. "Thu 3 Dec, 9:00 am" (Sri Lanka time), so names keep room.
 const SHORT_TIME = new Intl.DateTimeFormat('en-GB', {
@@ -121,7 +123,8 @@ function FreeTimesBoard({ doctors }) {
               to={`/doctors/${d.id}`}
               className="group flex items-center justify-between gap-3 rounded-xl px-2 py-3 transition-colors duration-200 ease-out hover:bg-white/10"
             >
-              <span className="min-w-0">
+              <DoctorAvatar name={d.name} size="sm" />
+              <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-white">Dr {d.name}</span>
                 <span className="block truncate text-sm text-white/75">
                   {d.specialisation?.name}
@@ -319,9 +322,17 @@ export default function HomePage() {
 
       {clinics.length > 0 && (
         <section aria-labelledby="clinics-phone-heading">
-          <h2 id="clinics-phone-heading" className="text-3xl font-medium text-brand-900">
-            Call a clinic
-          </h2>
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <h2 id="clinics-phone-heading" className="text-3xl font-medium text-brand-900">
+                Call a clinic
+              </h2>
+              <p className="mt-2 max-w-md text-slate-700">
+                Prefer to talk to someone? Our reception teams can book for you by phone.
+              </p>
+            </div>
+            <ClinicIllustration className="hidden h-auto w-48 shrink-0 sm:block" />
+          </div>
           <ul className="mt-4 grid divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
             {clinics.map((c) => (
               <li key={c.id} className="flex items-start gap-3 p-5 sm:border-b sm:border-slate-100">
