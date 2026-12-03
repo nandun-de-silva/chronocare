@@ -73,6 +73,26 @@ describe('UserAccountsPage', () => {
     expect(within(table).getByText('Pending setup')).toBeTruthy();
     expect(screen.getByText('Showing 1–2 of 2')).toBeTruthy();
   });
+
+  it('CC-127 lets a long email wrap at the "@" so the table fits at 768 px', async () => {
+    const email = 'ishara.fernando.reception@chronocare.example.com';
+    api({
+      'GET /admin/users': reply(200, {
+        users: [{ ...ISHARA, email }],
+        total: 1,
+        page: 1,
+        pageSize: 20,
+      }),
+    });
+    renderAt('/admin/users');
+
+    const table = await screen.findByRole('table');
+    const cell = within(table).getByText(
+      (_, el) => el.tagName === 'TD' && el.textContent === email,
+    );
+    expect(cell.className).toContain('wrap-break-word');
+    expect(cell.innerHTML).toBe('ishara.fernando.reception<wbr>@chronocare.example.com');
+  });
 });
 
 describe('UserFormPage', () => {

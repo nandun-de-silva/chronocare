@@ -11,6 +11,19 @@ import { EmptyState, LoadingState } from '../../components/ui/PageStates.jsx';
 
 const clinicText = (user) => user.clinics.map((c) => c.name).join(', ') || '–';
 
+// Lets a long email wrap at the "@" first, so the table stays inside the page at 768 px.
+const breakableEmail = (email) => {
+  const at = email.lastIndexOf('@');
+  if (at <= 0) return email;
+  return (
+    <>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </>
+  );
+};
+
 export default function UserAccountsPage() {
   const [search, setSearch] = useState('');
   const [role, setRole] = useState('');
@@ -169,7 +182,7 @@ export default function UserAccountsPage() {
               {data.users.map((u) => (
                 <tr key={u.id} className="border-t border-slate-200">
                   <td className="p-3">{u.fullName}</td>
-                  <td className="p-3">{u.email}</td>
+                  <td className="p-3 wrap-break-word">{breakableEmail(u.email)}</td>
                   <td className="p-3">{ROLE_NAMES[u.role]}</td>
                   <td className="p-3">{clinicText(u)}</td>
                   <td className="p-3">
