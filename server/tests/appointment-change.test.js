@@ -251,8 +251,37 @@ describe('reschedule (FR-RSC-01 to 03)', () => {
       '40 IN_APP',
       '40 EMAIL',
     ]);
-    expect(rows[0].message).toMatch(/moved from .* to: CC-APT-300 with Dr Nimal Perera/);
+    // CC-130: the reference, doctor and clinic first, then "from <old> to <new>".
+    const oldTime = notifications.when(appointmentRow().lastTimeSlot.startsAt);
+    const newTime = notifications.when(newSlot().startsAt);
+    expect(rows[0].message).toBe(
+      `Your appointment CC-APT-300 with Dr Nimal Perera at Colombo was moved from ${oldTime} to ${newTime}.`,
+    );
+    expect(rows[2].message).toBe(
+      `Appointment CC-APT-300 at Colombo was moved from ${oldTime} to ${newTime}.`,
+    );
+    // The email copy carries the same text.
+    expect(rows[1].message).toBe(rows[0].message);
+    expect(rows[3].message).toBe(rows[2].message);
     expect(notifications.deliverSoon).toHaveBeenCalled();
+  });
+
+  it('CC-130 names both clinics when the appointment moves to another clinic', async () => {
+    tx.timeSlot.findUnique.mockResolvedValue(
+      newSlot({ session: { ...newSlot().session, clinicId: 2, clinic: { name: 'Kandy' } } }),
+    );
+    const res = await send('patch', '/appointments/300/reschedule', { newTimeSlotId: 950 });
+    expect(res.status).toBe(200);
+    const oldTime = notifications.when(appointmentRow().lastTimeSlot.startsAt);
+    const newTime = notifications.when(newSlot().startsAt);
+    const rows = written();
+    expect(rows[0].message).toBe(
+      `Your appointment CC-APT-300 with Dr Nimal Perera was moved from Colombo on ${oldTime} ` +
+        `to Kandy on ${newTime}.`,
+    );
+    expect(rows[2].message).toBe(
+      `Appointment CC-APT-300 was moved from Colombo on ${oldTime} to Kandy on ${newTime}.`,
+    );
   });
 
   it.each([
