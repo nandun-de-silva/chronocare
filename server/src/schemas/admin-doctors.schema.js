@@ -8,7 +8,14 @@ const ids = z.array(id).max(50);
 // The message for a field that is missing altogether.
 const text = (message) => z.string({ error: message });
 
-const fullName = text('Enter the full name').trim().min(2, 'Enter the full name').max(150);
+// CC-129: the site adds "Dr" in front of doctor names itself, so a title typed at the start
+// ("Dr", "Dr.", "Doctor", any case, then a space) is removed before the length check.
+// Names that only start with those letters, like "Drew Silva", are not changed.
+const TITLE = /^(?:dr\.?|doctor)\s+/i;
+const fullName = text('Enter the full name')
+  .trim()
+  .transform((name) => name.replace(TITLE, ''))
+  .pipe(z.string().min(2, 'Enter the full name').max(150));
 const email = text('Enter the email address')
   .trim()
   .toLowerCase()

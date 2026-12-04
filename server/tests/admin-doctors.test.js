@@ -324,6 +324,16 @@ describe('add a doctor (FR-ADM-01 to 04, UC-39 main flow)', () => {
     expect(res.status).toBe(500);
     expect(sendMail).not.toHaveBeenCalled();
   });
+
+  it('CC-129 saves the name without a typed "Dr" title', async () => {
+    const res = await api('post', '/admin/doctors', {
+      ...NEW_DOCTOR,
+      fullName: 'Dr. Nimal Perera',
+    });
+    await afterAnswer();
+    expect(res.status).toBe(201);
+    expect(prisma.tx.user.create.mock.calls[0][0].data.fullName).toBe('Nimal Perera');
+  });
 });
 
 describe('update a doctor (FR-ADM-05)', () => {
