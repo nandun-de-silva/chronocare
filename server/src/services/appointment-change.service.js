@@ -141,6 +141,20 @@ function describe(a, startsAt, clinicName) {
   });
 }
 
+// CC-130: the end of the reschedule message, e.g. " at Colombo was moved from Fri, 4 Dec
+// 2026 at 09:00 to Fri, 4 Dec 2026 at 11:00." The same doctor is kept (FR-RSC-01), but the
+// clinic can change: then both clinics are named.
+function movedText(a, slot) {
+  const oldTime = notifications.when(a.lastTimeSlot.startsAt);
+  const newTime = notifications.when(slot.startsAt);
+  const oldClinic = a.lastTimeSlot.session.clinic.name;
+  const newClinic = slot.session.clinic.name;
+  if (oldClinic === newClinic) {
+    return ` at ${newClinic} was moved from ${oldTime} to ${newTime}.`;
+  }
+  return ` was moved from ${oldClinic} on ${oldTime} to ${newClinic} on ${newTime}.`;
+}
+
 // The new slot, checked the way a booking is (FR-RSC-02). Returns the slot.
 async function checkNewSlot(tx, { a, actor, newTimeSlotId, now }) {
   const slot = await tx.timeSlot.findUnique({
@@ -335,23 +349,22 @@ async function reschedule({ actor, ip, appointmentId, newTimeSlotId, reason }, n
       await auditRow(tx, 'APPOINTMENT_RESCHEDULED', actor, ip, a.id);
 
       // FR-NOT-02: old and new date and time. FR-NOT-04: the doctor too.
-      const oldTime = notifications.when(a.lastTimeSlot.startsAt);
-      const newWhat = describe(a, slot.startsAt, slot.session.clinic.name);
+      // CC-130: what the appointment is comes first, then "from <old> to <new>".
+      // The email copy uses the same text (notification.service.js).
+      const movedEnd = movedText(a, slot);
       await notifications.notify(tx, {
         user: a.patient.user,
         appointmentId: a.id,
         type: 'APPOINTMENT_RESCHEDULED',
         title: 'Your ChronoCare appointment was rescheduled',
-        message: `Your appointment was moved from ${oldTime} to: ${newWhat}.`,
+        message: `Your appointment ${a.reference} with Dr ${a.lastTimeSlot.session.doctor.user.fullName}${movedEnd}`,
       });
       await notifications.notify(tx, {
         user: a.lastTimeSlot.session.doctor.user,
         appointmentId: a.id,
         type: 'APPOINTMENT_RESCHEDULED',
         title: 'An appointment with you was rescheduled',
-        message:
-          `Appointment ${a.reference} was moved from ${oldTime} to ` +
-          `${notifications.when(slot.startsAt)} at ${slot.session.clinic.name}.`,
+        message: `Appointment ${a.reference}${movedEnd}`,
       });
 
       return {
