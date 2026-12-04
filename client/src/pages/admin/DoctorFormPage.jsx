@@ -230,12 +230,18 @@ export default function DoctorFormPage() {
         noValidate
         className="space-y-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-card"
       >
-        <Field label="Full name (required)" name="fullName" error={errors.fullName}>
+        <Field
+          label="Full name (required)"
+          name="fullName"
+          error={errors.fullName}
+          hint="Without 'Dr': it is added automatically."
+        >
           <input
             id="fullName"
             name="fullName"
             value={form.fullName}
             onChange={update}
+            aria-describedby="fullName-hint"
             className="cc-input rounded-lg mt-1 px-3 py-2"
           />
         </Field>
@@ -444,13 +450,18 @@ export default function DoctorFormPage() {
   );
 }
 
-function Field({ label, name, error, children }) {
+function Field({ label, name, error, hint, children }) {
   return (
     <div>
       <label htmlFor={name} className="block text-sm font-medium">
         {label}
       </label>
       {children}
+      {hint && (
+        <p id={`${name}-hint`} className="mt-1 text-sm text-slate-600">
+          {hint}
+        </p>
+      )}
       {error && <p className="mt-1 text-sm text-red-700">{error[0]}</p>}
     </div>
   );

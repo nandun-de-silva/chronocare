@@ -110,8 +110,11 @@ describe('DoctorFormPage', () => {
     });
     renderAt('/admin/doctors/new');
 
-    await screen.findByLabelText(/Full name/);
+    const nameInput = await screen.findByLabelText(/Full name/);
     expect(screen.queryByLabelText(/password/i)).toBeNull();
+    // CC-129: the hint says not to type "Dr", and is read out with the field.
+    const hint = document.getElementById(nameInput.getAttribute('aria-describedby'));
+    expect(hint.textContent).toBe("Without 'Dr': it is added automatically.");
     const set = (label, value) =>
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
     set(/Full name/, 'Nimal Perera');
