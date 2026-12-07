@@ -275,12 +275,14 @@ Motion is calm and only gives feedback; it never decides when something can be u
 
 Rules:
 
-- Short and calm: 150 to 250 ms, ease-out. Nothing loops forever, nothing flashes, and text never moves while someone may be reading it.
+- Short and calm: 150 to 250 ms, ease-out. Nothing flashes, and text never moves while someone may be reading it. Nothing loops forever, except the home picture strip added in CC-132, which has a Pause button (section 12.3).
 - Never delay a click: buttons, links and form fields the user must use get no entrance animation. Fades start at opacity 0.01 (not 0), so an element counts as shown from the first moment.
 - Reduced motion (WCAG 2.3.3): under `@media (prefers-reduced-motion: reduce)` every animation and transition finishes at once, delays are dropped and the press does not scale. `client/src/motion.test.jsx` checks the rule exists.
 - No animation library: CSS keyframes, transitions and Tailwind only.
 
 ## 11. Pictures (CC-126, 3 Dec 2026)
+
+> **Changed by CC-132 (7 Dec 2026):** the public pages now use photos of clinic scenes (section 12.2). Doctors in the directory still show only their initials, so the first rule below still holds for doctors.
 - **No photos of people.** The demo doctors are not real, so a stock face next to a made-up name would mislead. Each doctor has their initials in a circle (`DoctorAvatar`), in one of six calm colours picked from the name, so a doctor always has the same colour. Every colour pair passes WCAG AA (4.5:1). A doctor uploading their own photo is future work (it needs upload, storage and checks).
 - **Drawings, not stock images.** All drawings are our own SVG code in the same style as the dashboard one (teal line, white fill, mint and light-teal details), in `components/ui/Illustration.jsx`: the clinic on the home page, the phone beside Log in and Register (wide screens only), and the clipboard in every "nothing here yet" box.
 - Every drawing and avatar is decorative (`aria-hidden`); the page says the same thing in words.
