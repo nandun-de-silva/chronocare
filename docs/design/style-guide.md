@@ -284,3 +284,46 @@ Rules:
 - **No photos of people.** The demo doctors are not real, so a stock face next to a made-up name would mislead. Each doctor has their initials in a circle (`DoctorAvatar`), in one of six calm colours picked from the name, so a doctor always has the same colour. Every colour pair passes WCAG AA (4.5:1). A doctor uploading their own photo is future work (it needs upload, storage and checks).
 - **Drawings, not stock images.** All drawings are our own SVG code in the same style as the dashboard one (teal line, white fill, mint and light-teal details), in `components/ui/Illustration.jsx`: the clinic on the home page, the phone beside Log in and Register (wide screens only), and the clipboard in every "nothing here yet" box.
 - Every drawing and avatar is decorative (`aria-hidden`); the page says the same thing in words.
+
+## 12. Template-quality look (CC-132, 7 Dec 2026)
+
+CC-132 makes ChronoCare look like a current healthcare website. The colours, fonts, logo and components stay the ones in sections 2 to 5; what changes is the layout of the public pages, the use of photos and the amount of motion. The layout ideas (full-width photo hero, drifting picture strip, specialisation cards, dark feature band, large footer) come from studying current clinic websites; no code, text or image was copied.
+
+### 12.1 Pages
+
+| Page | What is new |
+| --- | --- |
+| Home (`/`) | Full-width deep-teal hero with a photo; the "Next free times" board floats over the photo. Then: Get started links, a short statement with a drifting picture strip, three promises (real free times, change online up to 2 hours before, private notes), specialisation cards with photos on a deep-teal band, How booking works beside a photo, and the clinics' phone numbers |
+| About (`/about`) | New. What ChronoCare is for, who it helps (patients, reception, doctors and administrators) and the real number of clinics and specialisations from the API |
+| Privacy policy (`/privacy`), Terms of use (`/terms`), Accessibility (`/accessibility`) | New. One layout: tabs, a contents list and one card per section. The privacy page answers CC-9 PRV-01 (what is collected, why, who sees it, how long it is kept, how to use your rights) from the CC-30 and CC-96 design decisions |
+| Footer (every page) | A "book your next visit" band (visitors and patients), link columns (Patients, ChronoCare, Legal) and the emergency number |
+| Log in and Register | The drawing is replaced by a photo of the clinic reception with the page's line over a deep-teal band (wide screens only) |
+| Find a doctor | A photo banner with the title; doctor cards lift on hover and the name is in the display serif |
+| Doctor profile | The doctor's card is a deep-teal band |
+| Dashboards (patient, doctor, reception, admin) | `DashboardHero` is a deep-teal band with the title and the welcome line; anything under the title sits in a white strip. Stat cards have a large serif number and lift on hover |
+| Help and 404 | Larger title with a photo (Help); a large "404" with two ways back |
+
+### 12.2 Photos (replaces the first rule of section 11)
+
+- Nine photos in `client/src/assets/photos/` (WebP, 48 to 105 KB each, about 570 KB in total), listed with their alt text in `photos/index.js`. They were made for ChronoCare and show no real patients, doctors or clinics.
+- Photos set the scene (hero, reception, waiting area, consultations). **A doctor in the directory still has only their initials** (`DoctorAvatar`): a photo is never shown as if it were a real doctor.
+- A photo that only repeats what the text says has `alt=""`; the hero and section photos have a short alt text.
+- Specialisation cards pick a photo by the specialisation's name (`photoForSpecialisation`); an unknown name gets the general consultation photo.
+
+### 12.3 Motion (adds to section 10)
+
+| Where | What moves | Duration |
+| --- | --- | --- |
+| Sections on the public pages (`Reveal`) | Slide up 28 px and fade in once, the first time they scroll into view; cards in a row follow 120 ms apart | 700 ms |
+| Hero and banner photos (`cc-ken-burns`) | Zoom out from 108 % to 100 %, once | 9 s |
+| "Next free times" board | Bobs 10 px 3 times (`cc-float`); its dot pulses 5 times (`cc-live-dot`) | 6 s, 1.8 s |
+| Home picture strip (`cc-marquee`) | Drifts sideways without end. **Pause pictures** button (WCAG 2.2.2) and pause on hover | 45 s per loop |
+| Link cards (`cc-lift`) and photo cards (`cc-zoom`) | Lift 4 px with a deeper shadow; the photo zooms to 105 % | 250 ms, 700 ms |
+
+Rules that still hold: feedback on buttons and menus stays 150 to 250 ms; fades start at opacity 0.01 so nothing counts as hidden; under reduced motion every one of these stops (`.cc-reveal` shows at once and the four decorative animations are set to `none`). `client/src/motion.test.jsx` checks that the picture strip is the only endless animation, that it has a pause class, and that reduced motion turns all four off.
+
+### 12.4 Layout helpers
+
+- `cc-bleed` lets a band (hero, specialisations) reach the screen edges from inside the centred page column; `Layout` clips sideways overflow so there is no horizontal scroll bar.
+- `scroll-padding-top: 6rem` keeps anything scrolled into view below the sticky header, and every new page starts at the top (`Layout`).
+- `cc-eyebrow` is the small upper-case line above a section title.

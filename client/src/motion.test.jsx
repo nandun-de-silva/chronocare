@@ -1,5 +1,7 @@
 // CC-125: the calm-motion rules in index.css. Reduced motion must switch every animation and
 // transition off, and the loading skeleton must keep its words for screen readers.
+// CC-132: the picture strip is the one endless movement; it has a pause class and stops for
+// reduced motion together with the other decorative motion.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,8 +40,14 @@ describe('calm motion (CC-125)', () => {
     expect(reduce).toContain('transform: none !important');
   });
 
-  it('keeps every animation short and never endless', () => {
-    expect(css).not.toMatch(/infinite/);
+  it('keeps every feedback animation short; only the picture strip loops, and it can be paused (CC-132)', () => {
+    const endless = [...css.matchAll(/animation:\s*(cc-[a-z-]+)[^;]*infinite/g)].map((m) => m[1]);
+    expect(endless).toEqual(['cc-marquee']);
+    expect(css).toContain('.cc-marquee.is-paused');
+    const reduce = block(css, '@media (prefers-reduced-motion: reduce)');
+    for (const cls of ['.cc-marquee', '.cc-float', '.cc-live-dot', '.cc-ken-burns']) {
+      expect(reduce).toContain(cls);
+    }
     const durations = [...css.matchAll(/animation:\s*cc-[a-z-]+\s+(\d+)ms/g)].map((m) => +m[1]);
     expect(durations.length).toBeGreaterThan(0);
     durations.forEach((ms) => expect(ms).toBeGreaterThanOrEqual(150));

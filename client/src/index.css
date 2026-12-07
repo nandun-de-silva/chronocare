@@ -21,6 +21,11 @@
 
 /* CC-124: page and section titles in the display serif, everywhere. */
 @layer base {
+  /* CC-132: anything scrolled into view (a "#section" link, a focused field) stops below the
+     sticky header instead of under it. */
+  html {
+    scroll-padding-top: 6rem;
+  }
   body {
     background-color: var(--color-mint-50);
   }
@@ -234,6 +239,101 @@
   }
 }
 
+/* CC-132: livelier motion for the public pages (style guide 10.1). Sections slide up softly as
+   they scroll into view (once), photos zoom in very slowly (once), cards lift a little on hover, and
+   the "next free times" card bobs and its dot pulses a few times, then stop. The only endless
+   movement is the home page picture strip: it has a Pause button (WCAG 2.2.2) and also pauses on
+   hover. All of it stops when the person asks for less motion (rule below). */
+@keyframes cc-ken-burns {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes cc-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes cc-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes cc-pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(159 227 199 / 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(159 227 199 / 0);
+  }
+}
+
+@layer components {
+  /* Before it is seen a section is only nearly transparent (0.01), so tests, screen readers and
+     quick clicks still find it at once. Reveal.jsx adds .is-visible when it enters the screen. */
+  .cc-reveal {
+    opacity: 0.01;
+    transform: translateY(28px);
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--cc-delay, 0ms);
+  }
+  .cc-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .cc-ken-burns {
+    animation: cc-ken-burns 9s ease-out both;
+  }
+  .cc-float {
+    animation: cc-float 6s ease-in-out 3;
+  }
+  .cc-live-dot {
+    animation: cc-pulse-ring 1.8s ease-out 5;
+  }
+  .cc-marquee {
+    display: flex;
+    width: max-content;
+    animation: cc-marquee 45s linear infinite;
+  }
+  .cc-marquee-frame:hover .cc-marquee,
+  .cc-marquee.is-paused {
+    animation-play-state: paused;
+  }
+  .cc-marquee-frame {
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+  /* Cards that are links lift 4 px and get a deeper shadow on hover. */
+  .cc-lift {
+    transition:
+      transform 250ms ease-out,
+      box-shadow 250ms ease-out,
+      border-color 250ms ease-out;
+  }
+  .cc-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgb(8 63 81 / 0.14);
+  }
+  /* A photo inside a card zooms a little when the card is hovered. */
+  .cc-zoom img {
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .cc-zoom:hover img {
+    transform: scale(1.05);
+  }
+  /* Full-width bands (hero, specialties, footer) inside the centred page column. */
+  .cc-bleed {
+    margin-inline: calc(50% - 50vw);
+  }
+  .cc-eyebrow {
+    @apply text-sm font-semibold tracking-[0.12em] text-brand-700 uppercase;
+  }
+}
+
 /* Reduced motion (WCAG 2.3.3): when the person asks their system for less motion, nothing moves
    or fades. Every animation and transition finishes at once, delays are dropped, and the press
    does not scale. */
@@ -248,7 +348,19 @@
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
-  :is(.btn-primary, .btn-secondary, .btn-danger, .cc-press):active {
+  :is(.btn-primary, .btn-secondary, .btn-danger, .cc-press):active,
+  .cc-lift:hover,
+  .cc-zoom:hover img {
     transform: none !important;
+  }
+  .cc-reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .cc-marquee,
+  .cc-float,
+  .cc-live-dot,
+  .cc-ken-burns {
+    animation: none !important;
   }
 }

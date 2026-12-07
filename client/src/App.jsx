@@ -31,6 +31,8 @@ import SupportRequestsPage from './pages/support/SupportRequestsPage.jsx';
 import StaffSupportListPage from './pages/support/StaffSupportListPage.jsx';
 import StaffSupportDetailPage from './pages/support/StaffSupportDetailPage.jsx';
 import HelpPage from './pages/HelpPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import LegalPage from './pages/LegalPage.jsx';
 import DoctorsPage from './pages/admin/DoctorsPage.jsx';
 import DoctorFormPage from './pages/admin/DoctorFormPage.jsx';
 import LookupListsPage from './pages/admin/LookupListsPage.jsx';
@@ -349,6 +351,11 @@ export default function App() {
           }
         />
         <Route path="help" element={<HelpPage />} />
+        {/* CC-132: public About and legal pages (linked from the footer). */}
+        <Route path="about" element={<AboutPage />} />
+        <Route path="privacy" element={<LegalPage page="privacy" />} />
+        <Route path="terms" element={<LegalPage page="terms" />} />
+        <Route path="accessibility" element={<LegalPage page="accessibility" />} />
 
         {/* The closure section's temporary page (CC-93) now lives on the profile. */}
         <Route path="account" element={<Navigate to="/profile" replace />} />

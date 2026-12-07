@@ -10,6 +10,7 @@ import { apiFetch } from '../api/client';
 import DoctorCard from '../components/DoctorCard';
 import { formatDate, formatSlot } from '../utils/format';
 import { ErrorState, LoadingState } from '../components/ui/PageStates.jsx';
+import { PHOTOS } from '../assets/photos/index.js';
 
 const FILTER_KEYS = [
   'name',
@@ -294,12 +295,22 @@ export default function DoctorListPage() {
 
   return (
     <section>
-      <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
-        Find a doctor
-      </h1>
-      <p className="mt-2 text-base text-slate-600">
-        Search by name, specialisation, clinic or consultation type.
-      </p>
+      {/* CC-132: a photo banner with the page title over a deep-teal band. */}
+      <div className="on-brand relative overflow-hidden rounded-[2rem] bg-brand-900">
+        <img
+          src={PHOTOS.doctorTeam.src}
+          alt=""
+          className="cc-ken-burns absolute inset-0 h-full w-full object-cover opacity-40"
+        />
+        <div className="relative bg-gradient-to-r from-brand-900 via-brand-900/90 to-transparent px-6 py-10 sm:px-10 sm:py-14">
+          <h1 className="cc-rise-in text-4xl font-medium tracking-tight text-white sm:text-5xl">
+            Find a doctor
+          </h1>
+          <p className="cc-rise-in mt-3 max-w-lg text-lg text-white/85">
+            Search by name, specialisation, clinic or consultation type.
+          </p>
+        </div>
+      </div>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[18rem_1fr]">
         <aside>
