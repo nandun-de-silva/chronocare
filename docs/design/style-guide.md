@@ -294,7 +294,7 @@ CC-132 makes ChronoCare look like a current healthcare website. The colours, fon
 | Page | What is new |
 | --- | --- |
 | Home (`/`) | Full-width deep-teal hero with a photo; the "Next free times" board floats over the photo. Then: Get started links, a short statement with a drifting picture strip, three promises (real free times, change online up to 2 hours before, private notes), specialisation cards with photos on a deep-teal band, How booking works beside a photo, and the clinics' phone numbers |
-| About (`/about`) | New. What ChronoCare is for, who it helps (patients, reception, doctors and administrators) and the real number of clinics and specialisations from the API |
+| About (`/about`) | New, in the top bar and the footer. What ChronoCare is for, who it helps (patients, reception, doctors and administrators) and the real number of clinics and specialisations from the API |
 | Privacy policy (`/privacy`), Terms of use (`/terms`), Accessibility (`/accessibility`) | New. One layout: tabs, a contents list and one card per section. The privacy page answers CC-9 PRV-01 (what is collected, why, who sees it, how long it is kept, how to use your rights) from the CC-30 and CC-96 design decisions |
 | Footer (every page) | A "book your next visit" band (visitors and patients), link columns (Patients, ChronoCare, Legal) and the emergency number |
 | Log in and Register | The drawing is replaced by a photo of the clinic reception with the page's line over a deep-teal band (wide screens only) |
@@ -325,5 +325,5 @@ Rules that still hold: feedback on buttons and menus stays 150 to 250 ms; fades 
 ### 12.4 Layout helpers
 
 - `cc-bleed` lets a band (hero, specialisations) reach the screen edges from inside the centred page column; `Layout` clips sideways overflow so there is no horizontal scroll bar.
-- `scroll-padding-top: 6rem` keeps anything scrolled into view below the sticky header, and every new page starts at the top (`Layout`).
+- `scroll-padding-top: 6rem` keeps anything scrolled into view below the sticky header, and every new page starts at the top (`Layout`). A link to the page you are already on (for example the footer's Book an appointment on Find a doctor) also goes back to the top, so no button seems to do nothing.
 - `cc-eyebrow` is the small upper-case line above a section title.

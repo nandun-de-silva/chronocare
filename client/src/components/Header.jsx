@@ -113,6 +113,9 @@ export default function Header() {
           <NavLink to="/doctors" className={linkClass}>
             Find a doctor
           </NavLink>
+          <NavLink to="/about" className={linkClass}>
+            About
+          </NavLink>
           {user ? (
             <>
               {user.role === 'PATIENT' && (

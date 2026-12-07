@@ -11,11 +11,26 @@ import VerifyEmailBanner from './VerifyEmailBanner.jsx';
 
 // CC-132: a new page starts at the top (the router keeps the old scroll position otherwise, so a
 // long page such as Find a doctor left the next page half scrolled). A #section link is left alone.
+// A link to the page you are already on (for example "Book an appointment" in the footer of Find
+// a doctor) would otherwise do nothing you can see, so it also goes back to the top.
 function useScrollToTopOnNavigate() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (!hash) window.scrollTo(0, 0);
   }, [pathname, hash]);
+
+  useEffect(() => {
+    const onClick = (event) => {
+      const link = event.target.closest?.('a[href]');
+      if (!link || link.target || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // new tab
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.hash) return;
+      if (url.pathname === window.location.pathname) window.scrollTo(0, 0);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
 }
 
 export default function Layout() {
