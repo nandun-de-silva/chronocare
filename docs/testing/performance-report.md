@@ -449,3 +449,17 @@ With compression the pages load in under 3 seconds, so NFR-PERF-03 is met once P
 ### 12.4 Raw output
 
 The k6 summaries and the page-loading measurements of 2 December are in `docs/testing/performance-2026-12-02/`.
+
+## 13. Repeat page loading after the CC-132 restyle (7 December 2026)
+
+CC-132 (PR #128) added photos (about 570 KB in nine WebP files, most loaded only when they scroll into view), an About page and three legal pages. Page loading was measured again on the PR branch, in the same way as section 12.3: production build served by the API with compression, Chromium through Playwright, 412 x 823 phone screen, processor slowed 4x, slow 4G (150 ms latency, 1.6 Mbit/s down), cache off, median of three loads.
+
+| Page | LCP | DOMContentLoaded | Requests | Transferred |
+|---|---:|---:|---:|---:|
+| Home (`/`) | 1.97 s | 1.36 s | 10 | 324 KB |
+| Find a doctor (`/doctors`) | 2.05 s | 1.37 s | 10 | 236 KB |
+| Log in (`/login`) | 1.62 s | 1.37 s | 5 | 212 KB |
+| About (`/about`) (new) | 2.18 s | 1.37 s | 7 | 270 KB |
+| Privacy policy (`/privacy`) (new) | 1.70 s | 1.38 s | 4 | 163 KB |
+
+**Result: NFR-PERF-03 is still met.** The home page's LCP went from 1.63 s to 1.97 s, because the largest element is now the hero photo (105 KB, loaded first with `fetchpriority="high"`), and Find a doctor from 1.67 s to 2.05 s because of its photo banner. Every page loads in under 2.2 seconds, against the 3-second target. The measuring script is kept outside the repository, like the one in section 12.3.

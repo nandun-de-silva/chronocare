@@ -244,7 +244,7 @@ export default function RegisterPage() {
                     href="/privacy"
                     target="_blank"
                     rel="noopener"
-                    className="text-brand-700 underline underline-offset-2"
+                    className="inline-flex min-h-11 items-center text-brand-700 underline underline-offset-2"
                   >
                     Read the full privacy policy (opens in a new tab)
                   </a>

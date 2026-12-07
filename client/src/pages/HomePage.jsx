@@ -278,7 +278,7 @@ export default function HomePage() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Perera"
                   maxLength={100}
-                  className="min-h-11 w-full min-w-0 flex-1 rounded-full border-0 px-4 text-base text-slate-900 outline-none placeholder:text-slate-400"
+                  className="min-h-11 w-full min-w-0 flex-1 rounded-full border-0 px-4 text-base text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                 />
                 <button
                   type="submit"
