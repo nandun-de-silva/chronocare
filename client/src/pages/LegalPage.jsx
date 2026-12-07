@@ -13,6 +13,7 @@ const PAGES = {
   privacy: {
     title: 'How we look after your data',
     tab: 'Privacy policy',
+    noticeVersion: '1.0', // server/prisma/seed.js: change both together
     intro:
       'A plain-language summary of what ChronoCare stores, why, who can see it, how long we keep it and how to use your rights.',
     sections: [
@@ -209,7 +210,11 @@ export default function LegalPage({ page }) {
           {content.title}
         </h1>
         <p className="cc-rise-in mt-4 text-lg text-slate-700">{content.intro}</p>
-        <p className="mt-2 text-sm text-slate-600">Last updated {UPDATED}.</p>
+        <p className="mt-2 text-sm text-slate-600">
+          Last updated {UPDATED}.
+          {content.noticeVersion &&
+            ` The privacy notice you accept when you register (version ${content.noticeVersion}) is the short form of this page.`}
+        </p>
       </header>
 
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">

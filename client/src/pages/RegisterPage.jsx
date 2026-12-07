@@ -229,14 +229,27 @@ export default function RegisterPage() {
               Privacy notice{notice && ` (version ${notice.version})`}
             </h2>
             {notice ? (
-              <div
-                role="region"
-                aria-labelledby="privacy-heading"
-                tabIndex={0}
-                className="mt-1 max-h-40 overflow-y-auto whitespace-pre-line rounded border border-slate-300 bg-slate-50 p-3 text-sm text-slate-700"
-              >
-                {notice.content}
-              </div>
+              <>
+                <div
+                  role="region"
+                  aria-labelledby="privacy-heading"
+                  tabIndex={0}
+                  className="mt-1 max-h-40 overflow-y-auto whitespace-pre-line rounded border border-slate-300 bg-slate-50 p-3 text-sm text-slate-700"
+                >
+                  {notice.content}
+                </div>
+                {/* CC-132: the same facts in full, with headings, on the Privacy policy page. */}
+                <p className="mt-1 text-sm">
+                  <a
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener"
+                    className="text-brand-700 underline underline-offset-2"
+                  >
+                    Read the full privacy policy (opens in a new tab)
+                  </a>
+                </p>
+              </>
             ) : (
               <p className={`mt-1 text-sm ${noticeError ? 'text-red-700' : 'text-slate-500'}`}>
                 {noticeError || 'Loading the privacy notice…'}

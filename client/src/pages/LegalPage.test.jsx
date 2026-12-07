@@ -1,4 +1,4 @@
-// CC-132: the legal pages, the About page, the footer's legal links and the picture strip's
+// CC-132: the legal pages, the privacy link on Register, the About page, the footer's legal links and the picture strip's
 // pause button (WCAG 2.2.2).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import LegalPage from './LegalPage';
 import AboutPage from './AboutPage';
 import HomePage from './HomePage';
+import RegisterPage from './RegisterPage';
 import Footer from '../components/Footer';
 import { AuthContext } from '../auth/auth-context';
 import { apiFetch } from '../api/client';
@@ -90,6 +91,18 @@ describe('legal pages and footer (CC-132)', () => {
     expect((await screen.findAllByText('clinics')).length).toBe(2);
     expect(screen.getByText('3')).toBeTruthy();
     expect(screen.getByText('2')).toBeTruthy();
+  });
+
+  it('registration shows the notice and links to the full privacy policy in a new tab', async () => {
+    apiFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ version: '1.0', content: 'What we collect: your name.' }),
+    });
+    renderAt(<RegisterPage />);
+    expect(await screen.findByText('What we collect: your name.')).toBeTruthy();
+    const link = screen.getByRole('link', { name: /Read the full privacy policy/ });
+    expect(link.getAttribute('href')).toBe('/privacy');
+    expect(link.getAttribute('target')).toBe('_blank');
   });
 
   it('the home page picture strip can be paused and played again (WCAG 2.2.2)', async () => {
