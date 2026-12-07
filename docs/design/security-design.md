@@ -363,7 +363,7 @@ A record that exists but belongs to someone else returns **`404 Not found`**, no
 
 **Pre-authentication route** (a valid MFA challenge, no session yet): only `POST /api/auth/mfa/verify`, guarded by `requireMfaChallenge` (4.8). It is mounted on its own small `mfaRouter`, not on the public or protected router. The safety test checks that `mfaRouter` holds exactly this one route and that calling it without a valid `cc_mfa` cookie returns `401`.
 
-**Public routes** (no login): `GET /api/health`, `GET /api/privacy-notice/current` (CC-32: the notice shown before registering), `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/verify-email`, `POST /api/auth/setup-account`, and, if AS-04 is agreed, `GET` routes for the doctor and service directory, doctor profiles, free slots and the help page (FR-LOG-06, FR-SUP-12).
+**Public routes** (no login): `GET /api/health`, `GET /api/privacy-notice/current` (CC-32: the notice shown before registering; CC-132: the seeded version 1.0 is a short form of the Privacy policy page `/privacy`, which the Register page links to, so the two never say different things; a change to one is a new notice version and a change to the other), `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/verify-email`, `POST /api/auth/setup-account`, and, if AS-04 is agreed, `GET` routes for the doctor and service directory, doctor profiles, free slots and the help page (FR-LOG-06, FR-SUP-12).
 
 ### 5.3 Role and permission matrix
 

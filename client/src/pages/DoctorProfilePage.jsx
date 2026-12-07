@@ -207,17 +207,20 @@ export default function DoctorProfilePage() {
           ← Back to Find a doctor
         </Link>
 
-        <div className="mt-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-card">
-          <div className="flex items-center gap-4">
-            <DoctorAvatar name={doctor.name} size="lg" />
+        {/* CC-132: the doctor's card is a deep-teal band (white on #083F51 is 11.4:1). */}
+        <div className="hero-deep on-brand mt-3 rounded-[2rem] p-6 shadow-card sm:p-8">
+          <div className="flex items-center gap-5">
+            <span className="rounded-full bg-white p-1">
+              <DoctorAvatar name={doctor.name} size="lg" />
+            </span>
             <div className="min-w-0">
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
+              <h1 className="cc-rise-in text-3xl font-medium tracking-tight text-white sm:text-4xl">
                 {doctor.name}
               </h1>
-              <p className="mt-1 text-lg text-slate-700">{doctor.specialisation?.name}</p>
+              <p className="mt-1 text-lg text-mint-300">{doctor.specialisation?.name}</p>
             </div>
           </div>
-          {doctor.biography && <p className="mt-3 text-slate-600">{doctor.biography}</p>}
+          {doctor.biography && <p className="mt-4 text-white/85">{doctor.biography}</p>}
         </div>
 
         <h2 className="mt-6 text-lg font-semibold text-slate-900">Dates with free slots</h2>

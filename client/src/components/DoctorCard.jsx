@@ -2,7 +2,8 @@ import { formatFee } from '../utils/format';
 import DoctorAvatar from './ui/DoctorAvatar.jsx';
 import { CalendarIcon, ClockIcon, MapPinIcon, StethoscopeIcon, WalletIcon } from './ui/Icons.jsx';
 
-// CC-120: each detail line has a small icon; the words are unchanged.
+// CC-120: each detail line has a small icon; the words are unchanged. CC-132: the card lifts on
+// hover and the name is in the display serif.
 function Detail({ icon: Icon, className = 'text-sm text-slate-600', children }) {
   return (
     <p className={`flex items-start gap-2 ${className}`}>
@@ -29,12 +30,12 @@ export default function DoctorCard({ doctor, onViewProfile }) {
     .filter(Boolean);
 
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+    <article className="cc-lift flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-card hover:border-mint-300">
       <div className="flex items-start gap-3">
         <DoctorAvatar name={name} />
 
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-slate-900">{name}</h3>
+          <h3 className="font-display text-xl text-slate-900">{name}</h3>
 
           <p className="text-base font-medium text-brand-700">{specialisationName}</p>
         </div>

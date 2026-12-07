@@ -7,6 +7,7 @@ import { apiFetch } from '../api/client';
 import { useAuth } from '../auth/auth-context';
 import { DAY_NAMES, WEEK_ORDER } from './admin/clinic-hours';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/PageStates.jsx';
+import { PHOTOS } from '../assets/photos/index.js';
 
 // Monday first, as people read a week (Sunday is stored as 0).
 const mondayFirst = (hours) =>
@@ -38,21 +39,31 @@ export default function HelpPage() {
 
   return (
     <section className="mx-auto max-w-4xl space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Help</h1>
-        <p className="mt-1 text-slate-700">
-          Answers to common questions, and how to reach each clinic.
-          {user?.role === 'PATIENT' ? (
-            <>
-              {' '}
-              Still need help?{' '}
-              <Link to="/support/new" className="text-brand-700 underline">
-                Send a support request
-              </Link>
-              .
-            </>
-          ) : null}
-        </p>
+      {/* CC-132: the title sits beside a photo of the clinic reception. */}
+      <div className="grid items-center gap-8 md:grid-cols-[1fr_16rem]">
+        <div>
+          <h1 className="cc-rise-in text-4xl font-medium tracking-tight text-brand-900 sm:text-5xl">
+            Help
+          </h1>
+          <p className="mt-3 text-lg text-slate-700">
+            Answers to common questions, and how to reach each clinic.
+            {user?.role === 'PATIENT' ? (
+              <>
+                {' '}
+                Still need help?{' '}
+                <Link to="/support/new" className="text-brand-700 underline">
+                  Send a support request
+                </Link>
+                .
+              </>
+            ) : null}
+          </p>
+        </div>
+        <img
+          src={PHOTOS.reception.src}
+          alt=""
+          className="hidden aspect-square w-full rounded-[2rem] object-cover shadow-card md:block"
+        />
       </div>
 
       <section aria-labelledby="faq-heading">
@@ -66,7 +77,7 @@ export default function HelpPage() {
             {data.faqs.map((f) => (
               <details
                 key={f.id}
-                className="bg-white p-3 rounded-2xl border border-slate-200 shadow-card"
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card transition-colors duration-200 open:border-mint-300"
               >
                 <summary className="cursor-pointer font-medium">{f.question}</summary>
                 <p className="mt-2 whitespace-pre-wrap text-slate-700">{f.answer}</p>
@@ -84,7 +95,7 @@ export default function HelpPage() {
           {data.clinics.map((c) => (
             <article
               key={c.id}
-              className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card"
+              className="cc-lift rounded-3xl border border-slate-200 bg-white p-5 shadow-card"
             >
               <h3 className="font-semibold">{c.name}</h3>
               <p className="text-sm text-slate-700">

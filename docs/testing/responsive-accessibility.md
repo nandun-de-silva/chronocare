@@ -240,3 +240,26 @@ Other limits:
 ## 8. Raw data
 
 - `docs/testing/responsive-results-raw.csv`: every width measurement, before (`develop` `22494dd`, 1352 rows) and after (the final check copy, 530 rows): code, run, browser and version, user, page, the page it landed on, width, `innerWidth`, `scrollWidth`, `scrollWidth` without the header, result, widest element. Rows from the earlier, unfinished version of the fixes are left out.
+
+## 9. Repeat checks after the CC-132 restyle (7 December 2026)
+
+CC-132 (PR #128) restyled the public pages and added About, Privacy policy, Terms of use and Accessibility. The width, tap-target and keyboard-focus checks of section 1 were run again on the PR branch for the visitor pages, with the same rules: `/`, `/about`, `/privacy`, `/terms`, `/accessibility`, `/doctors`, `/login`, `/register`, `/help` and a missing page (404). Widths 360, 390, 768, 1024, 1280, 1366 and 1920 px: 70 measurements per browser. Chrome 158 and Edge 158 sized with DevTools emulation; Firefox (now installed) sized by its window, because Firefox has no DevTools emulation.
+
+| Check | Chrome | Edge | Firefox |
+| --- | --- | --- | --- |
+| Pages too wide (sideways scroll) | 0 of 70 | 0 of 70 | 0 of 70 |
+| Tap targets under 44 px at 360 px | 0 | 0 | 0 |
+| Controls with no visible focus ring at 1280 px | 2 (date fields, see below) | 2 (date fields) | not valid, see below |
+
+**Problems found and fixed before the PR was opened:**
+
+| ID | Problem | Page | Fix |
+| --- | --- | --- | --- |
+| A-132-1 | The home page's doctor-name search box showed no focus ring (its outline was removed) | `/`, 1280 px | Keyboard focus now draws a 2 px brand-colour outline around the box |
+| A-132-2 | The new "Read the full privacy policy" link was 39 px tall | `/register`, 360 px | The link is now 44 px tall |
+
+**Not counted:**
+
+- **Date fields on Find a doctor** (`availableFrom`, `availableTo`): Chrome and Edge put the focus on the day, month or year part inside the field and highlight it, so the field itself reports no outline. These fields were not changed by CC-132; a person should check that the highlighted part is clearly visible (section 6).
+- **Focus rings in Firefox:** the measurement reported no ring for every control on every page, including header links that did not change, so the measuring method does not work in Firefox and these results are left out. Firefox focus must be checked by a person.
+- **axe-core** was not run again: it needs a downloaded copy (section 1), which was not available on 7 December.

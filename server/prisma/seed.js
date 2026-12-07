@@ -762,9 +762,17 @@ async function main() {
 
   const privacyNotice = await prisma.privacyNotice.create({
     data: {
-      version: 'TEST-1.0',
-      content:
-        'Fictional privacy notice for ChronoCare development and testing. This is not a production legal notice.',
+      // CC-132: the short notice shown when registering. It matches the full privacy policy on
+      // the /privacy page (client/src/pages/LegalPage.jsx); change both together, as a new version.
+      version: '1.0',
+      content: [
+        'What we collect: your name, email address, mobile number, NIC or passport number, any details you add to your profile, your appointments and the notes your doctor writes after a visit, and a record of your sign-ins.',
+        'Why: to book, change and remind you about appointments, to let your doctor prepare for and record your visit, and to keep your account secure. We never sell your data or use it for advertising.',
+        'Who can see it: you; your doctor (only visits with them); reception staff (contact details and bookings, never consultation notes); administrators (a visit note only with a recorded reason).',
+        'How long: ended sessions, used email links and backups are deleted after 30 days. Appointment records and notes are kept for 7 years after your account is closed.',
+        'Your rights (Personal Data Protection Act No. 9 of 2022): see and correct your details on your Profile page, ask what we hold, and close your account.',
+        'The full privacy policy is on the Privacy policy page (/privacy).',
+      ].join('\n\n'),
       effectiveAt: makeDate(2026, 1, 1),
     },
   });
