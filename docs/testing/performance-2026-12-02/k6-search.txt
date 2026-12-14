@@ -1,0 +1,34 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: load-test.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 1m30s max duration (incl. graceful stop):
+              * load_test: 100 looping VUs for 1m0s (gracefulStop: 30s)
+  █ THRESHOLDS 
+    checks
+    ✓ 'rate>0.95' rate=100.00%
+    http_req_duration
+    ✓ 'p(95)<2000' p(95)=384.12ms
+  █ TOTAL RESULTS 
+    checks_total.......: 18099   300.121071/s
+    checks_succeeded...: 100.00% 18099 out of 18099
+    checks_failed......: 0.00%   0 out of 18099
+    ✓ search returns HTTP 200
+    HTTP
+    http_req_duration..............: avg=332.68ms min=210.38ms med=329.11ms max=526.49ms p(90)=368.89ms p(95)=384.12ms
+      { expected_response:true }...: avg=332.68ms min=210.38ms med=329.11ms max=526.49ms p(90)=368.89ms p(95)=384.12ms
+    http_req_failed................: 0.00%  0 out of 18099
+    http_reqs......................: 18099  300.121071/s
+    EXECUTION
+    iteration_duration.............: avg=332.95ms min=223.96ms med=329.23ms max=542.86ms p(90)=369.06ms p(95)=384.22ms
+    iterations.....................: 18099  300.121071/s
+    vus............................: 100    min=100        max=100
+    vus_max........................: 100    min=100        max=100
+    NETWORK
+    data_received..................: 74 MB  1.2 MB/s
+    data_sent......................: 2.1 MB 36 kB/s
+load_test ✓ [ 100% ] 100 VUs  1m0s

@@ -1,0 +1,37 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: load-test.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 2m30s max duration (incl. graceful stop):
+              * load_test: 1 iterations for each of 100 VUs (maxDuration: 2m0s, gracefulStop: 30s)
+  █ THRESHOLDS 
+    booking_flow_duration
+    ✓ 'p(95)<3000' p(95)=754.05ms
+    checks
+    ✓ 'rate>0.95' rate=100.00%
+    http_req_duration
+    ✓ 'p(95)<3000' p(95)=496.35ms
+  █ TOTAL RESULTS 
+    checks_total.......: 200     263.581324/s
+    checks_succeeded...: 100.00% 200 out of 200
+    checks_failed......: 0.00%   0 out of 200
+    ✓ booking creation returns HTTP 201
+    ✓ booking confirmation returns HTTP 200
+    CUSTOM
+    booking_flow_duration..........: avg=621.16ms min=417ms    med=621.5ms  max=759ms    p(90)=733ms    p(95)=754.05ms
+    HTTP
+    http_req_duration..............: avg=302.96ms min=135.51ms med=304.49ms max=506.5ms  p(90)=456.92ms p(95)=496.35ms
+      { expected_response:true }...: avg=302.96ms min=135.51ms med=304.49ms max=506.5ms  p(90)=456.92ms p(95)=496.35ms
+    http_req_failed................: 0.00%  0 out of 200
+    http_reqs......................: 200    263.581324/s
+    EXECUTION
+    iteration_duration.............: avg=621.15ms min=417.48ms med=621.88ms max=758.26ms p(90)=732.62ms p(95)=754.23ms
+    iterations.....................: 100    131.790662/s
+    NETWORK
+    data_received..................: 636 kB 838 kB/s
+    data_sent......................: 106 kB 139 kB/s
+load_test ✓ [ 100% ] 100 VUs  0m00.8s/2m0s  100/100 iters, 1 per VU

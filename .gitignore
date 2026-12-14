@@ -23,3 +23,14 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Demo and production (CC-96): certificates and backups never go into Git
+*.pem
+*.key
+*.crt
+*.enc
+backups/
+
+# CC-98 performance testing: local test data and generated results
+performance-test-data/
+performance-results/
